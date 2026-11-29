@@ -1,0 +1,38 @@
+const sb=supabase.createClient(CFG.url,CFG.key);const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let me=null,role=null,tab='r',R=[],selR='';
+async function init(){const {data:{session}}=await sb.auth.getSession();if(!session)return login();me=session.user.email;
+const {data}=await sb.from('staff').select('*');const mine=(data||[]).find(s=>s.email.toLowerCase()===me.toLowerCase());
+if(!mine){$('#app').innerHTML=`<div class="card">الإيميل ${esc(me)} مش مضاف كمشرف. اطلب من المالك يضيفه.</div><button onclick="out()">خروج</button>`;return}
+role=mine.role;await load();show()}
+function login(){$('#app').innerHTML=`<div class="card"><h3>دخول المشرفين</h3><input id="e" type="email" placeholder="الإيميل"><input id="p" type="password" placeholder="كلمة السر (6 حروف على الأقل)">
+<button onclick="doLogin()">دخول</button> <button class="sec" onclick="doSignup()">إنشاء حساب جديد</button><div class="muted">الحساب الجديد لازم تأكيد من الإيميل، وبعدها لازم المالك يضيفك كمشرف.</div><div id="m" class="warn" style="display:none"></div></div>`}
+const msg=t=>{const m=$('#m');m.style.display='block';m.textContent=t};
+async function doLogin(){const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});if(error)msg('مشكلة في الدخول: '+error.message);else init()}
+async function doSignup(){const {error}=await sb.auth.signUp({email:$('#e').value.trim(),password:$('#p').value,options:{emailRedirectTo:location.href}});msg(error?error.message:'اتبعت إيميل تأكيد. اضغط اللينك اللي فيه وبعدها ادخل.')}
+async function out(){await sb.auth.signOut();login()}
+async function load(){R=(await sb.from('restaurants').select('*').order('name')).data||[]}
+function show(){const isA=role!=='moderator';$('#app').innerHTML=`<div class="row"><span class="muted">${esc(me)} (${role})</span><button class="sec" onclick="out()">خروج</button></div>
+<div class="tabs">${[['r','المطاعم'],['m','المنيو'],['o','الطلبات'],...(isA?[['s','المشرفين']]:[])].map(([k,v])=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';show()">${v}</button>`).join('')}</div><div id="t"></div>`;({r:tr,m:tm,o:to,s:ts})[tab]()}
+function tr(){$('#t').innerHTML=`<div class="card"><h3>إضافة مطعم</h3><input id="n" placeholder="اسم المطعم"><select id="a">${Object.entries(AREAS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input id="k" placeholder="النوع (كشري، مشويات...)"><input id="ph" placeholder="التليفونات مفصولة بفاصلة"><button onclick="addR()">إضافة</button></div>
+${R.map(r=>`<div class="card row"><div><b>${esc(r.name)}</b> <span class="muted">${AREAS[r.area]||''}</span><div class="muted">${(r.phones||[]).join(' ، ')}</div>${r.is_verified?'<span class="tag">متأكد منه</span>':''}${r.active?'':' <span class="tag">مخفي</span>'}</div>
+<div><button class="sec" onclick="upd('${r.id}',{active:${!r.active}})">${r.active?'إخفاء':'إظهار'}</button> <button class="sec" onclick="upd('${r.id}',{is_verified:${!r.is_verified}})">توثيق</button> <button class="sec" onclick="editR('${r.id}')">تعديل</button> <button class="red" onclick="delR('${r.id}')">حذف</button></div></div>`).join('')}`}
+async function addR(){const v=i=>$('#'+i).value.trim();if(!v('n'))return;const {error}=await sb.from('restaurants').insert({name:v('n'),area:v('a'),kind:v('k'),phones:v('ph').split(/[,،]/).map(x=>x.trim()).filter(Boolean),is_verified:true});if(error)alert(error.message);await load();show()}
+async function upd(id,o){const {error}=await sb.from('restaurants').update(o).eq('id',id);if(error)alert(error.message);await load();show()}
+async function editR(id){const r=R.find(x=>x.id===id);const n=prompt('الاسم',r.name);if(n===null)return;const p=prompt('التليفونات (بفاصلة)',(r.phones||[]).join(','));if(p===null)return;const k=prompt('النوع',r.kind||'');await upd(id,{name:n,kind:k,phones:p.split(/[,،]/).map(x=>x.trim()).filter(Boolean)})}
+async function delR(id){if(!confirm('تحذف المطعم وكل المنيو بتاعه؟'))return;const {error}=await sb.from('restaurants').delete().eq('id',id);if(error)alert(error.message);await load();show()}
+async function tm(){$('#t').innerHTML=`<select id="sr" onchange="selR=this.value;tm()"><option value="">اختار المطعم</option>${R.map(r=>`<option value="${r.id}" ${r.id===selR?'selected':''}>${esc(r.name)}</option>`).join('')}</select><div id="mi"></div>`;if(!selR)return;
+const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',selR).order('name');
+$('#mi').innerHTML=`<div class="card"><h3>إضافة صنف</h3><input id="mn" placeholder="اسم الصنف"><input id="mp" type="number" placeholder="السعر بالجنيه"><input id="md" placeholder="وصف (اختياري)"><button onclick="addM()">إضافة</button></div>
+${(data||[]).map(i=>`<div class="card row"><div><b>${esc(i.name)}</b> ${i.is_sample?'<span class="tag">عينة</span>':''}<div>${i.price} ج</div></div><div><button class="sec" onclick="editM('${i.id}',${i.price},'${esc(i.name).replace(/'/g,'')}')">تعديل</button> <button class="sec" onclick="updM('${i.id}',{available:${!i.available}})">${i.available?'إخفاء':'إظهار'}</button> <button class="red" onclick="delM('${i.id}')">حذف</button></div></div>`).join('')}`}
+async function addM(){const v=i=>$('#'+i).value.trim();if(!v('mn')||!v('mp'))return;const {error}=await sb.from('menu_items').insert({restaurant_id:selR,name:v('mn'),price:Number(v('mp')),description:v('md')});if(error)alert(error.message);tm()}
+async function updM(id,o){const {error}=await sb.from('menu_items').update(o).eq('id',id);if(error)alert(error.message);tm()}
+async function editM(id,p,n){const nn=prompt('الاسم',n);if(nn===null)return;const pp=prompt('السعر',p);if(pp===null)return;await updM(id,{name:nn,price:Number(pp),is_sample:false})}
+async function delM(id){if(!confirm('حذف الصنف؟'))return;await sb.from('menu_items').delete().eq('id',id);tm()}
+async function to(){const {data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(100);$('#t').innerHTML=error?esc(error.message):(data||[]).map(o=>`<div class="card"><b>#${o.id} ${esc(o.restaurant_name)}</b> <span class="tag">${esc(o.status)}</span><div class="muted">${new Date(o.created_at).toLocaleString('ar-EG')}</div><div>${esc(o.customer_name)} · ${esc(o.customer_phone)} · ${AREAS[o.area]||''}</div><div>${esc(o.address)}</div><div class="muted">${esc(JSON.stringify(o.items))}</div><b>${o.total} ج</b><div><select onchange="setSt(${o.id},this.value)">${['new','confirmed','delivered','cancelled'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div></div>`).join('')||'<div class="card muted">مفيش طلبات لسه.</div>'}
+async function setSt(id,s){await sb.from('orders').update({status:s}).eq('id',id)}
+async function ts(){const {data}=await sb.from('staff').select('*').order('created_at');$('#t').innerHTML=`<div class="card"><h3>إضافة مشرف</h3><input id="se" type="email" placeholder="إيميل المشرف"><select id="sr2"><option value="moderator">مشرف (moderator)</option><option value="admin">أدمن</option></select><button onclick="addS()">إضافة</button></div>
+${(data||[]).map(s=>`<div class="card row"><span>${esc(s.email)} <span class="tag">${s.role}</span></span>${s.role==='owner'?'':`<button class="red" onclick="delS('${esc(s.email)}')">حذف</button>`}</div>`).join('')}`}
+async function addS(){const e=$('#se').value.trim().toLowerCase();if(!e)return;const {error}=await sb.from('staff').insert({email:e,role:$('#sr2').value});if(error)alert(error.message);ts()}
+async function delS(e){if(!confirm('حذف '+e+'؟'))return;await sb.from('staff').delete().eq('email',e);ts()}
+init();
