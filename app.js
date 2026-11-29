@@ -15,6 +15,9 @@ if(a.error){$('#app').innerHTML='حصلت مشكلة في التحميل، جر�
 function go(v){view=v;({home,rest:menu,cart:cartV,checkout,orders})[v]();nav();bar();window.scrollTo(0,0)}
 function nav(){$('#nav').innerHTML=[['home','🏠','الرئيسية'],['orders','🧾','طلباتي'],['cart','🛒','السلة'+(count()?' ('+count()+')':'')]].map(([k,i,t])=>`<button class="${view===k||(k==='home'&&view==='rest')||(k==='cart'&&view==='checkout')?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('')}
 function bar(){$('#bar').innerHTML=count()&&view==='rest'?`<div class="cartbar" onclick="go('cart')"><span>🛒 شوف السلة (${count()})</span><b>${cart.lines.free?'طلب مكتوب':sub()+' ج'}</b></div>`:''}
+function info(r){const u=t=>`<span style="opacity:.55">${t}</span>`;
+const fee=num(r.delivery_fee);return `<span>⏱ ${r.delivery_time?esc(r.delivery_time):u('الوقت: غير محدد')}</span><span>🛵 ${fee==null?u('التوصيل: غير محدد'):fee>0?'توصيل '+fee+' ج':'توصيل مجاني'}</span><span>🧾 ${num(r.min_order)?'أقل طلب '+r.min_order+' ج':u('أقل طلب: غير محدد')}</span><span>🕒 ${r.hours?esc(r.hours):u('المواعيد: غير محددة')}</span>`}
+function infoSet(r){return r.delivery_time||num(r.delivery_fee)!=null||num(r.min_order)||r.hours}
 function kinds(r){return (r.kind||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean)}
 function filt(){return rests.filter(r=>(!area||r.area===area)&&(!cat||kinds(r).includes(cat))&&(!q||(r.name+(r.kind||'')).includes(q)))}
 function home(){const as=Object.entries(AREAS);const inArea=rests.filter(r=>!area||r.area===area);const cc={};inArea.forEach(r=>kinds(r).forEach(k=>cc[k]=(cc[k]||0)+1));const cs=Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x[0]);
@@ -24,7 +27,7 @@ ${offers.length?`<div class="offers">${offers.map(o=>`<div class="offer" onclick
 <div class="cats">${cs.map(k=>`<div class="cat ${cat===k?'on':''}" onclick="setCat('${k}')"><i>${EM[k]||'🍽️'}</i>${esc(k)}</div>`).join('')}</div><div id="l"></div>
 <div class="warn">الدفع كاش عند الاستلام. بيانات المطاعم من الإنترنت وممكن تتغير، واللي مكتوب عليه "عينة" تجريبي.</div>`;list()}
 function list(){const l=filt();$('#l').innerHTML=l.length?l.map(r=>`<div class="card rc" onclick="openR('${r.id}')"><div class="cv">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}</div><div class="in"><div class="logo">${pic(r.logo_url,'🍴')}</div><div><h3>${esc(r.name)}</h3><div class="muted">${esc(r.kind||'')} · ${AREAS[r.area]||''}</div>
-<div class="meta">${r.delivery_time?`<span>⏱ ${esc(r.delivery_time)}</span>`:''}${num(r.delivery_fee)!=null?`<span>🛵 ${r.delivery_fee>0?r.delivery_fee+' ج':'توصيل مجاني'}</span>`:''}${num(r.min_order)?`<span>أقل طلب ${r.min_order} ج</span>`:''}${r.hours?`<span>🕒 ${esc(r.hours)}</span>`:''}</div></div></div></div>`).join(''):'<div class="card pad muted">مفيش مطاعم مطابقة. جرّب منطقة أو قسم تاني.</div>'}
+<div class="meta">${info(r)}</div></div></div></div>`).join(''):'<div class="card pad muted">مفيش مطاعم مطابقة. جرّب منطقة أو قسم تاني.</div>'}
 function setArea(a){area=a;cat='';localStorage.area=a;home()}
 function setCat(k){cat=cat===k?'':k;home()}
 async function openR(id){cur=rests.find(r=>r.id===id);if(!cur)return;const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',id).order('name');items=data||[];sec='';go('rest')}
@@ -33,8 +36,8 @@ const qtyOf=(id,vi)=>cart.rid===r.id?(cart.lines[id+'|'+vi]?.qty||0):0;
 const ctl=(i,vi)=>`<div class="qty"><button class="sec" onclick="add('${i.id}',${vi},-1)">−</button><b>${qtyOf(i.id,vi)}</b><button onclick="add('${i.id}',${vi},1)">+</button></div>`;
 $('#app').innerHTML=`<div class="hero">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}<button class="back sec" onclick="go('home')">رجوع →</button></div>
 <div class="row" style="margin-top:10px"><div class="logo">${pic(r.logo_url,'🍴')}</div><div style="flex:1"><h2 style="margin:0">${esc(r.name)}</h2><div class="muted">${esc(r.kind||'')} · ${AREAS[r.area]||''}</div></div></div>
-<div class="meta" style="font-size:13px">${r.delivery_time?`<span>⏱ ${esc(r.delivery_time)}</span>`:''}${num(r.delivery_fee)!=null?`<span>🛵 ${r.delivery_fee>0?r.delivery_fee+' ج':'توصيل مجاني'}</span>`:''}${num(r.min_order)?`<span>أقل طلب ${r.min_order} ج</span>`:''}${r.hours?`<span>🕒 ${esc(r.hours)}</span>`:''}</div>
-<div style="margin:8px 0">${(r.phones||[]).map(p=>`<a class="btn sec" href="tel:${p}">📞 ${p}</a>`).join(' ')}</div>
+<div class="meta" style="font-size:13px">${info(r)}</div>
+${infoSet(r)?'':'<div class="warn">بيانات التوصيل لسه ما اتحددتش لمطعم ده. اتأكد من المطعم بالتليفون قبل الطلب.</div>'}<div style="margin:8px 0">${(r.phones||[]).map(p=>`<a class="btn sec" href="tel:${p}">📞 ${p}</a>`).join(' ')}</div>
 ${items.length?`<div class="secbar chips">${names.map((n,k)=>`<button class="chip" onclick="document.getElementById('s${k}').scrollIntoView({behavior:'smooth',block:'start'})">${esc(n)}</button>`).join('')}</div>
 ${names.map((n,k)=>`<h3 id="s${k}" style="margin:14px 4px 4px;scroll-margin-top:100px">${esc(n)}</h3><div class="card">${groups[n].map(i=>{const v=Array.isArray(i.variants)&&i.variants.length?i.variants:null;return `<div class="item" style="${v?'align-items:flex-start':''}"><div style="flex:1"><b>${esc(i.name)}</b> ${i.is_sample?'<span class="tag">عينة</span>':''}<div class="muted">${esc(i.description||'')}</div>${v?v.map((x,vi)=>`<div class="row" style="margin-top:6px"><span>${esc(x.n)} · <b>${x.p} ج</b></span>${ctl(i,vi)}</div>`).join(''):`<div class="row" style="margin-top:6px"><b>${i.price} ج</b>${ctl(i,-1)}</div>`}</div>${i.image_url?`<img src="${esc(i.image_url)}" loading="lazy" alt="">`:''}</div>`}).join('')}</div>`).join('')}`
 :'<div class="warn">المنيو لسه مضافش على التطبيق. تقدر تتصل بالمطعم، أو تكتب طلبك بنفسك.</div><button onclick="freeOrder()">اكتب طلبك بنفسك</button>'}`}
