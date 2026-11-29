@@ -38,3 +38,5 @@ nav button{flex:1;background:none;color:#666;border-radius:0;padding:8px 0;font-
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid #eee;text-align:right}
 .thumb{width:60px;height:60px;object-fit:cover;border-radius:8px}
+
+.offer{scroll-snap-align:center;position:relative;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end}.offers{scroll-snap-type:x mandatory}.ofgo{display:inline-block;margin-top:6px;background:#fff;color:#c2410c;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;align-self:flex-start}.dots{display:flex;justify-content:center;gap:5px;margin:4px 0 8px}.dots i{width:7px;height:7px;border-radius:50%;background:#d6d3d1}.dots i.on{background:#c2410c}
