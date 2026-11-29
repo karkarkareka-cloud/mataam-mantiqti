@@ -6,8 +6,9 @@ const save=()=>localStorage.cart=JSON.stringify(cart);
 const total=()=>Object.values(cart.lines).reduce((a,l)=>a+l.price*l.qty,0);
 const count=()=>Object.values(cart.lines).reduce((a,l)=>a+l.qty,0);
 async function init(){const {data,error}=await sb.from('restaurants').select('*').order('name');if(error){$('#app').innerHTML='حصلت مشكلة في التحميل، جرّب تاني.';return}rests=data;home()}
-function bar(){$('#bar').innerHTML=count()?`<div class="cartbar" onclick="checkout()"><span>🛒 السلة (${count()})</span><b>${total()} ج</b></div>`:''}
-function home(){cur=null;const as=Object.entries(AREAS);
+let inCheckout=false;
+function bar(){$('#bar').innerHTML=count()&&!inCheckout?`<div class="cartbar" onclick="checkout()"><span>🛒 السلة (${count()})</span><b>${cart.lines.free?'طلب مكتوب':total()+' ج'}</b></div>`:''}
+function home(){inCheckout=false;cur=null;const as=Object.entries(AREAS);
 let list=rests.filter(r=>(!area||r.area===area)&&(!q||(r.name+(r.kind||'')).includes(q)));
 $('#app').innerHTML=`<div class="chips"><button class="chip ${!area?'on':''}" onclick="setArea('')">الكل</button>${as.map(([k,v])=>`<button class="chip ${area===k?'on':''}" onclick="setArea('${k}')">${v}</button>`).join('')}</div>
 <input placeholder="ابحث عن مطعم أو أكلة" value="${esc(q)}" oninput="q=this.value;list2()"><div id="l"></div>
@@ -16,13 +17,13 @@ function list2(){let list=rests.filter(r=>(!area||r.area===area)&&(!q||(r.name+(
 $('#l').innerHTML=list.length?list.map(r=>`<div class="card" onclick="openR('${r.id}')"><h3>${esc(r.name)}</h3><div class="muted">${esc(r.kind||'')} · ${AREAS[r.area]||''}</div></div>`).join(''):'<div class="card muted">مفيش مطاعم متسجلة في المنطقة دي لسه.</div>'}
 function setArea(a){area=a;localStorage.area=a;home()}
 async function openR(id){cur=rests.find(r=>r.id===id);const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',id).order('name');items=data||[];menu()}
-function menu(){const r=cur;$('#app').innerHTML=`<button class="sec" onclick="home()">← رجوع</button><h2>${esc(r.name)}</h2><div class="muted">${esc(r.kind||'')}</div>
+function menu(){inCheckout=false;const r=cur;$('#app').innerHTML=`<button class="sec" onclick="home()">← رجوع</button><h2>${esc(r.name)}</h2><div class="muted">${esc(r.kind||'')}</div>
 <div>${(r.phones||[]).map(p=>`<a class="btn sec" href="tel:${p}">📞 ${p}</a>`).join(' ')}</div>
 ${items.length?items.map(i=>`<div class="card row"><div><b>${esc(i.name)}</b> ${i.is_sample?'<span class="tag">عينة</span>':''}<div class="muted">${esc(i.description||'')}</div><b>${i.price} ج</b></div><div><button onclick="add('${i.id}',1)">+</button> <span>${cart.rid===r.id?(cart.lines[i.id]?.qty||0):0}</span> <button class="sec" onclick="add('${i.id}',-1)">−</button></div></div>`).join(''):'<div class="warn">المنيو لسه مضافش على التطبيق. تقدر تتصل بالمطعم، أو تكتب طلبك بنفسك وهنكلمك نأكدله.</div><button onclick="freeOrder()">اكتب طلبك بنفسك</button>'}`;bar()}
 function add(id,d){const r=cur;if(cart.rid!==r.id){if(count()&&!confirm('السلة فيها طلب من مطعم تاني. تفضيها؟'))return;cart={rid:r.id,rname:r.name,lines:{}}}
 const it=items.find(i=>i.id===id);const l=cart.lines[id]||{name:it.name,price:Number(it.price),qty:0,sample:it.is_sample};l.qty+=d;if(l.qty<=0)delete cart.lines[id];else cart.lines[id]=l;save();menu()}
 function freeOrder(){cart={rid:cur.id,rname:cur.name,lines:{free:{name:'(طلب مكتوب بالنص)',price:0,qty:1}}};save();checkout()}
-function checkout(){const free=cart.lines.free;
+function checkout(){inCheckout=true;const free=cart.lines.free;
 $('#app').innerHTML=`<button class="sec" onclick="home()">← رجوع</button><h2>تأكيد الطلب من ${esc(cart.rname)}</h2>
 ${Object.entries(cart.lines).filter(([k])=>k!=='free').map(([k,l])=>`<div class="row card"><span>${esc(l.name)} ${l.sample?'<span class="tag">عينة</span>':''} × ${l.qty}</span><b>${l.price*l.qty} ج</b></div>`).join('')}
 ${free?'<textarea id="ft" rows="3" placeholder="اكتب طلبك هنا"></textarea>':`<b>الإجمالي: ${total()} ج (من غير التوصيل)</b>`}
