@@ -3,6 +3,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const EM={'كشري':'🍚','مشويات':'🍖','بيتزا':'🍕','سندوتشات':'🥙','حلويات':'🍰','فرايد تشيكن':'🍗','أسماك':'🐟','فول وطعمية':'🧆','شاورما':'🌯','أكل بيتي':'🍲','كريب':'🥞','كبدة ومخ':'🥘','مأكولات شامية':'🌯','مأكولات بحرية':'🦐','حلويات ومخبوزات':'🥐'};
 const ST={new:'جديد',accepted:'المطعم قبل الطلب',preparing:'بيتحضر',ready:'جاهز، مستني مندوب',assigned:'مندوب في الطريق للمطعم',on_way:'في الطريق ليك',delivered:'اتسلم',rejected:'المطعم اعتذر',cancelled:'اتلغى',confirmed:'اتأكد'};
 let rests=[],offers=[],area=localStorage.area||'',cat='',q='',cur=null,items=[],view='home',sec='';
+const normPhone=p=>{p=String(p||'').replace(/\D/g,'');if(p.indexOf('0020')===0)p=p.slice(4);else if(p.indexOf('20')===0&&p.length>11)p=p.slice(2);if(p.length===10&&p.indexOf('1')===0)p='0'+p;return /^01\d{9}$/.test(p)?p:null};
 let cart=JSON.parse(localStorage.cart||'null')||{rid:null,rname:'',fee:0,min:0,lines:{}};
 cart.fee=cart.fee||0;cart.min=cart.min||0;
 const save=()=>localStorage.cart=JSON.stringify(cart);
@@ -59,14 +60,14 @@ ${free?'<textarea id="ft" rows="3" placeholder="اكتب طلبك هنا"></text
 <textarea id="ad" rows="2" placeholder="العنوان بالتفصيل">${esc(localStorage.ad||'')}</textarea><input id="nt" placeholder="ملاحظات (اختياري)">
 <div class="warn">الدفع كاش عند الاستلام. هيتفتح واتساب برسالة الطلب، اضغط إرسال.</div>
 <button onclick="send()">إرسال الطلب على واتساب</button> <button class="sec" onclick="go('cart')">رجوع للسلة</button>`}
-async function send(){const g=i=>$('#'+i).value.trim();const nm=g('nm'),ph=g('ph'),ad=g('ad');if(!nm||!ph||!ad){alert('اكتب الاسم والموبايل والعنوان');return}
+async function send(){const g=i=>$('#'+i).value.trim();const nm=g('nm'),ad=g('ad');let ph=g('ph');if(!nm||!ph||!ad){alert('اكتب الاسم والموبايل والعنوان');return}ph=normPhone(ph)||ph;
 localStorage.nm=nm;localStorage.ph=ph;localStorage.ad=ad;const free=cart.lines.free;const ft=free?g('ft'):'';if(free&&!ft){alert('اكتب طلبك');return}
 const lines=Object.entries(cart.lines).filter(([k])=>k!=='free').map(([k,l])=>`• ${l.name} × ${l.qty} = ${l.price*l.qty} ج`);const t=free?0:sub()+cart.fee;
 const msg=`🍽️ طلب جديد\nالمطعم: ${cart.rname}\n${free?'الطلب: '+ft:lines.join('\n')+(cart.fee?'\nالتوصيل: '+cart.fee+' ج':'')+'\nالإجمالي: '+t+' ج'}\nالدفع: كاش عند الاستلام\nالاسم: ${nm}\nالموبايل: ${ph}\nالمنطقة: ${AREAS[g('ar')]}\nالعنوان: ${ad}${g('nt')?'\nملاحظات: '+g('nt'):''}`;
 await sb.from('orders').insert({customer_name:nm,customer_phone:ph,address:ad,area:g('ar'),restaurant_id:cart.rid,restaurant_name:cart.rname,items:free?[{free:ft}]:Object.values(cart.lines),total:t,notes:g('nt')});
 cart={rid:null,rname:'',fee:0,min:0,lines:{}};save();location.href='https://wa.me/'+CFG.wa+'?text='+encodeURIComponent(msg)}
 async function orders(){$('#app').innerHTML=`<h2>طلباتي</h2><input id="op" type="tel" placeholder="رقم موبايلك اللي طلبت بيه" value="${esc(localStorage.ph||'')}"><button onclick="loadOrders()">اعرض طلباتي</button><div id="ol"></div>`;if(localStorage.ph)loadOrders()}
-async function loadOrders(){const p=$('#op').value.trim();if(!p)return;localStorage.ph=p;const {data,error}=await sb.rpc('my_orders',{p});
+async function loadOrders(){let p=$('#op').value.trim();if(!p)return;p=normPhone(p)||p;localStorage.ph=p;const {data,error}=await sb.rpc('my_orders',{p});
 $('#ol').innerHTML=error?'<div class="warn">حصلت مشكلة، جرّب تاني.</div>':(data||[]).length?data.map(o=>`<div class="card pad"><div class="row"><b>${esc(o.restaurant_name)}</b><span class="tag">${ST[o.status]||o.status}</span></div><div class="muted">${new Date(o.created_at).toLocaleString('ar-EG')}</div>
 <div class="muted">${(o.items||[]).map(i=>i.free?esc(i.free):esc(i.name)+' × '+i.qty).join('، ')}</div><div class="row"><b>${o.total} ج</b>${o.items&&o.items[0]&&!o.items[0].free?`<button onclick='reorder(${JSON.stringify(o.restaurant_id)},${JSON.stringify(JSON.stringify(o.items))})'>اطلب تاني</button>`:''}</div></div>`).join(''):'<div class="card pad muted">مفيش طلبات بالرقم ده.</div>'}
 async function reorder(rid,js){const r=rests.find(x=>x.id===rid);if(!r){alert('المطعم ده مش متاح دلوقتي');return}const old=JSON.parse(js);const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',rid);const lines={};
