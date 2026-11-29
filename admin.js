@@ -8,8 +8,9 @@ role=mine.role;await load();show()}
 function login(){$('#app').innerHTML=`<div class="card"><h3>دخول المشرفين</h3><input id="e" type="email" placeholder="الإيميل"><input id="p" type="password" placeholder="كلمة السر (6 حروف على الأقل)">
 <button onclick="doLogin()">دخول</button> <button class="sec" onclick="doSignup()">إنشاء حساب جديد</button><div class="muted">الحساب الجديد لازم تأكيد من الإيميل، وبعدها لازم المالك يضيفك كمشرف.</div><div id="m" class="warn" style="display:none"></div></div>`}
 const msg=t=>{const m=$('#m');m.style.display='block';m.textContent=t};
-async function doLogin(){const {error}=await sb.auth.signInWithPassword({email:$('#e').value.trim(),password:$('#p').value});if(error)msg('مشكلة في الدخول: '+error.message);else init()}
-async function doSignup(){const {error}=await sb.auth.signUp({email:$('#e').value.trim(),password:$('#p').value,options:{emailRedirectTo:location.href}});msg(error?error.message:'اتبعت إيميل تأكيد. اضغط اللينك اللي فيه وبعدها ادخل.')}
+function chk(){const e=$('#e').value.trim(),p=$('#p').value;if(!e||!p){msg('اكتب الإيميل وكلمة السر الأول.');return null}if(!/^\S+@\S+\.\S+$/.test(e)){msg('الإيميل مش مكتوب صح.');return null}if(p.length<6){msg('كلمة السر لازم تكون 6 حروف أو أكتر.');return null}return {email:e,password:p}}
+async function doLogin(){const c=chk();if(!c)return;const {error}=await sb.auth.signInWithPassword(c);if(error)msg(/Invalid login/i.test(error.message)?'الإيميل أو كلمة السر غلط، أو لسه ما أكدتش الإيميل.':/not confirmed/i.test(error.message)?'لازم تأكد الإيميل الأول من الرسالة اللي وصلتلك.':'مشكلة في الدخول: '+error.message);else init()}
+async function doSignup(){const c=chk();if(!c)return;const {error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.href}});msg(error?error.message:'اتبعت إيميل تأكيد. اضغط اللينك اللي فيه وبعدها ادخل.')}
 async function out(){await sb.auth.signOut();login()}
 async function load(){R=(await sb.from('restaurants').select('*').order('name')).data||[]}
 function show(){const isA=role!=='moderator';$('#app').innerHTML=`<div class="row"><span class="muted">${esc(me)} (${role})</span><button class="sec" onclick="out()">خروج</button></div>
