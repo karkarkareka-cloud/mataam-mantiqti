@@ -1,7 +1,7 @@
 const sb=supabase.createClient(CFG.url,CFG.key);const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const EM={'كشري':'🍚','مشويات':'🍖','بيتزا':'🍕','سندوتشات':'🥙','حلويات':'🍰','فرايد تشيكن':'🍗','أسماك':'🐟','فول وطعمية':'🧆','شاورما':'🌯','أكل بيتي':'🍲','كريب':'🥞','كبدة ومخ':'🥘','مأكولات شامية':'🌯','مأكولات بحرية':'🦐','حلويات ومخبوزات':'🥐'};
-const ST={new:'جديد',confirmed:'اتأكد',delivered:'اتسلم',cancelled:'اتلغى'};
+const ST={new:'جديد',accepted:'المطعم قبل الطلب',preparing:'بيتحضر',ready:'جاهز، مستني مندوب',assigned:'مندوب في الطريق للمطعم',on_way:'في الطريق ليك',delivered:'اتسلم',rejected:'المطعم اعتذر',cancelled:'اتلغى',confirmed:'اتأكد'};
 let rests=[],offers=[],area=localStorage.area||'',cat='',q='',cur=null,items=[],view='home',sec='';
 let cart=JSON.parse(localStorage.cart||'null')||{rid:null,rname:'',fee:0,min:0,lines:{}};
 cart.fee=cart.fee||0;cart.min=cart.min||0;
