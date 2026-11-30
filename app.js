@@ -109,7 +109,7 @@ sb.auth.getSession().then(({data})=>{if(data&&data.session)gUser(data.session.us
 function wClose(){localStorage.welcomed='1';clearInterval(window.__wt);const e=$('#wl');if(e)e.remove();if(!localStorage.role)roleChooser()}
 function roleChooser(){if($('#wl'))return;const d=document.createElement('div');d.id='wl';
 d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
-<div class="wc"><div class="wlogo">🍽️</div><h1>إنت مين؟ 👋</h1><p>اختار دورك وكمّل. تقدر تغيّره بعدين من زرار "الدور" فوق.</p>
+<div class="wc"><div class="wlogo">🍽️</div><h1>أهلا بيك</h1><p>اختار دورك وكمّل. تقدر تغيّره بعدين من زرار "الدور" فوق.</p>
 <button class="wb" onclick="setRole('customer')">🛍️ عميل<br><small>اطلب أكل لحد بيتك</small></button>
 <button class="wb" style="background:#0f766e" onclick="setRole('driver')">🛵 مندوب توصيل<br><small>سجّل بياناتك وصورة البطاقة واشتغل معانا</small></button>
 <button class="wb" style="background:#7c2d12" onclick="setRole('restaurant')">🍴 مطعم<br><small>ادخل على لوحة المطعم</small></button></div>`;document.body.appendChild(d);wSlides()}
