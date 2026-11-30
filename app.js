@@ -93,6 +93,18 @@ $('#ol').innerHTML=error?'<div class="warn">حصلت مشكلة، جرّب تا�
 async function reorder(rid,js){const r=rests.find(x=>x.id===rid);if(!r){alert('المطعم ده مش متاح دلوقتي');return}const old=JSON.parse(js);const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',rid);const lines={};
 for(const l of old){const it=(data||[]).find(i=>i.id===l.id);if(!it||!it.available)continue;const v=l.vi>=0&&it.variants?it.variants[l.vi]:null;if(l.vi>=0&&!v)continue;lines[l.id+'|'+l.vi]={...l,price:Number(v?v.p:it.price),sample:it.is_sample}}
 if(!Object.keys(lines).length){alert('الأصناف دي مش متاحة دلوقتي');return}cart={rid,rname:r.name,fee:num(r.delivery_fee)||0,min:num(r.min_order)||0,lines};save();go('cart')}
+// welcome screen
+const WIMGS=['Koshari.jpg','Pizza_15.jpg','Shawarma_at_Restaurante_S%C3%ADria%2C_S%C3%A3o_Paulo%2C_Brazil.jpg','Kafta_shish_kebab_and_grilled_vegetables_on_salad_-_Cambridge%2C_MA.jpg'].map(f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+f+'?width=900');
+function welcome(){if(localStorage.welcomed)return;const d=document.createElement('div');d.id='wl';
+d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
+<div class="wc"><div class="wlogo">🍽️</div><h1>مطاعم منطقتي</h1><p>أكلك المفضل من مطاعم عين شمس والمرج والخصوص وعزبة النخل، لحد باب بيتك</p>
+<div id="wf"><button class="wb" onclick="wPhone()">📱 كمّل برقم موبايلك</button><button class="wb ghost" onclick="wClose()">تصفّح كضيف</button></div></div>`;document.body.appendChild(d);
+let i=0;window.__wt=setInterval(()=>{const s=document.querySelectorAll('#wl .ws');if(!s.length){clearInterval(window.__wt);return}s[i].classList.remove('on');i=(i+1)%s.length;s[i].classList.add('on')},3500)}
+function wPhone(){$('#wf').innerHTML=`<input id="wn" placeholder="اسمك" value="${esc(localStorage.nm||'')}"><input id="wp" type="tel" placeholder="رقم موبايلك" value="${esc(localStorage.ph||'')}"><button class="wb" onclick="wSave()">دخول</button><button class="wb ghost" onclick="wClose()">تخطي</button>`}
+function wSave(){const n=$('#wn').value.trim();let p=$('#wp').value.trim();if(!n||!p){alert('اكتب اسمك ورقم موبايلك');return}p=normPhone(p);if(!p){alert('رقم الموبايل مش صحيح');return}localStorage.nm=n;localStorage.ph=p;wClose()}
+function wClose(){localStorage.welcomed='1';clearInterval(window.__wt);const e=$('#wl');if(e)e.remove()}
+welcome();
+
 init();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 
 let adT=null;
