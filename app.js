@@ -98,10 +98,13 @@ const WIMGS=['Koshari.jpg','Pizza_15.jpg','Shawarma_at_Restaurante_S%C3%ADria%2C
 function welcome(){if(localStorage.welcomed)return;const d=document.createElement('div');d.id='wl';
 d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
 <div class="wc"><div class="wlogo">🍽️</div><h1>مطاعم منطقتي</h1><p>أكلك المفضل من مطاعم عين شمس والمرج والخصوص وعزبة النخل، لحد باب بيتك</p>
-<div id="wf"><button class="wb" onclick="wPhone()">📱 كمّل برقم موبايلك</button><button class="wb ghost" onclick="wClose()">تصفّح كضيف</button></div></div>`;document.body.appendChild(d);
+<div id="wf"><button class="wb" style="background:#fff;color:#222" onclick="wGoogle()">🔐 سجّل دخول بجوجل</button><button class="wb" onclick="wPhone()">📱 كمّل برقم موبايلك</button><button class="wb ghost" onclick="wClose()">تصفّح كضيف</button></div></div>`;document.body.appendChild(d);
 let i=0;window.__wt=setInterval(()=>{const s=document.querySelectorAll('#wl .ws');if(!s.length){clearInterval(window.__wt);return}s[i].classList.remove('on');i=(i+1)%s.length;s[i].classList.add('on')},3500)}
 function wPhone(){$('#wf').innerHTML=`<input id="wn" placeholder="اسمك" value="${esc(localStorage.nm||'')}"><input id="wp" type="tel" placeholder="رقم موبايلك" value="${esc(localStorage.ph||'')}"><button class="wb" onclick="wSave()">دخول</button><button class="wb ghost" onclick="wClose()">تخطي</button>`}
 function wSave(){const n=$('#wn').value.trim();let p=$('#wp').value.trim();if(!n||!p){alert('اكتب اسمك ورقم موبايلك');return}p=normPhone(p);if(!p){alert('رقم الموبايل مش صحيح');return}localStorage.nm=n;localStorage.ph=p;wClose()}
+async function wGoogle(){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname.replace(/[^/]*$/,'')}});if(error)alert('مقدرناش نفتح تسجيل جوجل، جرّب تاني أو كمّل برقم موبايلك')}
+function gUser(u){if(!u||!u.email||(u.app_metadata&&u.app_metadata.provider!=='google'))return;const m=u.user_metadata||{};if(!localStorage.nm)localStorage.nm=m.full_name||m.name||u.email.split('@')[0];localStorage.em=u.email;if(!localStorage.welcomed){wClose()}}
+sb.auth.getSession().then(({data})=>{if(data&&data.session)gUser(data.session.user)});sb.auth.onAuthStateChange((ev,ss)=>{if(ss)gUser(ss.user)});
 function wClose(){localStorage.welcomed='1';clearInterval(window.__wt);const e=$('#wl');if(e)e.remove()}
 welcome();
 
