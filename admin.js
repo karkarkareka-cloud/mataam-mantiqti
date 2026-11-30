@@ -17,7 +17,7 @@ async function doSignup(){const c=chk();if(!c)return;const {error}=await sb.auth
 async function out(){await sb.auth.signOut();login()}
 async function load(){R=(await sb.from('restaurants').select('*').order('name')).data||[]}
 function show(){edit=null;const isA=role!=='moderator';$('#app').innerHTML=`<div class="row"><span class="muted">${esc(me)} (${role})</span><button class="sec" onclick="out()">خروج</button></div>
-<div class="tabs">${[['r','المطاعم'],['m','المنيو'],['f','العروض'],['o','الطلبات'],['c','خدمة العملاء'],...(isA?[['p','الدفع']]:[]),...(isA?[['a','الحسابات'],['s','المشرفين']]:[])].map(([k,v])=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';show()">${v}</button>`).join('')}</div><div id="t"></div>`;({r:tr,m:tm,f:tf,o:to,c:tc,p:tp,s:ts,a:ta})[tab]()}
+<div class="tabs">${[['r','المطاعم'],['m','المنيو'],['f','العروض'],['o','الطلبات'],['c','خدمة العملاء'],...(isA?[['p','الدفع']]:[]),...(isA?[['d','طلبات المناديب'],['a','الحسابات'],['s','المشرفين']]:[])].map(([k,v])=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';show()">${v}</button>`).join('')}</div><div id="t"></div>`;({r:tr,m:tm,f:tf,o:to,c:tc,p:tp,s:ts,a:ta,d:tdv})[tab]()}
 // generic form
 function formHTML(fields,v){return fields.map(f=>{const val=v[f.k]??'';const id='f_'+f.k;
 if(f.t==='select')return `<label class="muted">${f.l}</label><select id="${id}">${f.o.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
@@ -103,3 +103,13 @@ $('#t').innerHTML=`<div class="card pad"><h3>طرق الدفع (غير الكا�
 async function pmadd(){const l=$('#pk').value,a=$('#pa').value.trim(),n=$('#pn').value.trim();if(!a){alert('اكتب الرقم أو العنوان');return}const {error}=await sb.from('payment_methods').insert({label:l,account:a,note:n||null});if(error)alert(error.message);tp()}
 async function pma(id,v){await sb.from('payment_methods').update({active:v}).eq('id',id);tp()}
 async function pmd(id){if(!confirm('حذف؟'))return;await sb.from('payment_methods').delete().eq('id',id);tp()}
+
+// driver applications (admin/owner only)
+async function tdv(){const {data,error}=await sb.from('driver_applications').select('*').order('created_at',{ascending:false});if(error){$('#t').innerHTML='<div class="card pad warn">'+esc(error.message)+'</div>';return}
+const L=data||[];const S={pending:'⏳ منتظر',approved:'✅ اتوافق',rejected:'❌ اترفض'};
+$('#t').innerHTML=`<div class="muted">صور البطاقات محفوظة في تخزين خاص، بتتفتح بلينك مؤقت (دقيقتين) ومحدش يشوفها غيرك أنت والأدمن.</div>`+(L.map(a=>`<div class="card pad"><div class="row"><b>${esc(a.name)}</b><span class="tag">${S[a.status]}</span></div><div>📞 ${esc(a.phone)} · 🪪 ${esc(a.national_id)}</div><div class="muted">${AREAS_[a.area]||''} · ${esc(a.vehicle||'')} · ${new Date(a.created_at).toLocaleString('ar-EG')}</div><div class="muted">الحساب: ${esc(dispEmail(a.email))}</div>${a.note?`<div class="muted">ملاحظة: ${esc(a.note)}</div>`:''}
+<div id="im${a.id}"></div><button class="sec" onclick="dvImgs(${a.id})">عرض الصور (بطاقة وش وضهر + سيلفي)</button>
+${a.status==='pending'?`<input id="dn${a.id}" placeholder="سبب الرفض (اختياري)"><button onclick="dvDecide(${a.id},true)">✔ قبول وتفعيل كمندوب</button> <button class="sec" onclick="dvDecide(${a.id},false)">✖ رفض</button>`:''}</div>`).join('')||'<div class="card pad muted">مفيش طلبات مناديب لسه.</div>')}
+const AREAS_={ein:'عين شمس',marg:'المرج',khosous:'الخصوص',nakhl:'عزبة النخل'};
+async function dvImgs(id){const {data}=await sb.from('driver_applications').select('id_front,id_back,selfie').eq('id',id).single();const box=$('#im'+id);box.innerHTML='جاري التحميل...';const out=[];for(const [k,l] of [['id_front','البطاقة وش'],['id_back','البطاقة ضهر'],['selfie','السيلفي']]){const {data:u,error}=await sb.storage.from('driver-ids').createSignedUrl(data[k],120);out.push(error?`<div class="warn">${l}: ${esc(error.message)}</div>`:`<div><div class="muted">${l}</div><a href="${u.signedUrl}" target="_blank"><img src="${u.signedUrl}" style="width:100%;max-width:340px;border-radius:10px"></a></div>`)}box.innerHTML=out.join('')}
+async function dvDecide(id,ok){if(!confirm(ok?'تقبل المندوب ده وتفعّل حسابه؟':'ترفض الطلب؟'))return;const n=($('#dn'+id)||{}).value||null;const {error}=await sb.rpc('decide_driver',{p_id:id,p_ok:ok,p_note:n});if(error){alert('مشكلة: '+error.message);return}tdv()}
