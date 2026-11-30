@@ -105,7 +105,13 @@ function wSave(){const n=$('#wn').value.trim();let p=$('#wp').value.trim();if(!n
 async function wGoogle(){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname.replace(/[^/]*$/,'')}});if(error)alert('مقدرناش نفتح تسجيل جوجل، جرّب تاني أو كمّل برقم موبايلك')}
 function gUser(u){if(!u||!u.email||(u.app_metadata&&u.app_metadata.provider!=='google'))return;const m=u.user_metadata||{};if(!localStorage.nm)localStorage.nm=m.full_name||m.name||u.email.split('@')[0];localStorage.em=u.email;if(!localStorage.welcomed){wClose()}}
 sb.auth.getSession().then(({data})=>{if(data&&data.session)gUser(data.session.user)});sb.auth.onAuthStateChange((ev,ss)=>{if(ss)gUser(ss.user)});
-function wClose(){localStorage.welcomed='1';clearInterval(window.__wt);const e=$('#wl');if(e)e.remove()}
+function wClose(){localStorage.welcomed='1';clearInterval(window.__wt);const e=$('#wl');if(e)e.remove();if(!localStorage.role)roleChooser()}
+function roleChooser(){if($('#rl'))return;const d=document.createElement('div');d.id='rl';d.style.cssText='position:fixed;inset:0;z-index:99;background:#fff7ed;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;overflow:auto';
+d.innerHTML=`<h2 style="text-align:center;margin:0">إنت مين؟ 👋</h2><div class="muted" style="text-align:center">اختار دورك وكمّل. تقدر تغيّره بعدين من زرار "الدور" فوق.</div>
+<button class="wb" onclick="setRole('customer')">🛍️ عميل<br><small>اطلب أكل لحد بيتك</small></button>
+<button class="wb" style="background:#0f766e" onclick="setRole('driver')">🛵 مندوب توصيل<br><small>سجّل بياناتك وصورة البطاقة واشتغل معانا</small></button>
+<button class="wb" style="background:#7c2d12" onclick="setRole('restaurant')">🍴 مطعم<br><small>ادخل على لوحة المطعم</small></button>`;document.body.appendChild(d)}
+function setRole(r){localStorage.role=r;if(r==='driver')location.href='driver.html';else if(r==='restaurant')location.href='restaurant.html';else{const e=$('#rl');if(e)e.remove()}}
 welcome();
 
 init();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
@@ -114,3 +120,5 @@ let adT=null;
 function startAd(){clearInterval(adT);const el=$('#ofs');if(!el||offers.length<2){dot();return}const dot2=()=>{const w=el.firstElementChild.offsetWidth+10;const i=Math.round(Math.abs(el.scrollLeft)/w);document.querySelectorAll('#dts i').forEach((d,k)=>d.className=k===i?'on':'')};el.addEventListener('scroll',dot2);dot2();
 adT=setInterval(()=>{if(view!=='home'||!document.body.contains(el)){clearInterval(adT);return}const w=el.firstElementChild.offsetWidth+10;const max=el.scrollWidth-el.clientWidth;const cur=Math.abs(el.scrollLeft);const dir=document.dir==='rtl'||getComputedStyle(el).direction==='rtl'?-1:1;el.scrollTo({left:dir*(cur+w>max+4?0:cur+w),behavior:'smooth'})},4000)}
 function dot(){const d=document.querySelector('#dts i');if(d)d.className='on'}
+
+(function(){const h=document.querySelector('header');if(h&&!$('#rb')){const b=document.createElement('button');b.id='rb';b.textContent='🔀 الدور';b.style.cssText='margin-inline-start:auto;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;font-size:13px';b.onclick=()=>{localStorage.removeItem('role');roleChooser()};h.appendChild(b)}if(localStorage.welcomed&&!localStorage.role)roleChooser()})();
