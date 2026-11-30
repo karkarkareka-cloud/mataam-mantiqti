@@ -95,23 +95,25 @@ for(const l of old){const it=(data||[]).find(i=>i.id===l.id);if(!it||!it.availab
 if(!Object.keys(lines).length){alert('الأصناف دي مش متاحة دلوقتي');return}cart={rid,rname:r.name,fee:num(r.delivery_fee)||0,min:num(r.min_order)||0,lines};save();go('cart')}
 // welcome screen
 const WIMGS=['Koshari.jpg','Pizza_15.jpg','Shawarma_at_Restaurante_S%C3%ADria%2C_S%C3%A3o_Paulo%2C_Brazil.jpg','Kafta_shish_kebab_and_grilled_vegetables_on_salad_-_Cambridge%2C_MA.jpg'].map(f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+f+'?width=900');
-function welcome(){if(localStorage.welcomed)return;const d=document.createElement('div');d.id='wl';
+function welcome(){if(sessionStorage.wseen)return;sessionStorage.wseen='1';const d=document.createElement('div');d.id='wl';
 d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
 <div class="wc"><div class="wlogo">🍽️</div><h1>مطاعم منطقتي</h1><p>أكلك المفضل من مطاعم عين شمس والمرج والخصوص وعزبة النخل، لحد باب بيتك</p>
 <div id="wf"><button class="wb" style="background:#fff;color:#222" onclick="wGoogle()">🔐 سجّل دخول بجوجل</button><button class="wb" onclick="wPhone()">📱 كمّل برقم موبايلك</button><button class="wb ghost" onclick="wClose()">تصفّح كضيف</button></div></div>`;document.body.appendChild(d);
-let i=0;window.__wt=setInterval(()=>{const s=document.querySelectorAll('#wl .ws');if(!s.length){clearInterval(window.__wt);return}s[i].classList.remove('on');i=(i+1)%s.length;s[i].classList.add('on')},3500)}
+wSlides()}
+function wSlides(){let i=0;clearInterval(window.__wt);window.__wt=setInterval(()=>{const s=document.querySelectorAll('#wl .ws');if(!s.length){clearInterval(window.__wt);return}s[i].classList.remove('on');i=(i+1)%s.length;s[i].classList.add('on')},3500)}
 function wPhone(){$('#wf').innerHTML=`<input id="wn" placeholder="اسمك" value="${esc(localStorage.nm||'')}"><input id="wp" type="tel" placeholder="رقم موبايلك" value="${esc(localStorage.ph||'')}"><button class="wb" onclick="wSave()">دخول</button><button class="wb ghost" onclick="wClose()">تخطي</button>`}
 function wSave(){const n=$('#wn').value.trim();let p=$('#wp').value.trim();if(!n||!p){alert('اكتب اسمك ورقم موبايلك');return}p=normPhone(p);if(!p){alert('رقم الموبايل مش صحيح');return}localStorage.nm=n;localStorage.ph=p;wClose()}
 async function wGoogle(){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname.replace(/[^/]*$/,'')}});if(error)alert('مقدرناش نفتح تسجيل جوجل، جرّب تاني أو كمّل برقم موبايلك')}
 function gUser(u){if(!u||!u.email||(u.app_metadata&&u.app_metadata.provider!=='google'))return;const m=u.user_metadata||{};if(!localStorage.nm)localStorage.nm=m.full_name||m.name||u.email.split('@')[0];localStorage.em=u.email;if(!localStorage.welcomed){wClose()}}
 sb.auth.getSession().then(({data})=>{if(data&&data.session)gUser(data.session.user)});sb.auth.onAuthStateChange((ev,ss)=>{if(ss)gUser(ss.user)});
 function wClose(){localStorage.welcomed='1';clearInterval(window.__wt);const e=$('#wl');if(e)e.remove();if(!localStorage.role)roleChooser()}
-function roleChooser(){if($('#rl'))return;const d=document.createElement('div');d.id='rl';d.style.cssText='position:fixed;inset:0;z-index:99;background:#fff7ed;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;overflow:auto';
-d.innerHTML=`<h2 style="text-align:center;margin:0">إنت مين؟ 👋</h2><div class="muted" style="text-align:center">اختار دورك وكمّل. تقدر تغيّره بعدين من زرار "الدور" فوق.</div>
+function roleChooser(){if($('#wl'))return;const d=document.createElement('div');d.id='wl';
+d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
+<div class="wc"><div class="wlogo">🍽️</div><h1>إنت مين؟ 👋</h1><p>اختار دورك وكمّل. تقدر تغيّره بعدين من زرار "الدور" فوق.</p>
 <button class="wb" onclick="setRole('customer')">🛍️ عميل<br><small>اطلب أكل لحد بيتك</small></button>
 <button class="wb" style="background:#0f766e" onclick="setRole('driver')">🛵 مندوب توصيل<br><small>سجّل بياناتك وصورة البطاقة واشتغل معانا</small></button>
-<button class="wb" style="background:#7c2d12" onclick="setRole('restaurant')">🍴 مطعم<br><small>ادخل على لوحة المطعم</small></button>`;document.body.appendChild(d)}
-function setRole(r){localStorage.role=r;if(r==='driver')location.href='driver.html';else if(r==='restaurant')location.href='restaurant.html';else{const e=$('#rl');if(e)e.remove()}}
+<button class="wb" style="background:#7c2d12" onclick="setRole('restaurant')">🍴 مطعم<br><small>ادخل على لوحة المطعم</small></button></div>`;document.body.appendChild(d);wSlides()}
+function setRole(r){localStorage.role=r;if(r==='driver')location.href='driver.html';else if(r==='restaurant')location.href='restaurant.html';else{clearInterval(window.__wt);const e=$('#wl');if(e)e.remove()}}
 welcome();
 
 init();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
