@@ -24,7 +24,7 @@ function applyForm(top){top=top||`<div class="row"><b>${esc(dispEmail(S.user.ema
 $('#app').innerHTML=top+`<div class="card pad"><h3>🛵 اشتغل مندوب توصيل</h3><div class="muted">املا بياناتك وارفع صور البطاقة والسيلفي. الإدارة بتراجع وتوافق أو ترفض.</div>
 <input id="dn" placeholder="الاسم بالكامل زي البطاقة"><input id="dp" type="tel" placeholder="رقم موبايلك" value="${esc(ph)}"><input id="di" inputmode="numeric" maxlength="14" placeholder="الرقم القومي (14 رقم)">
 <select id="da"><option value="">المنطقة</option>${Object.entries(AREAS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
-<select id="dv"><option value="موتوسيكل">موتوسيكل</option><option value="عجلة">عجلة</option><option value="تروسيكل">تروسيكل</option><option value="مشي">مشي</option></select>
+<select id="dv"><option value="موتوسيكل">موتوسيكل</option><option value="عجلة">عجلة</option><option value="توكتوك">توكتوك</option></select>
 <label class="muted">📄 صورة البطاقة (الوش)</label><input id="d1" type="file" accept="image/*"><label class="muted">📄 صورة البطاقة (الضهر)</label><input id="d2" type="file" accept="image/*"><label class="muted">🤳 سيلفي واضح لوشك</label><input id="d3" type="file" accept="image/*" capture="user">
 <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="dc" style="width:auto;margin-top:4px"><span>أوافق إن صور بطاقتي والسيلفي وبياناتي <b>تتخزن عند الإدارة لأسباب أمنية</b>، وتفضل محفوظة ومحدش يشوفها غير الإدارة.</span></label>
 <button id="ds" onclick="applySend()">إرسال الطلب</button><div id="m" class="warn" style="display:none"></div></div>`}
