@@ -9,11 +9,12 @@ const {data}=await sb.from('staff').select('*');const mine=(data||[]).find(s=>s.
 if(!mine){$('#app').innerHTML=`<div class="card pad">الإيميل ${esc(me)} مش مضاف كمشرف. اطلب من المالك يضيفه.</div><button onclick="out()">خروج</button>`;return}
 role=mine.role;await load();show()}
 function login(){$('#app').innerHTML=`<div class="card pad"><h3>دخول المشرفين</h3><input id="e" type="email" placeholder="الإيميل"><input id="p" type="password" placeholder="كلمة السر (6 حروف على الأقل)">
-<button onclick="doLogin()">دخول</button> <button class="sec" onclick="doSignup()">إنشاء حساب جديد</button><div class="muted">الحساب الجديد لازم تأكيد من الإيميل، وبعدها لازم المالك يضيفك كمشرف.</div><div id="m" class="warn" style="display:none"></div></div>`}
+<button style="background:#fff;color:#222;border:1px solid #ccc" onclick="gLogin()">🔐 دخول بجوجل</button> <button onclick="doLogin()">دخول</button> <button class="sec" onclick="doSignup()">إنشاء حساب جديد</button><div class="muted">الحساب الجديد لازم تأكيد من الإيميل، وبعدها لازم المالك يضيفك كمشرف.</div><div id="m" class="warn" style="display:none"></div></div>`}
 const msg=t=>{const m=$('#m');m.style.display='block';m.textContent=t};
 function chk(){const e=$('#e').value.trim(),p=$('#p').value;if(!e||!p){msg('اكتب الإيميل وكلمة السر الأول.');return null}if(!/^\S+@\S+\.\S+$/.test(e)){msg('الإيميل مش مكتوب صح.');return null}if(p.length<6){msg('كلمة السر لازم تكون 6 حروف أو أكتر.');return null}return {email:e,password:p}}
 async function doLogin(){const c=chk();if(!c)return;const {error}=await sb.auth.signInWithPassword(c);if(error)msg(/Invalid login/i.test(error.message)?'الإيميل أو كلمة السر غلط، أو لسه ما أكدتش الإيميل.':/not confirmed/i.test(error.message)?'لازم تأكد الإيميل الأول من الرسالة اللي وصلتلك.':'مشكلة في الدخول: '+error.message);else init()}
 async function doSignup(){const c=chk();if(!c)return;const {error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.href}});msg(error?error.message:'اتبعت إيميل تأكيد. اضغط اللينك اللي فيه وبعدها ادخل.')}
+async function gLogin(){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)msg('مشكلة في دخول جوجل: '+error.message)}
 async function out(){await sb.auth.signOut();login()}
 async function load(){R=(await sb.from('restaurants').select('*').order('name')).data||[]}
 function show(){edit=null;const isA=role!=='moderator';$('#app').innerHTML=`<div class="row"><span class="muted">${esc(me)} (${role})</span><button class="sec" onclick="out()">خروج</button></div>
