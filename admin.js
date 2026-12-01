@@ -18,7 +18,7 @@ async function gLogin(){const {error}=await sb.auth.signInWithOAuth({provider:'g
 async function out(){await sb.auth.signOut();login()}
 async function load(){R=(await sb.from('restaurants').select('*').order('name')).data||[]}
 function show(){edit=null;const isA=role!=='moderator';$('#app').innerHTML=`<div class="row"><span class="muted">${esc(me)} (${role})</span><button class="sec" onclick="out()">خروج</button></div>
-<div class="tabs">${[['r','المطاعم'],['m','المنيو'],['f','العروض'],['o','الطلبات'],['c','خدمة العملاء'],...(isA?[['p','الدفع']]:[]),...(isA?[['d','طلبات المناديب'],['a','الحسابات'],['s','المشرفين']]:[])].map(([k,v])=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';show()">${v}</button>`).join('')}</div><div id="t"></div>`;({r:tr,m:tm,f:tf,o:to,c:tc,p:tp,s:ts,a:ta,d:tdv})[tab]()}
+<div class="tabs">${[['r','المطاعم'],['m','المنيو'],['f','العروض'],['o','الطلبات'],['c','خدمة العملاء'],...(isA?[['p','الدفع']]:[]),...(isA?[['d','طلبات المناديب'],['a','الحسابات'],...(role==='owner'?[['s','المشرفين']]:[])]:[])].map(([k,v])=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';show()">${v}</button>`).join('')}</div><div id="t"></div>`;({r:tr,m:tm,f:tf,o:to,c:tc,p:tp,s:ts,a:ta,d:tdv})[tab]()}
 // generic form
 function formHTML(fields,v){return fields.map(f=>{const val=v[f.k]??'';const id='f_'+f.k;
 if(f.t==='select')return `<label class="muted">${f.l}</label><select id="${id}">${f.o.map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
