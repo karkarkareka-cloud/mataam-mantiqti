@@ -32,3 +32,4 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 @media (prefers-reduced-motion:reduce){.sv,.wh,.cl,.bob{animation:none}.v1{opacity:1;transform:translate(130px,88px)}.p1{opacity:1;transform:translate(300px,88px)}}
 
 #net{position:fixed;top:0;left:0;right:0;background:#b91c1c;color:#fff;text-align:center;font-size:13px;padding:6px;z-index:9999;display:none}#lbar{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#fff7ed,#fb923c,#c2410c);background-size:200% 100%;animation:lb 1s linear infinite;z-index:10000;display:none}@keyframes lb{to{background-position:-200% 0}}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips span{background:#fff;border:1px solid #fdba74;border-radius:16px;padding:6px 10px;font-size:13px}@media(max-width:340px){header h1{font-size:15px}#sheet{padding:8px}.veh b{font-size:22px}}
+@media(max-height:640px){#map{flex:0 0 24%;min-height:110px}}
