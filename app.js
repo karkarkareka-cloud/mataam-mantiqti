@@ -1,6 +1,6 @@
 const sb=supabase.createClient(CFG.url,CFG.key);const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const EM={'كشري':'🍚','مشويات':'🍖','بيتزا':'🍕','سندوتشات':'🥙','حلويات':'🍰','فرايد تشيكن':'🍗','أسماك':'🐟','فول وطعمية':'🧆','شاورما':'🌯','أكل بيتي':'🍲','كريب':'🥞','كبدة ومخ':'🥘','مأكولات شامية':'🌯','مأكولات بحرية':'🦐','حلويات ومخبوزات':'🥐'};
+const EM={'كشري':'🍚','مشويات':'🍖','بيتزا':'🍕','سندوتشات':'🥙','حلويات':'🍰','فرايد تشيكن':'🍗','أسماك':'🐟','فول وطعمية':'🧆','شاورما':'🌯','أكل بيتي':'🍲','كريب':'🥞','كبدة ومخ':'🥘','مأكولات شامية':'🌯','مأكولات بحرية':'🦐','حلويات ومخبوزات':'🥐','بقالة':'🛒','خضار وفاكهة':'🥦','ألبان':'🥛','مشروبات':'🥤','منظفات':'🧴'};
 const ST={new:'جديد',accepted:'المطعم قبل الطلب',preparing:'بيتحضر',ready:'جاهز، مستني مندوب',assigned:'مندوب في الطريق للمطعم',on_way:'في الطريق ليك',delivered:'اتسلم',rejected:'المطعم اعتذر',cancelled:'اتلغى',confirmed:'اتأكد'};
 let rests=[],offers=[],area=localStorage.area||'',cat='',q='',cur=null,items=[],view='home',sec='';
 const normPhone=p=>{p=String(p||'').replace(/\D/g,'');if(p.indexOf('0020')===0)p=p.slice(4);else if(p.indexOf('20')===0&&p.length>11)p=p.slice(2);if(p.length===10&&p.indexOf('1')===0)p='0'+p;return /^01\d{9}$/.test(p)?p:null};
@@ -12,7 +12,7 @@ const count=()=>Object.values(cart.lines).reduce((a,l)=>a+l.qty,0);
 const num=v=>v==null||v===''?null:Number(v);
 const pic=(u,e)=>u?`<img src="${esc(u)}" loading="lazy" alt="">`:e;
 let RR={};const rate=r=>RR[r.id]?'⭐ '+RR[r.id].avg_stars+' ('+RR[r.id].n+')':'';
-async function init(){const [a,b,c]=await Promise.all([sb.from('restaurants').select('*').order('name'),sb.from('offers').select('*').eq('active',true).order('created_at',{ascending:false}),sb.rpc('rest_ratings')]);RR={};((c&&c.data)||[]).forEach(x=>RR[x.restaurant_id]=x);
+async function init(){const [a,b,c,d]=await Promise.all([sb.from('restaurants').select('*').order('name'),sb.from('offers').select('*').eq('active',true).order('created_at',{ascending:false}),sb.rpc('rest_ratings'),sb.from('menu_items').select('restaurant_id,name')]);IT={};((d&&d.data)||[]).forEach(x=>{(IT[x.restaurant_id]=IT[x.restaurant_id]||[]).push(x.name)});RR={};((c&&c.data)||[]).forEach(x=>RR[x.restaurant_id]=x);
 if(a.error){$('#app').innerHTML='حصلت مشكلة في التحميل، جرّب تاني.';return}rests=a.data;offers=(b.data||[]).sort((x,y)=>(x.sort_order||0)-(y.sort_order||0));go('home')}
 function go(v){view=v;({home,rest:menu,cart:cartV,checkout,orders,help:helpV})[v]();nav();bar();window.scrollTo(0,0)}
 function nav(){$('#nav').innerHTML=[['home','🏠','الرئيسية'],['orders','🧾','طلباتي'],['help','☎️','خدمة العملاء'],['cart','🛒','السلة'+(count()?' ('+count()+')':'')]].map(([k,i,t])=>`<button class="${view===k||(k==='home'&&view==='rest')||(k==='cart'&&view==='checkout')?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('')}
@@ -21,12 +21,12 @@ function info(r){const u=t=>`<span style="opacity:.55">${t}</span>`;
 const fee=num(r.delivery_fee);return `<span>⏱ ${r.delivery_time?esc(r.delivery_time):u('الوقت: غير محدد')}</span><span>🛵 ${fee==null?u('التوصيل: غير محدد'):fee>0?'توصيل '+fee+' ج':'توصيل مجاني'}</span><span>🧾 ${num(r.min_order)?'أقل طلب '+r.min_order+' ج':u('أقل طلب: غير محدد')}</span><span>🕒 ${r.hours?esc(r.hours):u('المواعيد: غير محددة')}</span>`}
 function infoSet(r){return r.delivery_time||num(r.delivery_fee)!=null||num(r.min_order)||r.hours}
 function kinds(r){return (r.kind||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean)}
-let mkS=localStorage.mkS==='market'?'market':'food';function inSec(r){return (r.section||'food')===mkS}function setSec(x){mkS=x;cat='';q='';localStorage.mkS=x;home()}
-function filt(){return rests.filter(r=>inSec(r)&&(!area||r.area===area)&&(!cat||kinds(r).includes(cat))&&(!q||(r.name+(r.kind||'')).includes(q)))}
+let IT={};let mkS=localStorage.mkS==='market'?'market':'food';function inSec(r){return (r.section||'food')===mkS}function setSec(x){mkS=x;cat='';q='';localStorage.mkS=x;home()}
+function filt(){const qq=(q||'').trim();return rests.filter(r=>(!area||r.area===area)&&(qq?(r.name+' '+(r.kind||'')+' '+(IT[r.id]||[]).join(' ')).includes(qq):inSec(r)&&(!cat||kinds(r).includes(cat))))}
 function home(){const as=Object.entries(AREAS);const inArea=rests.filter(r=>inSec(r)&&(!area||r.area===area));const cc={};inArea.forEach(r=>kinds(r).forEach(k=>cc[k]=(cc[k]||0)+1));const cs=Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x[0]);
 $('#app').innerHTML=`${offers.length?`<div class="offers" id="ofs">${offers.map(o=>`<div class="offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.65),rgba(0,0,0,.1)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.restaurant_id?`openR('${o.restaurant_id}','${o.id}')`:''}"><b>${esc(o.title)}</b>${esc(o.subtitle||'')}${o.restaurant_id?'<span class="ofgo">اطلب العرض ←</span>':''}</div>`).join('')}</div><div class="dots" id="dts">${offers.map(()=>'<i></i>').join('')}</div>`:''}
 <div class="secsw"><button class="${mkS==='food'?'on':''}" onclick="setSec('food')">🍽️ مطاعم</button><button class="${mkS==='market'?'on':''}" onclick="setSec('market')">🛒 ماركت</button></div><div class="chips"><button class="chip ${!area?'on':''}" onclick="setArea('')">كل المناطق</button>${as.map(([k,v])=>`<button class="chip ${area===k?'on':''}" onclick="setArea('${k}')">${v}</button>`).join('')}</div>
-<input id="sq" placeholder="${mkS==='market'?'🔍 ابحث عن ماركت أو منتج':'🔍 ابحث عن مطعم أو أكلة'}" value="${esc(q)}" oninput="q=this.value;list()">
+<input id="sq" placeholder="${mkS==='market'?'🔍 ابحث عن مطعم _ ماركت _ منتج':'🔍 ابحث عن مطعم _ ماركت _ منتج'}" value="${esc(q)}" oninput="q=this.value;list()">
 <div class="cats">${cs.map(k=>`<div class="cat ${cat===k?'on':''}" onclick="setCat('${k}')"><i>${EM[k]||'🍽️'}</i>${esc(k)}</div>`).join('')}</div><div id="l"></div>
 <div class="warn">الدفع كاش عند الاستلام أو محفظة/إنستاباي (لو متاحة). بيانات المطاعم من الإنترنت وممكن تتغير، واللي مكتوب عليه "عينة" تجريبي.</div>`;list();startAd()}
 function list(){const l=filt();$('#l').innerHTML=l.length?l.map(r=>`<div class="card rc" onclick="openR('${r.id}')"><div class="cv">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}</div><div class="in"><div class="logo">${pic(r.logo_url,'🍴')}</div><div><h3>${esc(r.name)}</h3><div class="muted">${esc(r.kind||'')} · ${AREAS[r.area]||''}${rate(r)?' · '+rate(r):''}</div>${r.is_open===false?'<div><b style="color:#b91c1c">🔴 مقفول دلوقتي</b></div>':''}
