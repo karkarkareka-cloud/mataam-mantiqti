@@ -2,7 +2,7 @@ let S=null,M=null,tab='a',timer=null,lastN=-1,live=null,seen=null,dis=new Set(),
 async function init(){clearInterval(timer);const {s,m}=await myMember();if(!s)return loginUI('دخول المندوب');
 if(await mustChange())return;
 if(!m||m.role!=='driver'){S=s;return applyFlow()}
-M=m;show();timer=setInterval(()=>go(true),6000);if(!live){live=sb.channel('drv-orders').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>{if(M)go(true)}).subscribe()}}
+M=m;show();timer=setInterval(()=>go(true),15000);if(!live){live=sb.channel('drv-orders').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>{if(M)go(true)}).subscribe()}}
 function show(){$('#app').innerHTML=`<div class="row"><b>${esc(M.name||dispEmail(M.email))}</b><button class="sec" onclick="out()">خروج</button></div>${soundOn?'<div class="muted">🟢 أونلاين · التنبيهات والصوت شغالين. سيب الصفحة مفتوحة.</div>':'<button onclick="enSound()" style="background:#b91c1c;width:100%">🔔 اضغط هنا لتفعيل صوت التنبيه (مهم عشان توصلك الأوردرات)</button>'}<div id="tgb"></div><div class="tabs">${[['a','طلبات متاحة'],['m','طلباتي']].map(([k,v])=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';show()">${v}</button>`).join('')}</div><div id="t"></div>`;tgFill();go()}
 const blk=()=>M&&(M.banned||(M.suspended_until&&new Date(M.suspended_until)>new Date()));
 async function go(quiet){if(!M)return;try{const {data:mr}=await sb.from('members').select('*');const x=(mr||[]).find(r=>r.email.toLowerCase()===M.email.toLowerCase());if(x)M=x}catch(e){}
