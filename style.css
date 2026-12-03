@@ -51,3 +51,4 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;borde
 .wb{display:block;width:100%;margin:0 0 10px;padding:14px;border:0;border-radius:14px;background:#ea580c;color:#fff;font-size:17px;font-weight:700}.wb.ghost{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)}
 
 .offers{gap:0!important;margin:0 -12px 6px;padding:0!important}.offer{flex:0 0 100%!important;border-radius:0!important;min-height:150px!important;padding:18px 16px!important}.dots{margin:0 0 8px}
+.secsw{display:flex;gap:8px;margin:10px 0}.secsw button{flex:1;padding:12px;border:2px solid #c2410c;background:#fff;color:#c2410c;border-radius:12px;font-weight:700;font-size:16px;font-family:inherit}.secsw button.on{background:#c2410c;color:#fff}
