@@ -24,7 +24,7 @@ function infoSet(r){return r.delivery_time||r.open_time||num(r.delivery_fee)!=nu
 const cairoMin=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)*60+ +p.find(x=>x.type==='minute').value};
 const tmin=t=>{const m=/^(\d\d):(\d\d)/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
 function inHours(r){const o=tmin(r.open_time),c=tmin(r.close_time);if(o==null||c==null||o===c)return true;const n=cairoMin();return o<c?(n>=o&&n<c):(n>=o||n<c)}
-function isClosed(r){return isClosed(r)||!inHours(r)}
+function isClosed(r){return r.is_open===false||!inHours(r)}
 const t12=t=>{const m=tmin(t);if(m==null)return'';let h=Math.floor(m/60),mi=m%60;const ap=h>=12?'م':'ص';h=h%12||12;return h+(mi?':'+String(mi).padStart(2,'0'):'')+' '+ap};
 function feeFor(r,a){const af=r.area_fees||{};const v=a&&af[a]!==undefined&&af[a]!==null&&af[a]!==''?Number(af[a]):null;return v!=null&&!isNaN(v)?v:num(r.delivery_fee)}
 function kinds(r){return (r.kind||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean)}
