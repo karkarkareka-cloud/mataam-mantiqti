@@ -9,16 +9,16 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';cl
 const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180;return 6371*2*Math.asin(Math.sqrt(Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2))};
 let AC;function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.25;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.15)})}catch(e){}}
 document.addEventListener('click',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},{once:true});
-let ME=null,PR={tuk_base:8,tuk_km:4,moto_base:7,moto_km:3.5,min_fare:10,road_factor:1.3},VIEW='home',map,layers={},sig='',timer=null,MYLOC=null,watch=null;
+const DRV=window.ROLE_HINT==='driver';let ME=null,PR={tuk_base:8,tuk_km:4,moto_base:7,moto_km:3.5,min_fare:10,road_factor:1.3},VIEW='home',map,layers={},sig='',timer=null,MYLOC=null,watch=null;
 async function rpc(n,a){const {data,error}=await sb.rpc(n,a||{});if(error)throw error;return data}
 /* ---------- auth ---------- */
 function showAuth(h){$('#main').style.display='none';$('#auth').style.display='block';$('#auth').innerHTML=h}
-function authUI(mode){mode=mode||'login';showAuth(`<div class="pad"><div style="text-align:center;font-size:56px">🛺</div><h2 style="text-align:center">مشاوير منطقتي</h2><div class="muted" style="text-align:center;margin-bottom:10px">توكتوك وموتوسيكل بتوصلك في دقايق، جوه المنطقة</div>
+function authUI(mode){mode=mode||(DRV&&!localStorage.drvSeen?'signup':'login');showAuth(`<div class="pad"><div style="text-align:center;font-size:56px">🛺</div><h2 style="text-align:center">${DRV?'مشاوير منطقتي · للسواقين':'مشاوير منطقتي'}</h2><div class="muted" style="text-align:center;margin-bottom:10px">${DRV?'اشتغل بالتوكتوك أو الموتوسيكل بتاعك واكسب من مشاوير المنطقة':'توكتوك وموتوسيكل بتوصلك في دقايق، جوه المنطقة'}</div>
 <input id="ph" inputmode="tel" placeholder="رقم الموبايل (01xxxxxxxxx)"><input id="pw" type="password" placeholder="كلمة السر (6 حروف على الأقل)">
-${mode==='signup'?`<input id="nm" placeholder="الاسم"><select id="rl" onchange="roleCh()"><option value="rider">أنا راكب</option><option value="driver">أنا سواق</option></select>
-<div id="dv" style="display:none"><select id="vh"><option value="tuk">توكتوك</option><option value="moto">موتوسيكل</option></select><input id="pl" placeholder="رقم اللوحة أو الموتوسيكل"><div class="muted">حساب السواق بيتفعّل من الإدارة بعد المراجعة.</div></div>
+${mode==='signup'?`<input id="nm" placeholder="الاسم"><select id="rl" onchange="roleCh()"><option value="rider" ${DRV?'':'selected'}>أنا راكب</option><option value="driver" ${DRV?'selected':''}>أنا سواق</option></select>
+<div id="dv" style="display:${DRV?'block':'none'}"><select id="vh"><option value="tuk">توكتوك</option><option value="moto">موتوسيكل</option></select><input id="pl" placeholder="رقم اللوحة أو الموتوسيكل"><div class="muted">حساب السواق بيتفعّل من الإدارة بعد المراجعة.</div></div>
 <button class="b" onclick="doSignup()">إنشاء حساب</button><button class="b sec" onclick="authUI('login')">عندي حساب</button>`:`<button class="b" onclick="doLogin()">دخول</button><button class="b sec" onclick="authUI('signup')">إنشاء حساب جديد</button>`}
-<div id="am" class="warn"></div><div class="muted" style="margin-top:10px">مفيش رسايل SMS ولا إيميل. لو نسيت كلمة السر كلم الإدارة.</div></div>`)}
+<a class="b sec" style="margin-top:14px" href="${DRV?'index.html':'driver.html'}">${DRV?'🧍 أنا راكب':'🛺 أنا سواق، سجّل كسواق'}</a><div id="am" class="warn"></div><div class="muted" style="margin-top:10px">مفيش رسايل SMS ولا إيميل. لو نسيت كلمة السر كلم الإدارة.</div></div>`)}
 function roleCh(){$('#dv').style.display=$('#rl').value==='driver'?'block':'none'}
 const aerr=t=>{$('#am').textContent=t};
 function cred(){const p=normPhone($('#ph').value),w=$('#pw').value;if(!p)return aerr('اكتب رقم موبايل صح'),null;if(w.length<6)return aerr('كلمة السر 6 حروف على الأقل'),null;return{p,w}}
@@ -31,7 +31,7 @@ async function logout(){await sb.auth.signOut();clearInterval(timer);stopWatch()
 /* ---------- boot ---------- */
 async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){$('#main').style.display='none';return authUI('login')}
 try{PR=Object.assign(PR,await rpc('rd_prices'));ME=await rpc('rd_me')}catch(e){return authUI('login')}
-if(!ME)return showAuth(`<div class="pad"><h2>كمّل بياناتك</h2><input id="nm" placeholder="الاسم"><select id="rl" onchange="roleCh()"><option value="rider">أنا راكب</option><option value="driver">أنا سواق</option></select><div id="dv" style="display:none"><select id="vh"><option value="tuk">توكتوك</option><option value="moto">موتوسيكل</option></select><input id="pl" placeholder="رقم اللوحة"></div><button class="b" onclick="completeProf()">تمام</button><div id="am" class="warn"></div></div>`);
+if(!ME)return showAuth(`<div class="pad"><h2>كمّل بياناتك</h2><input id="nm" placeholder="الاسم"><select id="rl" onchange="roleCh()"><option value="rider">أنا راكب</option><option value="driver" ${DRV?'selected':''}>أنا سواق</option></select><div id="dv" style="display:${DRV?'block':'none'}"><select id="vh"><option value="tuk">توكتوك</option><option value="moto">موتوسيكل</option></select><input id="pl" placeholder="رقم اللوحة"></div><button class="b" onclick="completeProf()">تمام</button><div id="am" class="warn"></div></div>`);
 $('#auth').style.display='none';$('#main').style.display='flex';initMap();VIEW='home';nav();
 clearInterval(timer);timer=setInterval(tick,3500);tick();if(ME.role==='driver'&&ME.online)startWatch()}
 async function completeProf(){const nm=$('#nm').value.trim(),rl=$('#rl').value,pl=$('#pl').value.trim();if(nm.length<2)return aerr('اكتب اسمك');const {data:{user}}=await sb.auth.getUser();const ph=(user.email||'').replace(DOM,'').replace('@phone.mataam.local','');try{await rpc('rd_signup_profile',{p_name:nm,p_phone:ph,p_role:rl,p_vehicle:$('#vh').value,p_plate:pl})}catch(e){return aerr(msgErr(e))}boot()}
