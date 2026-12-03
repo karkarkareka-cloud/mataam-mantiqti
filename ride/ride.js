@@ -1,6 +1,6 @@
 const sb=supabase.createClient(CFG.url,CFG.key);const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const DOM='@phone.ride.local',CENTER=[30.135,31.33];
+const DOM='@phone.mataam.local',CENTER=[30.135,31.33];
 const VN={tuk:'توكتوك',moto:'موتوسيكل'},VI={tuk:'🛺',moto:'🏍️'};
 const ERR={login:'سجّل دخول الأول',notrider:'الحساب ده مش حساب راكب',blocked:'حسابك موقوف، كلم الإدارة',vehicle:'نوع المركبة غلط',active:'عندك مشوار شغال بالفعل',tooshort:'المسافة قريبة جدا',toofar:'المسافة بعيدة (أقصى حاجة 40 كم)',offer:'السعر بعيد عن المعقول، عدّله',notapproved:'حسابك لسه ما اتفعّلش من الإدارة',busy:'السواق ده مشغول دلوقتي',taken:'الطلب ده اتاخد أو اتلغى',gone:'الطلب ده مبقاش متاح',state:'الحالة اتغيرت، حدّث الصفحة',notdriver:'الحساب ده مش حساب سواق'};
 const msgErr=e=>ERR[(e&&e.message||'').trim()]||'حصل خطأ، جرّب تاني';
