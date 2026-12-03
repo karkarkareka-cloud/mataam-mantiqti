@@ -2,15 +2,18 @@ const sb=supabase.createClient(CFG.url,CFG.key);const $=s=>document.querySelecto
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DOM='@phone.mataam.local',CENTER=[30.135,31.33];
 const VN={tuk:'توكتوك',moto:'موتوسيكل'},VI={tuk:'🛺',moto:'🏍️'};
-const ERR={login:'سجّل دخول الأول',notrider:'الحساب ده مش حساب راكب',blocked:'حسابك موقوف، كلم الإدارة',vehicle:'نوع المركبة غلط',active:'عندك مشوار شغال بالفعل',tooshort:'المسافة قريبة جدا',toofar:'المسافة بعيدة (أقصى حاجة 40 كم)',offer:'السعر بعيد عن المعقول، عدّله',notapproved:'حسابك لسه ما اتفعّلش من الإدارة',busy:'السواق ده مشغول دلوقتي',taken:'الطلب ده اتاخد أو اتلغى',gone:'الطلب ده مبقاش متاح',state:'الحالة اتغيرت، حدّث الصفحة',notdriver:'الحساب ده مش حساب سواق'};
-const msgErr=e=>ERR[(e&&e.message||'').trim()]||'حصل خطأ، جرّب تاني';
+const ERR={login:'سجّل دخول الأول',notrider:'الحساب ده مش حساب راكب',blocked:'حسابك موقوف، كلم الإدارة',vehicle:'نوع المركبة غلط',active:'عندك مشوار شغال بالفعل',tooshort:'المسافة قريبة جدا',toofar:'المسافة بعيدة (أقصى حاجة 40 كم)',offer:'السعر بعيد عن المعقول، عدّله',notapproved:'حسابك لسه ما اتفعّلش من الإدارة',busy:'السواق ده مشغول دلوقتي',taken:'الطلب ده اتاخد أو اتلغى',gone:'الطلب ده مبقاش متاح',state:'الحالة اتغيرت، حدّث الصفحة',notdriver:'الحساب ده مش حساب سواق',coords:'الموقع مش واضح، حدد النقطتين على الخريطة',barred:'مش هينفع تاخد الطلب ده تاني',net:'النت ضعيف، جرّب تاني'};
+const msgErr=e=>{const m=(e&&e.message||'').trim();return ERR[m]||(/fetch|network|load failed|abort/i.test(m)?ERR.net:'حصل خطأ، جرّب تاني')};
 const normPhone=p=>{p=String(p||'').replace(/\D/g,'');if(p.indexOf('0020')===0)p=p.slice(4);else if(p.indexOf('20')===0&&p.length>11)p=p.slice(2);if(p.length===10&&p.indexOf('1')===0)p='0'+p;return /^01\d{9}$/.test(p)?p:null};
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
 const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180;return 6371*2*Math.asin(Math.sqrt(Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2))};
 let AC;function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.25;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.15)})}catch(e){}}
 document.addEventListener('click',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},{once:true});
 const DRV=window.ROLE_HINT==='driver';let ME=null,PR={tuk_base:8,tuk_km:4,moto_base:7,moto_km:3.5,min_fare:10,road_factor:1.3},VIEW='home',map,layers={},sig='',timer=null,MYLOC=null,watch=null;
-async function rpc(n,a){const {data,error}=await sb.rpc(n,a||{});if(error)throw error;return data}
+let FAILS=0;function netBar(on){let e=$('#net');if(!e){e=document.createElement('div');e.id='net';e.textContent='⚠️ النت ضعيف أو مقطوع، بنحاول نوصّل تاني...';document.body.appendChild(e)}e.style.display=on?'block':'none'}
+function loadBar(on){let e=$('#lbar');if(!e){e=document.createElement('div');e.id='lbar';document.body.appendChild(e)}e.style.display=on?'block':'none'}
+async function rpc(n,a){let to;const t=new Promise((_,j)=>{to=setTimeout(()=>j(new Error('net')),20000)});try{const {data,error}=await Promise.race([sb.rpc(n,a||{}),t]);if(error)throw error;FAILS=0;netBar(false);return data}catch(e){if(/fetch|network|load failed|abort|^net$/i.test(e&&e.message||'')){if(++FAILS>=2)netBar(true)}throw e}finally{clearTimeout(to)}}
+let LOCK=false;function guard(n){const f=window[n];window[n]=async function(...a){if(LOCK)return;LOCK=true;loadBar(true);try{return await f.apply(this,a)}finally{LOCK=false;loadBar(false)}}}
 
 function scene(h,sub){const wh=(x,y,r)=>`<g transform="translate(${x},${y})"><circle r="${r}" fill="#222"/><g class="wh"><circle r="${r-3}" fill="#bbb"/><line x1="${-r+3}" x2="${r-3}" y1="0" y2="0" stroke="#555" stroke-width="1.5"/><line y1="${-r+3}" y2="${r-3}" x1="0" x2="0" stroke="#555" stroke-width="1.5"/></g></g>`;
 const person=(c)=>`<g class="bob"><circle cx="0" cy="-27" r="4.5" fill="#f1c9a0"/><rect x="-4.5" y="-22" width="9" height="15" rx="3" fill="${c}"/><rect x="-3.5" y="-8" width="3" height="8" fill="#334"/><rect x="0.5" y="-8" width="3" height="8" fill="#334"/></g>`;
@@ -60,7 +63,8 @@ let lastPing=0;function startWatch(){stopWatch();if(!navigator.geolocation)retur
 let busy=false;async function tick(force){if(busy||!ME)return;busy=true;try{if(ME.role==='driver')await driverTick(force);else await riderTick(force)}catch(e){console.log(e)}busy=false}
 const sheet=h=>{$('#sheet').innerHTML=h};
 function accountView(){sheet(`<h3>👤 ${esc(ME.name)}</h3><div class="card">📱 ${esc(ME.phone)}<br>${ME.role==='driver'?'سواق · '+VN[ME.vehicle]+' · لوحة '+esc(ME.plate||''):'راكب'}${ME.rating?'<br>⭐ '+ME.rating+' ('+ME.rating_n+' تقييم)':''}</div>
-<a class="b" style="display:block;text-align:center;text-decoration:none;background:#dc2626;color:#fff;border-radius:10px;padding:12px;font-weight:bold" href="tel:122">🆘 طوارئ الشرطة 122</a><button class="b sec" onclick="logout()">تسجيل خروج</button><div class="muted">مشاوير منطقتي · الدفع كاش للسواق</div>`)}
+<a class="b" style="display:block;text-align:center;text-decoration:none;background:#dc2626;color:#fff;border-radius:10px;padding:12px;font-weight:bold" href="tel:122">🆘 طوارئ الشرطة 122</a><button class="b sec" onclick="chPw()">🔑 تغيير كلمة السر</button><button class="b sec" onclick="logout()">تسجيل خروج</button><div class="muted">مشاوير منطقتي · الدفع كاش للسواق</div>`)}
+async function chPw(){const w=prompt('اكتب كلمة السر الجديدة (6 حروف على الأقل)');if(w===null)return;if(w.length<6)return toast('كلمة السر 6 حروف على الأقل');const {error}=await sb.auth.updateUser({password:w});toast(error?'مقدرتش أغيّرها، جرّب تاني':'اتغيّرت كلمة السر ✅')}
 async function historyView(){const h=await rpc('rd_history');const d=ME.role==='driver';let tot=0;h.forEach(x=>{if(x.status==='done')tot+=x.final_fare||0});
 sheet(`<h3>${d?'💰 أرباحي ومشاويري':'🧾 مشاويري'}</h3>${d?`<div class="card ok"><b>إجمالي آخر ${h.length} مشوار: ${tot} ج</b></div>`:''}`+(h.length?h.map(x=>`<div class="card"><div class="row sp"><b>${VI[x.vehicle]} ${x.status==='done'?'<span class="ok">اتمّ</span>':'<span class="warn">اتلغى</span>'}</b><b>${x.status==='done'?x.final_fare+' ج':''}</b></div><div class="muted">من: ${esc(x.p_text)}<br>إلى: ${esc(x.d_text)}</div><div class="muted">${x.dist_km} كم · ${new Date(x.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}${x.other_name?' · '+esc(x.other_name):''}${(d?x.stars_rider:x.stars_driver)?' · ⭐'+(d?x.stars_rider:x.stars_driver):''}</div></div>`).join(''):'<div class="muted">لسه مفيش مشاوير.</div>'))}
 /* ---------- rider ---------- */
@@ -70,6 +74,11 @@ const distOf=()=>D.p&&D.d?Math.round(km(D.p.lat,D.p.lng,D.d.lat,D.d.lng)*PR.road
 async function riderTick(force){
  if(VIEW==='acct'){clearAll();return accountView()} if(VIEW==='trips'){if(force||sig!=='trips'){sig='trips';await historyView()}return}
  const st=await rpc('rd_rider_state');const r=st.ride;
+ const prev=window._prev;window._prev=r?{id:r.id,status:r.status}:null;
+ if(prev&&(!r||r.id!==prev.id)&&prev.status==='searching'&&!SKIP){toast('محدش قبل الطلب في الوقت ده. جرّب ترفع السعر وتطلب تاني')}
+ if(prev&&r&&r.id===prev.id&&prev.status!=='searching'&&r.status==='searching'){toast('السواق لغى المشوار، بندوّر على سواق تاني 🔄');beep()}
+ if(r&&r.status==='done'&&SKIP)return;
+ if(r&&r.status!=='done')SKIP=false;
  if(!r){if(sig!=='draft'||force){sig='draft';draftView()}return}
  const s=JSON.stringify([r.status,r.offer,(st.offers||[]).map(o=>[o.id,o.fare]),st.nearby,r.stars_driver]);
  if(r.status==='done'&&sig.indexOf('rate')!==0){sig='rate'+r.id;doneView(r);return}
@@ -79,9 +88,10 @@ function draftMarks(){mk('p',D.p&&D.p.lat,D.p&&D.p.lng,'📍');mk('d',D.d&&D.d.l
 function draftView(){clearAll();onMapTap=async ll=>{const o={lat:ll.lat,lng:ll.lng,text:'...'};if(D.mode==='pick'){D.p=o;D.mode='drop'}else{D.d=o;}draftMarks();o.text=await rev(ll.lat,ll.lng);draftView2()};draftView2();if(!D.p)useGps();else draftMarks()}
 async function useGps(){const l=await getLoc();if(!l){toast('مقدرتش أحدد موقعك. اضغط على الخريطة واختار نقطة الركوب');D.mode='pick';return}D.p={lat:l.lat,lng:l.lng,text:'...'};draftMarks();D.p.text=await rev(l.lat,l.lng);if(VIEW==='home'&&sig==='draft')draftView2()}
 function draftView2(){const k=distOf(),e=D.p&&D.d?estOf(D.veh,k):null;if(e&&(D.offer==null||D.offerFor!==D.veh+':'+k)){D.offer=e;D.offerFor=D.veh+':'+k}
- const ok=D.p&&D.d&&D.p.text!=='...'&&D.d.text!=='...';
+ const ok=D.p&&D.d&&D.p.text!=='...'&&D.d.text!=='...'&&k>=0.3;
+ const rc=(!D.d&&!D.q?RECENT():[]);
  sheet((D.d?'':scene(96,'اطلب توكتوك أو موتوسيكل في دقايق'))+`<div class="card"><div class="row sp"><div><span class="muted">من</span><br><b>${D.p?esc(D.p.text):'حدد مكانك'}</b></div><button class="b sm sec" style="flex:0" onclick="D.mode='pick';toast('اضغط على الخريطة لتحديد مكان الركوب')">تحديد</button><button class="b sm sec" style="flex:0" onclick="useGps()">📍 موقعي</button></div></div>
-<input id="dq" placeholder="🏁 رايح فين؟ اكتب اسم المكان" value="${esc(D.q)}" oninput="dsearch(this.value)"><div id="sg"></div>
+<input id="dq" placeholder="🏁 رايح فين؟ اكتب اسم المكان" value="${esc(D.q)}" oninput="dsearch(this.value)"><div id="sg"></div>${rc.length?'<div class="muted">وجهات سابقة</div><div class="chips">'+rc.map((x,i)=>`<span onclick="pickRc(${i})">🕘 ${esc(x.text)}</span>`).join('')+'</div>':''}
 <div class="card">${D.d?'<span class="muted">إلى</span><br><b>'+esc(D.d.text)+'</b>':'<span class="muted">اكتب الوجهة فوق، أو اضغط على الخريطة</span>'}</div>
 ${e?`<div class="veh">${['tuk','moto'].map(v=>`<div class="${D.veh===v?'on':''}" onclick="D.veh='${v}';D.offer=null;draftView2()"><b>${VI[v]}</b>${VN[v]}<br><span class="muted">${estOf(v,k)} ج تقريبا</span></div>`).join('')}</div>
 <div class="muted" style="text-align:center;margin-top:6px">المسافة ${k} كم · اقترح السعر اللي يناسبك والسواقين يقبلوا أو يعرضوا سعر تاني</div>
@@ -89,15 +99,18 @@ ${e?`<div class="veh">${['tuk','moto'].map(v=>`<div class="${D.veh===v?'on':''}"
 <button class="b" ${ok?'':'disabled'} onclick="doRequest()">اطلب ${VN[D.veh]}</button>`:''}`);if(D.q&&!D.d){}}
 function offerAdj(n){D.offer=Math.max(5,D.offer+n);draftView2()}
 function dsearch(v){D.q=v;clearTimeout(searchT);if(v.trim().length<2){$('#sg').innerHTML='';return}searchT=setTimeout(async()=>{const r=await geoSearch(v);window._sg=r;$('#sg').innerHTML=r.length?'<div class="sug">'+r.map((x,i)=>`<div onclick="pickSg(${i})">${esc(x.text)}</div>`).join('')+'</div>':'<div class="muted">مفيش نتايج، جرّب اسم تاني أو اضغط على الخريطة</div>'},600)}
+const RECENT=()=>{try{return JSON.parse(localStorage.rdRecent||'[]')}catch(e){return[]}};
+function pickRc(i){D.d=RECENT()[i];D.q='';D.offer=null;draftMarks();draftView2()}
+function saveRecent(d){if(!d)return;let l=RECENT().filter(x=>x.text!==d.text);l.unshift({lat:d.lat,lng:d.lng,text:d.text});localStorage.rdRecent=JSON.stringify(l.slice(0,4))}
 function pickSg(i){D.d=window._sg[i];D.q='';D.offer=null;draftMarks();draftView2()}
-async function doRequest(){try{const id=await rpc('rd_request',{p_vehicle:D.veh,p_plat:D.p.lat,p_plng:D.p.lng,p_ptext:D.p.text,p_dlat:D.d.lat,p_dlng:D.d.lng,p_dtext:D.d.text,p_offer:D.offer});sig='';toast('اتبعت الطلب للسواقين 🛺');tick(true)}catch(e){toast(msgErr(e))}}
+async function doRequest(){try{const id=await rpc('rd_request',{p_vehicle:D.veh,p_plat:D.p.lat,p_plng:D.p.lng,p_ptext:D.p.text,p_dlat:D.d.lat,p_dlng:D.d.lng,p_dtext:D.d.text,p_offer:D.offer});saveRecent(D.d);sig='';toast('اتبعت الطلب للسواقين 🛺');tick(true)}catch(e){toast(msgErr(e))}}
 function ridePanel(st,s,r){const dr=st.driver;
  mk('p',r.p_lat,r.p_lng,'📍');mk('d',r.d_lat,r.d_lng,'🏁');if(dr&&dr.lat!=null)mk('dr',dr.lat,dr.lng,VI[r.vehicle]);else clearMk('dr');
  const first=sig!==s;if(!first&&!(dr&&dr.lat!=null))return;
  if(first){onMapTap=null;fit([{lat:r.p_lat,lng:r.p_lng},{lat:r.d_lat,lng:r.d_lng},dr&&dr.lat!=null?dr:null])}
  if(dr&&dr.lat!=null&&sig===s){const t=r.status==='started'?{lat:r.d_lat,lng:r.d_lng}:{lat:r.p_lat,lng:r.p_lng};const e=$('#eta');if(e)e.textContent=Math.max(1,Math.round(km(dr.lat,dr.lng,t.lat,t.lng)*1.3/18*60))+' دقيقة تقريبا';return}
  sig=s;let h='';const route=`<div class="muted">من: ${esc(r.p_text)}<br>إلى: ${esc(r.d_text)} · ${r.dist_km} كم</div>`;
- if(r.status==='searching'){h=`<h3>🔎 بندوّر على ${VN[r.vehicle]}...</h3>${route}<div class="fare"><button onclick="raise(-2)">−</button><span>${r.offer} ج</span><button onclick="raise(2)">+</button></div><div class="muted" style="text-align:center">${st.nearby?st.nearby+' سواق قريب منك':'مفيش سواقين أونلاين قريبين دلوقتي، استنى شوية أو ارفع السعر'}</div>`+
+ if(r.status==='searching'){h=`<h3>🔎 بندوّر على ${VN[r.vehicle]}...</h3>${route}<div class="fare"><button onclick="raise(-2)">−</button><span>${r.offer} ج</span><button onclick="raise(2)">+</button></div><div class="muted" style="text-align:center">بقالك ${Math.max(0,Math.floor((Date.now()-new Date(r.created_at))/60000))} دقيقة بتدوّر · الطلب بيتلغي تلقائي بعد 20 دقيقة</div><div class="muted" style="text-align:center">${st.nearby?st.nearby+' سواق قريب منك':'مفيش سواقين أونلاين قريبين دلوقتي، استنى شوية أو ارفع السعر'}</div>`+
   (st.offers.length?'<h3>عروض السواقين</h3>'+st.offers.map(o=>`<div class="card"><div class="row sp"><div><b>${esc(o.name)}</b> ${o.rating?'⭐'+o.rating:'<span class="tag">جديد</span>'}<br><span class="muted">${VI[o.vehicle]} ${esc(o.plate||'')}${o.lat!=null&&r.p_lat?' · على بعد '+km(o.lat,o.lng,r.p_lat,r.p_lng).toFixed(1)+' كم':''}</span></div><b style="font-size:22px">${o.fare} ج</b></div><button class="b" onclick="chooseOffer('${o.id}')">اقبل العرض</button></div>`).join(''):'')+`<button class="b red" onclick="cancelRide('${r.id}')">إلغاء الطلب</button>`}
  else{const stt={accepted:'السواق جاي لك 🚀',arrived:'السواق وصل عندك ✅',started:'في الطريق للوجهة 🛣️'}[r.status];
   h=`<h3>${stt}</h3><div class="card"><div class="row sp"><div><b>${esc(dr?dr.name:'')}</b> ${dr&&dr.rating?'⭐'+dr.rating:''}<br><span class="muted">${VI[r.vehicle]} ${VN[r.vehicle]} · لوحة ${esc(dr?dr.plate||'':'')}</span></div><div style="text-align:left"><b style="font-size:22px">${r.final_fare} ج</b><br><span class="muted">كاش للسواق</span></div></div><div class="muted">⏱ <span id="eta">${dr&&dr.lat!=null?Math.max(1,Math.round(km(dr.lat,dr.lng,r.status==='started'?r.d_lat:r.p_lat,r.status==='started'?r.d_lng:r.p_lng)*1.3/18*60))+' دقيقة تقريبا':'—'}</span></div>${route}</div>
@@ -106,9 +119,10 @@ function ridePanel(st,s,r){const dr=st.driver;
  sheet(h)}
 async function raise(n){try{const st=await rpc('rd_rider_state');await rpc('rd_raise_offer',{p_ride:st.ride.id,p_offer:Math.max(5,st.ride.offer+n)});sig='';tick(true)}catch(e){toast(msgErr(e))}}
 async function chooseOffer(id){try{await rpc('rd_choose_offer',{p_offer:id});sig='';tick(true)}catch(e){toast(msgErr(e));sig='';tick(true)}}
-async function cancelRide(id){const why=prompt('سبب الإلغاء (اختياري)')??null;if(why===null)return;try{await rpc('rd_cancel',{p_ride:id,p_reason:why});sig='';D.d=null;D.offer=null;clearAll();tick(true)}catch(e){toast(msgErr(e))}}
+async function cancelRide(id){const why=prompt('سبب الإلغاء (اختياري)')??null;if(why===null)return;try{await rpc('rd_cancel',{p_ride:id,p_reason:why});window._prev=null;sig='';D.d=null;D.offer=null;clearAll();tick(true)}catch(e){toast(msgErr(e))}}
 function shareTrip(){const st=window._st;if(!st)return;const r=st.ride,d=st.driver;const t=`أنا راكب ${VN[r.vehicle]} مع ${d.name}، لوحة ${d.plate||''}، تليفونه ${d.phone}. من ${r.p_text} إلى ${r.d_text}. موقعه دلوقتي: https://maps.google.com/?q=${d.lat},${d.lng}`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
-let rt=0;function doneView(r){clearAll();rt=0;sheet(`<h3 style="text-align:center">وصلت بالسلامة 🎉</h3><div class="card" style="text-align:center"><div class="muted">الحساب كاش للسواق</div><b style="font-size:32px;color:#c2410c">${r.final_fare} ج</b></div><div style="text-align:center">قيّم السواق</div><div class="stars" style="text-align:center" id="st">${[1,2,3,4,5].map(i=>`<button onclick="setStars(${i})">★</button>`).join('')}</div><textarea id="cm" rows="2" placeholder="تعليق (اختياري)"></textarea><button class="b" onclick="sendRate('${r.id}')">إرسال التقييم</button><button class="b sec" onclick="reportIt('${r.id}')">⚠️ عندي مشكلة في المشوار</button>`)}
+let rt=0,SKIP=false;function doneView(r){clearAll();rt=0;sheet(`<h3 style="text-align:center">وصلت بالسلامة 🎉</h3><div class="card" style="text-align:center"><div class="muted">الحساب كاش للسواق</div><b style="font-size:32px;color:#c2410c">${r.final_fare} ج</b></div><div style="text-align:center">قيّم السواق</div><div class="stars" style="text-align:center" id="st">${[1,2,3,4,5].map(i=>`<button onclick="setStars(${i})">★</button>`).join('')}</div><textarea id="cm" rows="2" placeholder="تعليق (اختياري)"></textarea><button class="b" onclick="sendRate('${r.id}')">إرسال التقييم</button><button class="b sec" onclick="skipRate()">تخطي</button><button class="b sec" onclick="reportIt('${r.id}')">⚠️ عندي مشكلة في المشوار</button>`)}
+function skipRate(){SKIP=true;D.d=null;D.offer=null;sig='';draftView();tick(true)}
 function setStars(n){rt=n;[...document.querySelectorAll('#st button')].forEach((b,i)=>b.className=i<n?'on':'')}
 async function sendRate(id){if(!rt)return toast('اختار عدد النجوم');try{await rpc('rd_rate',{p_ride:id,p_stars:rt,p_comment:($('#cm')||{value:''}).value});D.d=null;D.offer=null;sig='';toast('شكرا لتقييمك 🌟');tick(true)}catch(e){toast(msgErr(e))}}
 async function reportIt(id){const t=prompt('اكتب المشكلة بإيجاز');if(!t)return;try{await rpc('rd_report',{p_ride:id,p_text:t});toast('وصلت للإدارة، هنتابعها')}catch(e){toast(msgErr(e))}}
@@ -121,6 +135,7 @@ async function driverTick(force){
  if(!me.approved){clearAll();return sheet('<h3>⏳ حسابك تحت المراجعة</h3><div class="muted">الإدارة هتراجع بياناتك وتفعّل حسابك قريب. افتح التطبيق تاني بعد التفعيل.</div>')}
  if(MYLOC)mk('me',MYLOC.lat,MYLOC.lng,VI[me.vehicle]);
  const c=st.current;
+ const pc=window._pc;window._pc=c?{id:c.id}:null;if(pc&&!c&&!window._dj){toast('الراكب لغى المشوار');beep()}window._dj=false;
  if(c){const s='c'+JSON.stringify([c.id,c.status]);if(sig===s)return;sig=s;onMapTap=null;mk('p',c.p_lat,c.p_lng,'📍');mk('d',c.d_lat,c.d_lng,'🏁');fit([{lat:c.p_lat,lng:c.p_lng},{lat:c.d_lat,lng:c.d_lng},MYLOC]);
   const nx={accepted:['arrived','وصلت لمكان الراكب'],arrived:['started','ابدأ المشوار'],started:['done','وصّلت الراكب وخدت الفلوس']}[c.status];
   const tgt=c.status==='started'?[c.d_lat,c.d_lng]:[c.p_lat,c.p_lng];
@@ -141,7 +156,8 @@ async function driverTick(force){
 async function goOnline(on){let l=MYLOC;if(on&&!l)l=await getLoc();try{await rpc('rd_set_online',{p_online:on,p_lat:l?l.lat:null,p_lng:l?l.lng:null});ME.online=on;if(on){startWatch();if(!l)toast('مقدرتش أحدد موقعك بالـ GPS. اضغط على الخريطة لتحديده')}else stopWatch();beep();sig='';tick(true)}catch(e){toast(msgErr(e))}}
 async function acceptReq(id){try{await rpc('rd_accept',{p_ride:id});sig='';toast('اتقبل الطلب ✅');tick(true)}catch(e){toast(msgErr(e));sig='';tick(true)}}
 async function sendOffer(id){const v=parseInt(($('#of'+id)||{}).value);if(!v)return toast('اكتب السعر');try{await rpc('rd_offer',{p_ride:id,p_fare:v});toast('اتبعت عرضك للراكب');sig='';tick(true)}catch(e){toast(msgErr(e))}}
-async function prog(id,s){if(s==='done'&&!confirm('استلمت الفلوس كاش؟'))return;try{await rpc('rd_progress',{p_ride:id,p_status:s});sig='';if(s==='done'){toast('تمام، مشوار جديد إن شاء الله 💰');const n=parseInt(prompt('قيّم الراكب من 1 لـ 5 (اختياري)')||'');if(n>=1&&n<=5)await rpc('rd_rate',{p_ride:id,p_stars:n,p_comment:''}).catch(()=>{})}tick(true)}catch(e){toast(msgErr(e))}}
-async function dcancel(id){const why=prompt('سبب الإلغاء');if(why===null)return;try{await rpc('rd_cancel',{p_ride:id,p_reason:why});sig='';tick(true)}catch(e){toast(msgErr(e))}}
-if('serviceWorker' in navigator){}
+async function prog(id,s){window._dj=(s==='done');if(s==='done'&&!confirm('استلمت الفلوس كاش؟'))return;try{await rpc('rd_progress',{p_ride:id,p_status:s});sig='';if(s==='done'){toast('تمام، مشوار جديد إن شاء الله 💰');const n=parseInt(prompt('قيّم الراكب من 1 لـ 5 (اختياري)')||'');if(n>=1&&n<=5)await rpc('rd_rate',{p_ride:id,p_stars:n,p_comment:''}).catch(()=>{})}tick(true)}catch(e){toast(msgErr(e))}}
+async function dcancel(id){const why=prompt('سبب الإلغاء');if(why===null)return;try{window._dj=true;await rpc('rd_cancel',{p_ride:id,p_reason:why});sig='';tick(true)}catch(e){toast(msgErr(e))}}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='pw'){e.preventDefault();(document.getElementById('nm')?doSignup:doLogin)()}});
+['doRequest','chooseOffer','cancelRide','raise','acceptReq','sendOffer','prog','dcancel','goOnline','sendRate','doLogin','doSignup','completeProf'].forEach(guard);
 boot();
