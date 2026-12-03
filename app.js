@@ -17,7 +17,7 @@ async function init(){let a,b,c,d,hit=false;try{const k=JSON.parse(sessionStorag
 if(a.error){$('#app').innerHTML='حصلت مشكلة في التحميل، جرّب تاني.';return}rests=a.data;offers=(b.data||[]).sort((x,y)=>(x.sort_order||0)-(y.sort_order||0));go('home');{const rp=new URLSearchParams(location.search).get('r');if(rp&&rests.find(x=>x.id===rp))openR(rp)}}
 function go(v){view=v;({home,rest:menu,cart:cartV,checkout,orders,help:helpV})[v]();nav();bar();window.scrollTo(0,0)}
 function nav(){$('#nav').innerHTML=[['home','🏠','الرئيسية'],['orders','🧾','طلباتي'],['help','☎️','خدمة العملاء'],['cart','🛒','السلة'+(count()?' ('+count()+')':'')]].map(([k,i,t])=>`<button class="${view===k||(k==='home'&&view==='rest')||(k==='cart'&&view==='checkout')?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('')}
-function bar(){$('#bar').innerHTML=count()&&view==='rest'?`<div class="cartbar" onclick="go('cart')"><span>🛒 شوف السلة (${count()})</span><b>${cart.lines.free?'طلب مكتوب':sub()+' ج'}</b></div>`:''}
+function bar(){$('#bar').innerHTML=count()&&view==='rest'?`<div class="cartbar" onclick="go('cart')"><span>🛒 أكمل الطلب (${count()})</span><b>${cart.lines.free?'طلب مكتوب':sub()+' ج'}</b></div>`:''}
 function info(r){const u=t=>`<span style="opacity:.55">${t}</span>`;
 const fee=feeFor(r,area);return `<span>⏱ ${r.delivery_time?esc(r.delivery_time):u('الوقت: غير محدد')}</span><span>🛵 ${fee==null?u('التوصيل: غير محدد'):fee>0?'توصيل '+fee+' ج':'توصيل مجاني'}</span><span>🧾 ${num(r.min_order)?'أقل طلب '+r.min_order+' ج':u('أقل طلب: غير محدد')}</span><span>🕒 ${r.hours?esc(r.hours):u('المواعيد: غير محددة')}</span>`}
 function infoSet(r){return r.delivery_time||r.open_time||num(r.delivery_fee)!=null||num(r.min_order)||r.hours}
