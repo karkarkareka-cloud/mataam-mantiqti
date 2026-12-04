@@ -1,20 +1,21 @@
-let M=null,RS=null,tab='o',timer=null,lastNew=-1,edit=null,MI=[];
+let M=null,RS=null,tab='o',timer=null,lastNew=-1,edit=null,MI=[],AC=null,ringT=null,seenNew=new Set(),firstRun=true,wantOrder=(new URLSearchParams(location.search)).get('order'),wantDone=false,pushOn=false,swReg=null;
 async function init(){clearInterval(timer);const {s,m}=await myMember();if(!s)return loginUI('دخول المطعم');
 if(await mustChange())return;
 if(!m||m.role!=='restaurant'||!m.restaurant_id){$('#app').innerHTML=`<div class="card pad">الرقم ${esc(dispEmail(s.user.email))} لسه مش مفعّل كحساب مطعم. ابعته للإدارة.</div><button onclick="out()">خروج</button>`;return}
-M=m;await loadR();show();timer=setInterval(()=>{if(tab==='o')to(true);else if(tab==='d')td(true)},15000)}
+M=m;await loadR();show();pushInit();timer=setInterval(()=>{if(tab==='o')to(true);else if(tab==='d')td(true)},15000)}
 async function toggleOpen(){const on=RS?.is_open===false;if(!on&&!confirm('تقفل المطعم؟ العملاء مش هيقدروا يطلبوا لحد ما تفتح تاني.'))return;const {error}=await sb.from('restaurants').update({is_open:on}).eq('id',M.restaurant_id);if(error){alert('مشكلة: '+error.message);return}await loadR();show()}
 async function loadR(){RS=(await sb.from('restaurants').select('*').eq('id',M.restaurant_id).single()).data}
 function show(){edit=null;$('#app').innerHTML=`<div class="row"><b>${esc(RS?.name||'')}</b><button class="sec" onclick="out()">خروج</button></div>
 <div class="card pad row"><b style="color:${RS?.is_open===false?'#b91c1c':'#15803d'}">${RS?.is_open===false?'🔴 مقفول: مش بتستقبل طلبات':'🟢 مفتوح: بتستقبل طلبات'}</b><button class="${RS?.is_open===false?'':'red'}" onclick="toggleOpen()">${RS?.is_open===false?'افتح المطعم':'اقفل المطعم'}</button></div>
-<div id="tgb"></div><div class="tabs">${[['o','الطلبات'],['d','اطلب مندوب'],['m','المنيو'],['i','بيانات المطعم']].map(([k,v])=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';show()">${v}</button>`).join('')}</div><div id="t"></div>`;tgFill();({o:to,d:td,m:tm,i:ti})[tab]()}
+<div id="tgb"></div>${pushCard()}<div class="tabs">${[['o','الطلبات'],['d','اطلب مندوب'],['m','المنيو'],['i','بيانات المطعم']].map(([k,v])=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';show()">${v}</button>`).join('')}</div><div id="t"></div>`;tgFill();({o:to,d:td,m:tm,i:ti})[tab]()}
 async function to(quiet){const {data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(60);if(error){$('#t').innerHTML=esc(error.message);return}
-const all=(data||[]).filter(o=>o.source!=='restaurant');const act=all.filter(o=>['new','accepted','preparing','ready','assigned','on_way'].includes(o.status));const nw=act.filter(o=>o.status==='new').length;if(quiet&&lastNew>=0&&nw>lastNew)beep();lastNew=nw;
-const card=o=>`<div class="card pad"><div class="row"><b>#${o.id}</b><span class="tag">${ST[o.status]||o.status}</span></div><div class="muted">${new Date(o.created_at).toLocaleString('ar-EG')}</div>
+const all=(data||[]).filter(o=>o.source!=='restaurant');const act=all.filter(o=>['new','accepted','preparing','ready','assigned','on_way'].includes(o.status));const nwIds=act.filter(o=>o.status==='new').map(o=>o.id);const fresh=nwIds.filter(i=>!seenNew.has(i));nwIds.forEach(i=>seenNew.add(i));if(!firstRun&&fresh.length){startRing();setTimeout(()=>{const el=document.getElementById('o'+fresh[0]);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},300)}firstRun=false;if(!nwIds.length)stopRing();lastNew=nwIds.length;
+const card=o=>`<div class="card pad" id="o${o.id}"><div class="row"><b>#${o.id}</b><span class="tag">${ST[o.status]||o.status}</span></div><div class="muted">${new Date(o.created_at).toLocaleString('ar-EG')}</div>
 <div>${esc(o.customer_name)} · <a href="tel:${esc(o.customer_phone)}">${esc(o.customer_phone)}</a></div><div class="muted">${(o.items||[]).map(i=>i.free?esc(i.free):esc(i.name)+' × '+i.qty).join('، ')}</div>${o.notes?`<div class="warn">ملاحظات: ${esc(o.notes)}</div>`:''}${o.rest_stars?`<div>⭐ تقييم العميل: <b>${o.rest_stars}/5</b>${o.rating_comment?' · '+esc(o.rating_comment):''}</div>`:''}<div class="row"><b>${o.total} ج كاش</b><span class="muted">${o.prep_minutes?'التحضير '+o.prep_minutes+' دقيقة':''}</span></div>${o.status==='rejected'&&o.reject_reason?`<div class="muted">السبب: ${esc(o.reject_reason)}</div>`:''}
 <div>${o.status==='new'?`<select id="pm${o.id}"><option value="15">15 دقيقة</option><option value="30" selected>30 دقيقة</option><option value="45">45 دقيقة</option><option value="60">60 دقيقة</option></select><button onclick="setS(${o.id},'accepted')">قبول</button> <button class="red" onclick="rej(${o.id})">رفض</button>`:''}
 ${o.status==='accepted'?`<button class="sec" onclick="setS(${o.id},'preparing')">بدأنا التحضير</button> <button onclick="setS(${o.id},'ready')">جاهز للاستلام</button>`:''}${o.status==='preparing'?`<button onclick="setS(${o.id},'ready')">جاهز للاستلام</button>`:''}${o.status==='ready'?'<span class="muted">مستني مندوب</span>':''}</div></div>`;
 $('#t').innerHTML=`<div class="muted">بيتحدث لوحده كل 15 ثانية</div><h3>شغالة (${act.length})</h3>${act.map(card).join('')||'<div class="card pad muted">مفيش طلبات شغالة.</div>'}<h3>آخر الطلبات</h3>${all.filter(o=>!act.includes(o)).slice(0,15).map(card).join('')}`}
+if(wantOrder&&!wantDone){wantDone=true;setTimeout(()=>{const el=document.getElementById('o'+wantOrder);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.border='3px solid #b91c1c';el.style.boxShadow='0 0 0 3px #fecaca'}},400)}
 async function td(){const {data,error}=await sb.from('orders').select('*').eq('source','restaurant').order('created_at',{ascending:false}).limit(20);
 const list=error?`<div class="warn">${esc(error.message)}</div>`:((data||[]).map(o=>`<div class="card pad"><div class="row"><b>#${o.id}</b><span class="tag">${ST[o.status]||o.status}</span></div><div class="muted">${new Date(o.created_at).toLocaleString('ar-EG')}</div><div>${esc(o.customer_name)} · <a href="tel:${esc(o.customer_phone)}">${esc(o.customer_phone)}</a></div><div class="muted">${AREAS[o.area]||''} · ${esc(o.address)}</div><div class="muted">${(o.items||[]).map(i=>i.free?esc(i.free):esc(i.name)+' × '+i.qty).join('، ')}</div><div class="row"><b>${o.total} ج كاش</b><span class="muted">${o.driver_email?'المندوب: '+esc(o.driver_email):''}</span></div>${o.status==='ready'&&!o.driver_email?`<button class="red" onclick="cancelReq(${o.id})">إلغاء الطلب</button>`:''}</div>`).join('')||'<div class="card pad muted">لسه ما طلبتش مندوب.</div>');
 if($('#d_list')){$('#d_list').innerHTML=list;return}
@@ -56,4 +57,38 @@ const IF=()=>[{k:'delivery_time',l:'وقت التوصيل (مثلا 30-45 دقي
 function ti(){$('#t').innerHTML=`<div class="card pad"><h3>بيانات المطعم</h3>${formHTML(IF(),RS)}<button onclick="saveI()">حفظ</button></div>`}
 async function saveI(){const v=formVals(IF());const o={delivery_time:v.delivery_time||null,delivery_fee:v.delivery_fee===''?null:Number(v.delivery_fee),min_order:v.min_order===''?null:Number(v.min_order),hours:v.hours||null,logo_url:v.logo_url||null,cover_url:v.cover_url||null,active:v.active};
 const {error}=await sb.from('restaurants').update(o).eq('id',M.restaurant_id);if(error){alert(error.message);return}await loadR();alert('اتحفظ ✔')}
+
+/* ---------- notifications (web push, scoped to this restaurant) ---------- */
+const VAPID='BMS7c4IrUpauquAJ5uplqpc7mK_kZOJk8OUebtkJHgODEE3gC3E3B8gYe1mHG-AYX7IkifjqyCZHDbKzw3A-8_A';
+const iOSNoStandalone=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);
+function b64ToU8(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));const o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o}
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function siren(){try{const a=ac(),t0=a.currentTime;for(let i=0;i<3;i++){const t=t0+i*.34;[1250,1800].forEach(f=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.connect(g);g.connect(a.destination);o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.9,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.start(t);o.stop(t+.32)})}}catch(e){}try{navigator.vibrate&&navigator.vibrate([600,200,600,200,600])}catch(e){}}
+function startRing(){stopRing();siren();ringT=setInterval(siren,2000)}
+function stopRing(){if(ringT){clearInterval(ringT);ringT=null}}
+document.addEventListener('click',()=>{try{ac()}catch(e){}stopRing()});
+async function swReady(){if(swReg)return swReg;if(!('serviceWorker' in navigator))return null;try{swReg=await navigator.serviceWorker.register('sw.js?v=2');return swReg}catch(e){return null}}
+async function saveSub(sub){if(!sub||!M)return;const j=sub.toJSON();try{await sb.rpc('push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_app:'food',p_ua:(navigator.userAgent||'').slice(0,180),p_rest:M.restaurant_id})}catch(e){}}
+async function pushInit(){if(!M||!M.restaurant_id)return;const reg=await swReady();if(!reg)return;try{pushOn=!!(await reg.pushManager.getSubscription())}catch(e){pushOn=false}if(pushOn){let s2=null;try{s2=await reg.pushManager.getSubscription()}catch(e){}saveSub(s2)}if(!pushOn&&Notification.permission!=='granted'&&!localStorage.getItem('rest_ask'))askPushOnce()}
+function pushCard(){
+if(!('Notification' in window))return '<div class="card pad" style="border:2px solid #b45309;background:#fffbeb"><b>⚠️ المتصفح ده مش بيدعم الإشعارات</b><div class="muted">افتح اللوحة من كروم على الأندرويد عشان يوصلك تنبيه والتطبيق مقفول.</div></div>';
+if(iOSNoStandalone())return '<div class="card pad" style="border:2px solid #b45309;background:#fffbeb"><b>📲 على الآيفون: ضيف الصفحة للشاشة الرئيسية</b><div class="muted">من سفاري دوس زرار المشاركة ⬆️ → «إضافة إلى الشاشة الرئيسية» → افتح الأيقونة → فعّل الإشعارات. من غير الخطوة دي مش هيوصلك تنبيه والتطبيق مقفول.</div></div>';
+if(pushOn)return '<div class="card pad"><div class="row"><span>🔔 إشعارات الطلبات: <b style="color:#15803d">مفعّلة</b></span></div><div class="muted">بيوصلك تنبيه على طلبات مطعمك انت بس، حتى لو التطبيق مقفول.</div><div class="row"><button class="sec" onclick="testPush()">جرّب التنبيه</button></div></div>';
+const st=(window.Notification||{}).permission||'default';
+return '<div class="card pad" style="border:2px solid #b91c1c;background:#fef2f2"><b style="color:#b91c1c">🔔 فعّل الإشعارات عشان يوصلك الأوردر والتطبيق مقفول</b><div class="muted">'+(st==='denied'?'الإشعارات مرفوضة من إعدادات المتصفح. افتح إعدادات كروم → الإشعارات → اسمح للموقع، وبعدين ارجع هنا.':'دوس الزرار واختار «سماح». التنبيه بييجي على طلبات مطعمك انت بس.')+'</div><button onclick="enablePush()" style="background:#b91c1c">🔔 تشغيل الإشعارات</button></div>'}
+function askPushOnce(){if(document.getElementById('pmodal'))return;const d=document.createElement('div');d.id='pmodal';d.style.cssText='position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px';
+d.innerHTML='<div class="card pad" style="width:100%;max-width:420px;background:#fff;text-align:center"><div style="font-size:40px">🔔</div><h2 style="margin:6px 0">فعّل إشعارات الطلبات</h2><div class="muted">عشان يوصلك تنبيه بصوت عالي أول ما ييجي أوردر لمطعمك — حتى والتطبيق مقفول. دوس الزرار واختار «سماح».</div><button style="width:100%;font-size:19px;padding:14px;background:#b91c1c;margin-top:10px" onclick="enablePush()">🔔 تشغيل الإشعارات</button><button class="sec" style="width:100%;margin-top:8px" onclick="laterPush()">مش دلوقتي</button></div>';
+document.body.appendChild(d)}
+function laterPush(){localStorage.setItem('rest_ask','1');const e=document.getElementById('pmodal');if(e)e.remove()}
+async function enablePush(){localStorage.setItem('rest_ask','1');
+try{ac();siren()}catch(e){}
+let msg='';
+if(!('Notification' in window)){msg='المتصفح ده مش بيدعم الإشعارات. افتح اللوحة من كروم.'}
+else{let p=Notification.permission;if(p!=='granted'){try{p=await Notification.requestPermission()}catch(e){}}
+if(p!=='granted'){msg='الإشعارات مرفوضة. افتح إعدادات المتصفح → الإشعارات → اسمح للموقع، وبعدين اضغط الزرار تاني.'}
+else{const reg=await swReady();if(!reg)msg='مشكلة في تسجيل الصفحة، حدّث الصفحة وجرّب تاني.';else{try{let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(VAPID)});await saveSub(sub);pushOn=true}catch(e){msg='مش قادر أفعّل الإشعارات: '+(e.message||e)}}}}
+const e=document.getElementById('pmodal');if(e)e.remove();show();
+if(msg)alert(msg);else setTimeout(()=>{try{if(confirm('الإشعارات اتفعّلت ✅ تحب نبعتلك تنبيه تجريبي دلوقتي؟'))testPush()}catch(x){}},500)}
+async function testPush(){try{await sb.rpc('push_test',{p_rest:M.restaurant_id});alert('بعتنالك تنبيه تجريبي على الموبايل ده. صغّر المتصفح أو اقفل الشاشة وشوف لو وصلك.')}catch(e){alert('مشكلة: '+(e.message||e))}}
+
 init();
