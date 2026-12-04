@@ -71,7 +71,7 @@ async function logout(){await sb.auth.signOut();clearInterval(timer);stopWatch()
 async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){$('#main').style.display='none';return authUI('login')}
 try{PR=Object.assign(PR,await rpc('rd_prices'));try{const ar=await rpc('rd_areas');if(ar&&ar.length)AREAS=ar.map(a=>({name:a.name,lat:a.lat,lng:a.lng,r:+a.radius_km}))}catch(e){}ME=await rpc('rd_me')}catch(e){return authUI('login')}
 if(!ME)return showAuth(`<div class="pad"><h2>كمّل بياناتك</h2><input id="nm" placeholder="الاسم"><select id="rl" onchange="roleCh()"><option value="rider">أنا راكب</option><option value="driver" ${DRV?'selected':''}>أنا سواق</option></select><div id="dv" style="display:${DRV?'block':'none'}"><select id="vh"><option value="tuk">توكتوك</option><option value="moto">موتوسيكل</option></select><input id="pl" placeholder="رقم اللوحة"></div><button class="b" onclick="completeProf()">تمام</button><div id="am" class="warn"></div></div>`);
-$('#auth').style.display='none';$('#main').style.display='flex';$('#hdu').textContent=ME.name;initMap();VIEW='home';nav();
+$('#auth').style.display='none';$('#auth').innerHTML='';$('#main').style.display='flex';$('#hdu').textContent=ME.name;initMap();VIEW='home';nav();
 clearInterval(timer);timer=setInterval(tick,3500);tick();if(ME.role==='driver'&&ME.online)startWatch()}
 async function completeProf(){const nm=$('#nm').value.trim(),rl=$('#rl').value,pl=$('#pl').value.trim();if(nm.length<2)return aerr('اكتب اسمك');const {data:{user}}=await sb.auth.getUser();const ph=(user.email||'').replace(DOM,'').replace('@phone.mataam.local','');try{await rpc('rd_signup_profile',{p_name:nm,p_phone:ph,p_role:rl,p_vehicle:$('#vh').value,p_plate:pl})}catch(e){return aerr(msgErr(e))}boot()}
 function nav(){const r=ME.role==='driver';$('#nav').innerHTML=[['home',r?'🚦':'🛺',r?'الطلبات':'اطلب'],['trips',r?'💰':'🧾',r?'أرباحي':'مشاويري'],['acct','👤','حسابي']].map(x=>`<button class="${VIEW===x[0]?'on':''}" onclick="setView('${x[0]}')"><i>${x[1]}</i>${x[2]}</button>`).join('')}
@@ -92,17 +92,23 @@ let lastPing=0;function startWatch(){stopWatch();if(!navigator.geolocation)retur
 
 /* ---------- driver application (ID card + selfie) ---------- */
 function shrinkImg(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('img')),'image/jpeg',0.82)};i.onerror=()=>no(new Error('img'));i.src=u})}
+let AGS='',AGN='',AGF={},AGD=false;
+function pickDoc(k,el){const f=el.files&&el.files[0];if(f){AGF[k]=f;const s=$('#s'+k);if(s)s.textContent=' ✅'}}
 async function applyGate(){
  let st={};try{st=await rpc('rd_my_apply_state')}catch(e){}
- if(st.approved)return boot();
- if(st.has_docs&&!st.note){return sheet('<h3>⏳ حسابك تحت المراجعة</h3><div class="muted">الإدارة بتراجع صورة البطاقة والسيلفي وبتفعّل حسابك. افتح التطبيق تاني بعد شوية.</div><button class="b" onclick="boot()">تحديث</button>')}
+ if(st.approved){AGS='';return boot()}
+ const k=(st.has_docs&&!st.note?'rev':'form')+'|'+(st.note||'');
+ if(AGS===k&&document.getElementById('agw'))return;
+ AGS=k;
+ if(st.has_docs&&!st.note){return sheet('<div id="agw"><h3>⏳ حسابك تحت المراجعة</h3><div class="muted">الإدارة بتراجع صورة البطاقة والسيلفي وبتفعّل حسابك. افتح التطبيق تاني بعد شوية.</div><button class="b" onclick="boot()">تحديث</button></div>')}
  const rej=st.note?'<div class="card" style="border:2px solid #b91c1c">❌ طلبك اترفض: '+esc(st.note)+'<br><span class="muted">عدّل اللي مطلوب وابعت تاني</span></div>':'';
- sheet('<h3>🛺 تسجيل سواق</h3>'+rej+'<div class="muted">ارفع صورة البطاقة (وش وضهر) وسيلفي واضح لوشك. الإدارة بتراجع وتوافق قبل ما تستقبل طلبات.</div><div class="card"><label class="muted">الرقم القومي (14 رقم)</label><input id="nid" inputmode="numeric" maxlength="14" placeholder="14 رقم"><label class="muted">📄 البطاقة (الوش)</label><input id="d1" type="file" accept="image/*"><label class="muted">📄 البطاقة (الضهر)</label><input id="d2" type="file" accept="image/*"><label class="muted">🤳 سيلفي لوشك</label><input id="d3" type="file" accept="image/*" capture="user"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="dc" style="width:auto;margin-top:4px"><span style="font-size:12px">أوافق إن صور بطاقتي والسيلفي تتخزن عند الإدارة لأسباب أمنية، ومحدش يشوفها غير الإدارة.</span></label><button class="b" id="apb" onclick="applyDocs()">إرسال الطلب</button><div id="apm" class="warn" style="display:none"></div></div>')
+ const fk=x=>AGF[x]?' ✅':'';
+ sheet(`<div id="agw"><h3>🛺 تسجيل سواق</h3>${rej}<div class="muted">ارفع صورة البطاقة (وش وضهر) وسيلفي واضح لوشك. الإدارة بتراجع وتوافق قبل ما تستقبل طلبات.</div><div class="card"><label class="muted">الرقم القومي (14 رقم)</label><input id="nid" type="text" inputmode="numeric" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="14" placeholder="14 رقم" value="${AGN}" oninput="AGN=this.value.replace(/[^0-9]/g,'');this.value=AGN"><label class="muted">📄 البطاقة (الوش)${fk('d1')}</label><input id="d1" type="file" accept="image/*" onchange="pickDoc('d1',this)"><label class="muted">📄 البطاقة (الضهر)${fk('d2')}</label><input id="d2" type="file" accept="image/*" onchange="pickDoc('d2',this)"><label class="muted">🤳 سيلفي لوشك${fk('d3')}</label><input id="d3" type="file" accept="image/*" capture="user" onchange="pickDoc('d3',this)"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="dc" style="width:auto;margin-top:4px"${AGD?' checked':''} onchange="AGD=this.checked"><span style="font-size:12px">أوافق إن صور بطاقتي والسيلفي تتخزن عند الإدارة لأسباب أمنية، ومحدش يشوفها غير الإدارة.</span></label><button class="b" id="apb" onclick="applyDocs()">إرسال الطلب</button><div id="apm" class="warn" style="display:none"></div></div></div>`,true)
 }
 async function applyDocs(){
  const m=t=>{const el=$('#apm');if(el){el.style.display='block';el.textContent=t}};
- const nid=(($('#nid')||{}).value||'').replace(/\D/g,'');
- const fs=['d1','d2','d3'].map(i=>{const el=$('#'+i);return el&&el.files?el.files[0]:null});
+ const nid=(AGN||(($('#nid')||{}).value||'')).replace(/\D/g,'');
+ const fs=['d1','d2','d3'].map(i=>{if(AGF[i])return AGF[i];const el=$('#'+i);return el&&el.files?el.files[0]:null});
  if(nid.length!==14)return m('الرقم القومي لازم 14 رقم');
  if(fs.some(f=>!f))return m('ارفع صورة البطاقة وش وضهر والسيلفي');
  if(!($('#dc')||{}).checked)return m('لازم توافق على تخزين الصور عشان تكمّل');
@@ -111,7 +117,7 @@ async function applyDocs(){
   const {data:{user}}=await sb.auth.getUser();const uid=user.id,t=Date.now();const nm=['front','back','selfie'];const paths=[];
   for(let i=0;i<3;i++){const blob=await shrinkImg(fs[i]);const p=uid+'/ride_'+t+'_'+nm[i]+'.jpg';const {error}=await sb.storage.from('driver-ids').upload(p,blob,{contentType:'image/jpeg',upsert:true});if(error)throw error;paths.push(p)}
   await rpc('rd_driver_apply',{p_nid:nid,p_front:paths[0],p_back:paths[1],p_selfie:paths[2]});
-  toast('اتبعت طلبك للإدارة ✅');boot()
+  toast('اتبعت طلبك للإدارة ✅');AGS='';AGN='';AGF={};AGD=false;boot()
  }catch(e){b.disabled=false;b.textContent='إرسال الطلب';m('مشكلة في الإرسال: '+(e.message||e))}
 }
 
