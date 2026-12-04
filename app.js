@@ -99,7 +99,11 @@ const lines=Object.entries(cart.lines).filter(([k])=>k!=='free').map(([k,l])=>`�
 const msg=`🍽️ طلب جديد\nالمطعم: ${cart.rname}\n${free?'الطلب: '+ft:lines.join('\n')+(cart.fee?'\nالتوصيل: '+(pf?'مجاني (كود '+cart.promo+')':cart.fee+' ج'):'')+'\nالإجمالي: '+t+' ج'}\nالدفع: ${pm?pm.label+' (مرجع: '+pr+') - ابعت سكرين التحويل هنا':'كاش عند الاستلام'}\nالاسم: ${nm}\nالموبايل: ${ph}${plat!=null?'\nالموقع: https://maps.google.com/?q='+plat.toFixed(6)+','+plng.toFixed(6):''}\nالمنطقة: ${AREAS[g('ar')]}\nالعنوان: ${ad}${g('nt')?'\nملاحظات: '+g('nt'):''}`;
 const {error:oe}=await sb.from('orders').insert({promo_code:pf?cart.promo:null,customer_name:nm,customer_phone:ph,address:ad,area:g('ar'),restaurant_id:cart.rid,restaurant_name:cart.rname,items:free?[{free:ft}]:Object.values(cart.lines),total:tSrv,notes:g('nt'),lat:plat,lng:plng,payment_method:pm?pm.label:'cash',payment_ref:pm?pr:null});
 if(oe&&/restaurant_closed/.test(oe.message||'')){alert('المطعم قفل دلوقتي ومش بيستقبل طلبات. جرّب بعدين.');return}
+if(oe&&pf&&/promo_used/.test(oe.message||'')){alert('كود التوصيل المجاني ده اتستخدم برقمك قبل كده. اتشال من الطلب — راجع الإجمالي وابعت تاني.');cart.promo=null;save();checkout();return}
+if(oe&&pf&&/promo_first/.test(oe.message||'')){alert('الكود ده لأول طلب بس، ورقمك طلب قبل كده. اتشال من الطلب — راجع الإجمالي وابعت تاني.');cart.promo=null;save();checkout();return}
+if(oe&&pf&&/promo_phone/.test(oe.message||'')){alert('اكتب رقم موبايل مصري صح (11 رقم يبدأ بـ 01) عشان الكود ينفع.');return}
 if(oe&&pf&&/promo_invalid/.test(oe.message||'')){alert('كود الخصم مبقاش صالح (اتستخدم أو خلّص). اتشال من الطلب، راجع الإجمالي وابعت تاني.');cart.promo=null;save();checkout();return}
+if(oe){alert('مش قادرين نسجل الطلب دلوقتي. جرّب تاني بعد شوية، ولو كرر معاك كلّم خدمة العملاء.');return}
 if(!free){try{localStorage.lastOrd=JSON.stringify({rid:cart.rid,rname:cart.rname,items:Object.values(cart.lines)})}catch(e){}}cart={rid:null,rname:'',fee:0,min:0,lines:{}};save();location.href='https://wa.me/'+CFG.wa+'?text='+encodeURIComponent(msg)}
 async function helpV(){$('#app').innerHTML='<h2>☎️ خدمة العملاء</h2><div id="ag" class="muted">جاري التحميل...</div>';
 const {data}=await sb.from('support_agents').select('id,name,phone,busy').eq('active',true).order('id');const ag=data||[];
