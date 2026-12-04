@@ -1,4 +1,4 @@
-let S=null,M=null,tab='a',timer=null,lastN=-1,live=null,seen=null,dis=new Set(),pend=[],ctx=null,ringT=null,titleT=null,curA=null,soundOn=false,wl=null;
+let S=null,M=null,tab='a',timer=null,lastN=-1,live=null,seen=null,dis=new Set(),pend=[],ctx=null,ringT=null,titleT=null,curA=null,soundOn=(()=>{try{return localStorage.getItem('drv_snd')==='1'}catch(e){return false}})(),wl=null;
 async function init(){clearInterval(timer);const {s,m}=await myMember();if(!s)return loginUI('دخول المندوب');
 if(await mustChange())return;
 if(!m||m.role!=='driver'){S=s;return applyFlow()}
@@ -96,4 +96,5 @@ if(msg)alert(msg);else setTimeout(()=>{try{if(confirm('الإشعارات اتف
 async function testPush(){try{await sb.rpc('push_test');alert('بعتنالك تنبيه تجريبي. صغّر المتصفح أو اقفل الشاشة وشوف لو وصلك.')}catch(e){alert('مشكلة: '+(e.message||e))}}
 let wantId=(new URLSearchParams(location.search)).get('order'),wantShown=false;
 if('serviceWorker' in navigator){navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='push-open'){try{const u=new URL(d.url||'',location.href);if(u.searchParams.get('order')){wantId=u.searchParams.get('order');wantShown=false}}catch(x){}if(M)go(true)}})}
+document.addEventListener('click',()=>{try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){}},{once:true});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden){if(soundOn&&navigator.wakeLock)try{wl=await navigator.wakeLock.request('screen')}catch(e){}if(M)go(true)}});
