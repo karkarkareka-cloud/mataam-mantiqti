@@ -13,7 +13,8 @@ const DRV=window.ROLE_HINT==='driver';let ME=null,PR={tuk_base:8,tuk_km:4,moto_b
 let AREAS=[{name:'عين شمس',lat:30.131,lng:31.319,r:2.4},{name:'المطرية',lat:30.1213,lng:31.3139,r:2.2},{name:'عزبة النخل',lat:30.1393,lng:31.3245,r:1.8},{name:'المرج',lat:30.15,lng:31.34,r:3.2},{name:'الخصوص',lat:30.17,lng:31.35,r:3}];
 const areaOf=(lat,lng)=>{let b=null,bd=1e9;AREAS.forEach(a=>{const d=km(lat,lng,a.lat,a.lng);if(d<=a.r&&d<bd){bd=d;b=a.name}});return b};
 const AREAS_TXT=()=>AREAS.map(a=>a.name).join('، ');
-function areasBounds(){let b=null;AREAS.forEach(a=>{const c=L.circle([a.lat,a.lng],{radius:a.r*1000}).getBounds();b=b?b.extend(c):c});return b}
+function abounds(a){const dl=a.r/111.32,dn=a.r/(111.32*Math.cos(a.lat*Math.PI/180));return L.latLngBounds([a.lat-dl,a.lng-dn],[a.lat+dl,a.lng+dn])}
+function areasBounds(){let b=null;AREAS.forEach(a=>{const c=abounds(a);b=b?b.extend(c):c});return b}
 let FAILS=0;function netBar(on){let e=$('#net');if(!e){e=document.createElement('div');e.id='net';e.textContent='⚠️ النت ضعيف أو مقطوع، بنحاول نوصّل تاني...';document.body.appendChild(e)}e.style.display=on?'block':'none'}
 function loadBar(on){let e=$('#lbar');if(!e){e=document.createElement('div');e.id='lbar';document.body.appendChild(e)}e.style.display=on?'block':'none'}
 async function rpc(n,a){let to;const t=new Promise((_,j)=>{to=setTimeout(()=>j(new Error('net')),20000)});try{const {data,error}=await Promise.race([sb.rpc(n,a||{}),t]);if(error)throw error;FAILS=0;netBar(false);return data}catch(e){if(/fetch|network|load failed|abort|^net$/i.test(e&&e.message||'')){if(++FAILS>=2)netBar(true)}throw e}finally{clearTimeout(to)}}
@@ -92,7 +93,7 @@ async function riderTick(force){
 function draftMarks(){mk('p',D.p&&D.p.lat,D.p&&D.p.lng,'📍',true);mk('d',D.d&&D.d.lat,D.d&&D.d.lng,'🏁',true);line(D.p,D.d);if(D.p||D.d)fit([D.p,D.d])}
 const fullText=(a,t)=>a?a+'، '+t:t;
 async function onPinDrag(key,ll){const a=areaOf(ll.lat,ll.lng);if(!a){toast('المكان ده برة مناطق الخدمة ('+AREAS_TXT()+')');draftMarks();return}const o={lat:ll.lat,lng:ll.lng,text:'...'};if(key==='p'){D.p=o;D.acc=null;clearMk('acc')}else D.d=o;D.offer=null;draftView2();o.text=fullText(a,await rev(ll.lat,ll.lng));draftMarks();draftView2()}
-function goArea(i){const a=AREAS[i];map.fitBounds(L.circle([a.lat,a.lng],{radius:a.r*1000}).getBounds())}
+function goArea(i){const a=AREAS[i];map.fitBounds(abounds(a))}
 function draftView(){clearAll();onMapTap=async ll=>{const a=areaOf(ll.lat,ll.lng);if(!a)return toast('المكان ده برة مناطق الخدمة. المتاح: '+AREAS_TXT());const o={lat:ll.lat,lng:ll.lng,text:'...'};if(D.mode==='pick'){D.p=o;D.mode='drop';D.acc=null;clearMk('acc')}else{D.d=o;}D.offer=null;draftMarks();o.text=fullText(a,await rev(ll.lat,ll.lng));draftView2()};draftView2();$('#sheet').scrollTop=0;if(!D.p)useGps();else draftMarks()}
 async function useGps(){toast('بنحدد موقعك بدقة... ثواني');const l=await getLoc();if(!l){toast('مقدرتش أحدد موقعك. اضغط على الخريطة واختار نقطة الركوب');D.mode='pick';return}const a=areaOf(l.lat,l.lng);if(!a){D.mode='pick';toast('موقعك الحالي برة مناطق الخدمة ('+AREAS_TXT()+'). اختار نقطة الركوب من الخريطة');return}D.p={lat:l.lat,lng:l.lng,text:'...'};D.acc=l.acc;D.offer=null;clearMk('acc');layers.acc=L.circle([l.lat,l.lng],{radius:Math.min(l.acc,500),color:'#2563eb',weight:1,fillOpacity:.1,interactive:false}).addTo(map);draftMarks();if(l.acc>100)toast('دقة الموقع ضعيفة (±'+l.acc+' م). اسحب دبوس 📍 لمكانك بالظبط');D.p.text=fullText(a,await rev(l.lat,l.lng));if(VIEW==='home'&&sig==='draft')draftView2()}
 function draftView2(){const k=distOf(),e=D.p&&D.d?estOf(D.veh,k):null;if(D.pax>MAXPAX(D.veh))D.pax=MAXPAX(D.veh);if(e&&(D.offer==null||D.offerFor!==D.veh+':'+k+':'+D.pax)){D.offer=sugOf(D.veh,k,D.pax);D.offerFor=D.veh+':'+k+':'+D.pax}
