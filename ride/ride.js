@@ -15,6 +15,23 @@ function alarm(){try{const a=ac(),t0=a.currentTime;for(let i=0;i<4;i++){const t=
 function startRing(){if(!sndOn())return;stopRing();alarm();ringT=setInterval(alarm,2400)}
 function stopRing(){if(ringT){clearInterval(ringT);ringT=null}}
 function enableSnd(){try{localStorage.setItem('rd_snd','1')}catch(e){}ac();alarm();keepAwake();toast('التنبيه اتفعّل 🔊');sig='';tick(true)}
+const VAPID_PUB='BPScRGxhhnSx8Wm8O9bZRbpk6F1-tzJv3EbOtnCnbEBouEILJeWbF9vE0O8BR7BH_V6nt_RmftGMMHbgXlOto5g';
+function b64uToU8(b){b=b.replace(/-/g,'+').replace(/_/g,'/');const s2=atob(b+'='.repeat((4-b.length%4)%4));const a=new Uint8Array(s2.length);for(let i=0;i<s2.length;i++)a[i]=s2.charCodeAt(i);return a}
+function pushOn(){try{return localStorage.getItem('rd_push')==='1'&&'Notification' in window&&Notification.permission==='granted'}catch(e){return false}}
+async function enablePush(){try{
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast('المتصفح ده مش بيدعم التنبيهات. جرّب كروم');return}
+ const p=await Notification.requestPermission();
+ if(p!=='granted'){toast('لازم توافق على «السماح» عشان يوصلك صوت لما التطبيق مقفول');return}
+ const reg=await navigator.serviceWorker.register('sw.js');
+ await navigator.serviceWorker.ready;
+ let sub=await reg.pushManager.getSubscription();
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToU8(VAPID_PUB)});
+ const j=sub.toJSON();
+ await rpc('rd_push_save',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+ try{localStorage.setItem('rd_push','1')}catch(e){}
+ alarm();toast('التنبيه اتفعّل 🔔 هيوصلك صوت بكل مشوار حتى لو التطبيق مقفول');sig='';tick(true)
+}catch(e){toast('مشكلة في تفعيل التنبيه: '+(e.message||e))}}
+function pushGate(){if(!DRV||pushOn())return '';return `<div style="position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px"><div class="card" style="max-width:340px;text-align:center;border:3px solid #c2410c"><div style="font-size:44px;line-height:1">🔔</div><h3 style="margin:8px 0">شغّل التنبيهات الأول</h3><div class="muted" style="font-size:13px;line-height:1.8">عشان يوصلك صوت عالي بكل طلب مشوار، حتى لو التطبيق مقفول والشاشة مقفولة. اضغط الزر ووافق على «السماح»</div><button class="b" style="margin-top:14px" onclick="enablePush()">تشغيل التنبيهات 🔔</button><div class="muted" style="font-size:11px;margin-top:10px;text-decoration:underline" onclick="try{localStorage.setItem('rd_push','skip')}catch(e){};sig='';tick(true)">مش دلوقتي، هشغّلها بعدين</div></div></div>`}
 async function keepAwake(){try{if(DRV&&'wakeLock' in navigator&&!wl)wl=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('click',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}},{once:true});
 const DRV=window.ROLE_HINT==='driver';let ME=null,PR={tuk_base:8,tuk_km:4,moto_base:7,moto_km:3.5,min_fare:10,road_factor:1.3,pax_extra:5},VIEW='home',map,layers={},sig='',timer=null,MYLOC=null,watch=null;
@@ -166,8 +183,8 @@ async function driverTick(force){
  const s='r'+JSON.stringify([me.online,rq.map(r=>[r.id,r.offer,r.my_offer,r.pax]),st.today,st.week]);if(sig===s)return;
  if(sig.slice(0,1)==='r'&&document.activeElement&&document.activeElement.tagName==='INPUT'){return}
  sig=s;onMapTap=ll=>{if(!me.online){MYLOC={lat:ll.lat,lng:ll.lng};mk('me',ll.lat,ll.lng,VI[me.vehicle]);toast('اتحدد موقعك على الخريطة')}};
- rq.forEach((r,i)=>mk('rq'+i,r.p_lat,r.p_lng,'🧍'));if(rq.length&&!MYLOC)fit(rq.map(r=>({lat:r.p_lat,lng:r.p_lng})));
- sheet(`<div class="sw ${me.online?'on':''}"><div style="flex:1"><b>${me.online?'🟢 أنت أونلاين':'⚪ أنت أوفلاين'}</b><div class="muted">${VN[me.vehicle]} · ${esc(me.plate||'')}${me.rating?' · ⭐'+me.rating:''}</div></div><button class="b sm" style="${me.online?'background:#64748b':''}" onclick="goOnline(${!me.online})">${me.online?'أوقف':'ابدأ الشغل'}</button></div>
+ rq.forEach((r,i)=>mk('rq'+i,r.p_lat,r.p_lng,'🧍'));if(rq.length&&location.search.indexOf('r=')>0){setTimeout(()=>{const sh=$('#sheet');if(sh)sh.scrollTop=0;startRing()},300)}if(rq.length&&!MYLOC)fit(rq.map(r=>({lat:r.p_lat,lng:r.p_lng})));
+ sheet(pushGate()+`<div class="sw ${me.online?'on':''}"><div style="flex:1"><b>${me.online?'🟢 أنت أونلاين':'⚪ أنت أوفلاين'}</b><div class="muted">${VN[me.vehicle]} · ${esc(me.plate||'')}${me.rating?' · ⭐'+me.rating:''}</div></div><button class="b sm" style="${me.online?'background:#64748b':''}" onclick="goOnline(${!me.online})">${me.online?'أوقف':'ابدأ الشغل'}</button></div>
  <div class="row"><div class="card">النهارده<br><b>${st.today.n} مشوار · ${st.today.sum} ج</b></div><div class="card">آخر 7 أيام<br><b>${st.week.n} مشوار · ${st.week.sum} ج</b></div></div>`+
  (sndOn()?'':'<div class="card" style="border:2px solid #c2410c"><b>🔔 شغّل التنبيه العالي</b><div class="muted" style="font-size:12px">اضغط مرة واحدة بس، وبعدها الصوت هيشتغل لوحده مع أي طلب جديد والشاشة تفضل صاحية</div><button class="b" onclick="enableSnd()">تشغيل الصوت 🔊</button></div>')+
  (!me.online?'<div class="muted">اضغط «ابدأ الشغل» عشان تستقبل طلبات. لو التطبيق مقفول مش هتوصلك طلبات.</div>':rq.length?'<h3>طلبات قريبة ('+rq.length+')</h3>'+rq.map(r=>`<div class="card"><div class="row sp"><b>${esc(r.rider_name)}</b><b style="font-size:22px;color:#c2410c">${r.offer} ج</b></div><div class="paxb">👥 ${r.pax||1} ${(r.pax||1)>1?'ركاب':'راكب'}${(r.pax||1)>1?' · ممكن تعرض سعر أعلى':''}</div><div class="muted">📍 ${esc(r.p_text)}<br>🏁 ${esc(r.d_text)}<br>المشوار ${r.dist_km} كم · الراكب بعيد عنك ${r.pickup_km??'؟'} كم</div>
