@@ -89,6 +89,32 @@ async function rev(lat,lng){try{const r=await fetch(`https://nominatim.openstree
 async function geoSearch(q){try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&accept-language=ar&countrycodes=eg&limit=6&viewbox=31.26,30.22,31.41,30.08&bounded=1&q=${encodeURIComponent(q)}`);return (await r.json()).map(x=>({lat:+x.lat,lng:+x.lon,a:areaOf(+x.lat,+x.lon),text:x.display_name.split(',').slice(0,3).join('،')})).filter(x=>x.a).map(x=>({lat:x.lat,lng:x.lng,text:fullText(x.a,x.text)}))}catch(e){return[]}}
 function stopWatch(){if(watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(watch);watch=null}
 let lastPing=0;function startWatch(){stopWatch();if(!navigator.geolocation)return;watch=navigator.geolocation.watchPosition(p=>{MYLOC={lat:p.coords.latitude,lng:p.coords.longitude};if(Date.now()-lastPing>5000){lastPing=Date.now();rpc('rd_ping',{p_lat:MYLOC.lat,p_lng:MYLOC.lng}).catch(()=>{})}},()=>{},{enableHighAccuracy:true,maximumAge:3000})}
+
+/* ---------- driver application (ID card + selfie) ---------- */
+function shrinkImg(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('img')),'image/jpeg',0.82)};i.onerror=()=>no(new Error('img'));i.src=u})}
+async function applyGate(){
+ let st={};try{st=await rpc('rd_my_apply_state')}catch(e){}
+ if(st.approved)return boot();
+ if(st.has_docs&&!st.note){return sheet('<h3>⏳ حسابك تحت المراجعة</h3><div class="muted">الإدارة بتراجع صورة البطاقة والسيلفي وبتفعّل حسابك. افتح التطبيق تاني بعد شوية.</div><button class="b" onclick="boot()">تحديث</button>')}
+ const rej=st.note?'<div class="card" style="border:2px solid #b91c1c">❌ طلبك اترفض: '+esc(st.note)+'<br><span class="muted">عدّل اللي مطلوب وابعت تاني</span></div>':'';
+ sheet('<h3>🛺 تسجيل سواق</h3>'+rej+'<div class="muted">ارفع صورة البطاقة (وش وضهر) وسيلفي واضح لوشك. الإدارة بتراجع وتوافق قبل ما تستقبل طلبات.</div><div class="card"><label class="muted">الرقم القومي (14 رقم)</label><input id="nid" inputmode="numeric" maxlength="14" placeholder="14 رقم"><label class="muted">📄 البطاقة (الوش)</label><input id="d1" type="file" accept="image/*"><label class="muted">📄 البطاقة (الضهر)</label><input id="d2" type="file" accept="image/*"><label class="muted">🤳 سيلفي لوشك</label><input id="d3" type="file" accept="image/*" capture="user"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="dc" style="width:auto;margin-top:4px"><span style="font-size:12px">أوافق إن صور بطاقتي والسيلفي تتخزن عند الإدارة لأسباب أمنية، ومحدش يشوفها غير الإدارة.</span></label><button class="b" id="apb" onclick="applyDocs()">إرسال الطلب</button><div id="apm" class="warn" style="display:none"></div></div>')
+}
+async function applyDocs(){
+ const m=t=>{const el=$('#apm');if(el){el.style.display='block';el.textContent=t}};
+ const nid=(($('#nid')||{}).value||'').replace(/\D/g,'');
+ const fs=['d1','d2','d3'].map(i=>{const el=$('#'+i);return el&&el.files?el.files[0]:null});
+ if(nid.length!==14)return m('الرقم القومي لازم 14 رقم');
+ if(fs.some(f=>!f))return m('ارفع صورة البطاقة وش وضهر والسيلفي');
+ if(!($('#dc')||{}).checked)return m('لازم توافق على تخزين الصور عشان تكمّل');
+ const b=$('#apb');b.disabled=true;b.textContent='جاري الرفع...';
+ try{
+  const {data:{user}}=await sb.auth.getUser();const uid=user.id,t=Date.now();const nm=['front','back','selfie'];const paths=[];
+  for(let i=0;i<3;i++){const blob=await shrinkImg(fs[i]);const p=uid+'/ride_'+t+'_'+nm[i]+'.jpg';const {error}=await sb.storage.from('driver-ids').upload(p,blob,{contentType:'image/jpeg',upsert:true});if(error)throw error;paths.push(p)}
+  await rpc('rd_driver_apply',{p_nid:nid,p_front:paths[0],p_back:paths[1],p_selfie:paths[2]});
+  toast('اتبعت طلبك للإدارة ✅');boot()
+ }catch(e){b.disabled=false;b.textContent='إرسال الطلب';m('مشكلة في الإرسال: '+(e.message||e))}
+}
+
 /* ---------- tick ---------- */
 let busy=false;async function tick(force){if(busy||!ME)return;busy=true;try{if(ME.role==='driver')await driverTick(force);else await riderTick(force)}catch(e){console.log(e)}busy=false}
 const sheet=(h,keep)=>{const e=$('#sheet'),t=e.scrollTop;e.innerHTML=h;e.scrollTop=keep?t:0};
@@ -167,7 +193,7 @@ async function driverTick(force){
  if(VIEW==='acct'){clearAll();return accountView()} if(VIEW==='trips'){if(force||sig!=='trips'){sig='trips';await historyView()}return}
  const st=await rpc('rd_driver_state');ME=st.me;DS=st;const me=st.me;
  if(me.blocked){clearAll();return sheet('<h3 class="warn">حسابك موقوف</h3><div class="muted">كلم الإدارة.</div>')}
- if(!me.approved){clearAll();return sheet('<h3>⏳ حسابك تحت المراجعة</h3><div class="muted">الإدارة هتراجع بياناتك وتفعّل حسابك قريب. افتح التطبيق تاني بعد التفعيل.</div>')}
+ if(!me.approved){clearAll();return applyGate()}
  if(MYLOC)mk('me',MYLOC.lat,MYLOC.lng,VI[me.vehicle]);
  const c=st.current;
  const pc=window._pc;window._pc=c?{id:c.id}:null;if(pc&&!c&&!window._dj){toast('الراكب لغى المشوار');beep()}window._dj=false;
