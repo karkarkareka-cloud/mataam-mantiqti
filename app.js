@@ -143,9 +143,13 @@ $('#app').innerHTML=`<h2>تتبع الطلب #${id}</h2><div id="tmap" style="he
  const draw=async()=>{const {data}=await sb.rpc('order_track',{p_id:id,p_phone:localStorage.ph});const i=$('#tinfo');if(!i)return;
   if(!data||!data.ok){i.innerHTML='<div class="warn">مش قادرين نجيب حالة الطلب. راجع رقم الموبايل.</div>';return}
   let eta='';if(data.dlat!=null&&data.lat!=null){const km=hav(+data.dlat,+data.dlng,+data.lat,+data.lng);const mn=Math.max(1,Math.round(km/18*60));eta=`<div class="row"><span>المندوب بعيد عنك</span><b>${km.toFixed(1)} كم ≈ ${mn} دقيقة</b></div>`}
-  i.innerHTML=`<div class="row"><b>${esc(data.rest||'')}</b><span class="tag">${ST[data.status]||data.status}</span></div>${eta}${data.driver?'<div class="muted">المندوب: '+esc(data.driver)+'</div>':''}${data.sched?'<div class="muted">⏰ وقت التوصيل: '+new Date(data.sched).toLocaleString('ar-EG')+'</div>':''}<div class="muted">${data.dlat!=null?'آخر تحديث لموقع المندوب: '+new Date(data.at).toLocaleTimeString('ar-EG'):'المندوب لسه مابعتش موقعه.'}</div>`;
-  if(mp){if(data.lat!=null){if(!mkC)mkC=L.circleMarker([+data.lat,+data.lng],{radius:9,color:'#111',fillColor:'#111',fillOpacity:1}).addTo(mp);mp.setView([+data.lat,+data.lng],14)}
-   if(data.dlat!=null){if(!mkD)mkD=L.circleMarker([+data.dlat,+data.dlng],{radius:9,color:'#16a34a',fillColor:'#16a34a',fillOpacity:1}).addTo(mp);else mkD.setLatLng([+data.dlat,+data.dlng])}}
+  const dph=data.driver_phone?String(data.driver_phone):'';
+  i.innerHTML=`<div class="row"><b>${esc(data.rest||'')}</b><span class="tag">${ST[data.status]||data.status}</span></div>${statusBar(data.status)}<div class="row"><span class="muted">الإجمالي</span><b>${data.total} ج</b></div>${eta}${data.driver?'<div class="muted">المندوب: '+esc(data.driver)+(dph?' · <a href="tel:'+esc(dph)+'">📞 '+esc(dph)+'</a>':'')+'</div>':''}${data.sched?'<div class="muted">⏰ وقت التوصيل: '+new Date(data.sched).toLocaleString('ar-EG')+'</div>':''}<div class="muted">${data.dlat!=null?'🟢 موقع المندوب اتحدث '+new Date(data.at).toLocaleTimeString('ar-EG')+' (بيتحدث كل دقيقة من موبايله)':'المندوب لسه مابعتش موقعه — بيتحدث تلقائي أول ما يبعت.'}</div><div class="muted" style="font-size:12px">⚫ عنوانك · 🟢 المندوب · بيتحدث لوحده كل 20 ثانية</div>`;
+  if(mp){if(data.lat!=null){if(!mkC)mkC=L.circleMarker([+data.lat,+data.lng],{radius:9,color:'#111',fillColor:'#111',fillOpacity:1}).bindPopup('عنوانك').addTo(mp);else mkC.setLatLng([+data.lat,+data.lng])}
+   if(data.dlat!=null){if(!mkD)mkD=L.circleMarker([+data.dlat,+data.dlng],{radius:10,color:'#16a34a',fillColor:'#16a34a',fillOpacity:1}).bindPopup('المندوب').addTo(mp);else mkD.setLatLng([+data.dlat,+data.dlng])}
+   const pts=[];if(data.lat!=null)pts.push([+data.lat,+data.lng]);if(data.dlat!=null)pts.push([+data.dlat,+data.dlng]);
+   if(pts.length===2&&!window.__fitted){mp.fitBounds(pts,{padding:[40,40]});window.__fitted=1}
+   else if(pts.length===1&&!window.__fitted){mp.setView(pts[0],14);window.__fitted=1}}
  };
  await draw();window.__tk=setInterval(draw,20000)}
 function waStat(id){const o=(window.ORD||[]).find(x=>String(x.id)===String(id));if(!o)return;
