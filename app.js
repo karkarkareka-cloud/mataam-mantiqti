@@ -175,7 +175,7 @@ async function wGoogle(){const {error}=await sb.auth.signInWithOAuth({provider:'
 function gUser(u){if(!u||!u.email||(u.app_metadata&&u.app_metadata.provider!=='google'))return;const m=u.user_metadata||{};if(!localStorage.nm)localStorage.nm=m.full_name||m.name||u.email.split('@')[0];localStorage.em=u.email;if(!localStorage.welcomed){wClose()}}
 sb.auth.getSession().then(({data})=>{if(data&&data.session)gUser(data.session.user)});sb.auth.onAuthStateChange((ev,ss)=>{if(ss)gUser(ss.user)});
 function wClose(){localStorage.welcomed='1';clearInterval(window.__wt);const e=$('#wl');if(e)e.remove();if(!localStorage.role)localStorage.role='customer'}
-function roleChooser(){if($('#wl'))return;const d=document.createElement('div');d.id='wl';
+function roleChooser(){const o0=$('#wl');if(o0)o0.remove();const d=document.createElement('div');d.id='wl';
 d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
 <div class="wc"><div class="wlogo">🍽️</div><h1>أهلا بيك</h1><p>اختار دورك وكمّل. تقدر تغيّره بعدين من زرار "الدور" فوق.</p>
 <button class="wb" onclick="setRole('customer')">🛍️ عميل<br><small>اطلب أكل لحد بيتك</small></button>
