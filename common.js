@@ -1,6 +1,9 @@
 const sb=supabase.createClient(CFG.url,CFG.key);const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ST={new:'جديد',accepted:'اتقبل',preparing:'بيتحضر',ready:'جاهز للاستلام',assigned:'مندوب اتحدد',on_way:'في الطريق للعميل',delivered:'اتسلم',rejected:'اترفض',cancelled:'اتلغى',confirmed:'اتأكد'};
+let ADMIN_PH='';async function loadAdminPh(){try{const {data}=await sb.from('app_settings').select('value').eq('key','admin_phone').maybeSingle();ADMIN_PH=(data&&data.value)||''}catch(e){}}
+const adminTxt=()=>ADMIN_PH?' على '+ADMIN_PH:'';
+const adminLink=()=>ADMIN_PH?' على <a href="tel:'+esc(ADMIN_PH)+'">'+esc(ADMIN_PH)+'</a>':'';
 const PHDOM='@phone.mataam.local';
 const normPhone=p=>{p=String(p||'').replace(/\D/g,'');if(p.indexOf('0020')===0)p=p.slice(4);else if(p.indexOf('20')===0&&p.length>11)p=p.slice(2);if(p.length===10&&p.indexOf('1')===0)p='0'+p;return /^01\d{9}$/.test(p)?p:null};
 const dispEmail=e=>e&&String(e).endsWith(PHDOM)?String(e).slice(0,-PHDOM.length):e;
@@ -11,7 +14,7 @@ $('#app').innerHTML=`<div class="card pad"><h3>${title}</h3><input id="e" inputm
 function chk(){const raw=$('#e').value.trim(),p=$('#p').value;if(!raw||!p){msg('اكتب رقم الموبايل وكلمة السر الأول.');return null}
 let email;if(raw.includes('@')){if(!/^\S+@\S+\.\S+$/.test(raw)){msg('الإيميل مش مكتوب صح.');return null}email=raw.toLowerCase()}else{const ph=normPhone(raw);if(!ph){msg('اكتب رقم موبايل مصري صح: 11 رقم ويبدأ بـ 01.');return null}email=ph+PHDOM}
 if(p.length<6){msg('كلمة السر لازم تكون 6 حروف أو أكتر.');return null}return {email,password:p}}
-async function doLogin(){const c=chk();if(!c)return;const {error}=await sb.auth.signInWithPassword(c);if(error)msg(/Invalid login/i.test(error.message)?'رقم الموبايل أو كلمة السر غلط.':/not confirmed/i.test(error.message)?'الحساب لسه محتاج تأكيد، كلم الإدارة.':'مشكلة في الدخول: '+error.message);else init()}
+async function doLogin(){const c=chk();if(!c)return;const {error}=await sb.auth.signInWithPassword(c);if(error)msg(/Invalid login/i.test(error.message)?'رقم الموبايل أو كلمة السر غلط.':/not confirmed/i.test(error.message)?'الحساب لسه محتاج تأكيد، كلم الإدارة'+adminTxt()+'.':'مشكلة في الدخول: '+error.message);else init()}
 async function doSignup(){const c=chk();if(!c)return;const {data,error}=await sb.auth.signUp(c);if(error){msg(/already registered/i.test(error.message)?'الرقم ده مسجل قبل كده، دوس دخول.':error.message);return}
 if(data&&data.session){init();return}
 const r2=await sb.auth.signInWithPassword(c);if(r2.error)msg('الحساب اتعمل ✔ دوس دخول واكتب رقمك وكلمة السر.')}
