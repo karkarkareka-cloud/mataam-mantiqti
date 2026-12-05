@@ -43,6 +43,7 @@
   btn.textContent = '📲 ثبّت التطبيق';
   btn.style.cssText = 'position:fixed;bottom:82px;left:12px;z-index:9990;background:#c2410c;color:#fff;border:0;border-radius:999px;padding:9px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;direction:rtl';
   document.body.appendChild(btn);
+  setTimeout(function(){ try{ btn.style.display='none' }catch(e){} }, 12000);
   function steps(){
     if (isIOS) return '<li>افتح التطبيق من متصفح <b>سفاري</b> (مش من جوه واتساب أو فيسبوك).</li><li>دوس زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق) تحت في النص.</li><li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b> من القائمة.</li><li>دوس <b>«إضافة»</b> — كده التطبيق بقى أيقونة على موبايلك زي أي برنامج.</li>';
     if (isAndroid) return '<li>افتح التطبيق من متصفح <b>كروم</b>.</li><li>دوس على النقط الثلاثة <b>⋮</b> فوق يمين.</li><li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>دوس <b>«تثبيت»</b> — الأيقونة بتنزل على شاشة موبايلك.</li>';
