@@ -1,7 +1,37 @@
 (function(){
   try{ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.getRegistration().then(function(r){ if(!r) navigator.serviceWorker.register('sw.js').catch(function(){}) }).catch(function(){}) }); } }catch(e){}
+
+  function isInApp(ua){
+    ua = ua || navigator.userAgent || '';
+    if (/WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|Twitter|Snapchat|Pinterest/i.test(ua)) return true;
+    if (/Android/i.test(ua) && /;\s*wv\)/i.test(ua)) return true;
+    return false;
+  }
+  window.__isInApp = isInApp;
+
+  function inAppBanner(){
+    if (sessionStorage.getItem('inappHide') === '1') return;
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var steps;
+    if (isIOS) steps = 'دوس زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق) تحت، وبعدين اختار <b>«فتح في سفاري»</b>.';
+    else if (/Android/i.test(ua)) steps = 'دوس على النقط الثلاثة <b>⋮</b> فوق يمين، وبعدين اختار <b>«فتح في كروم»</b>.';
+    else steps = 'افتح اللينك من <b>كروم</b> أو <b>سفاري</b> مباشرة.';
+    var d = document.createElement('div');
+    d.id = 'inappbar';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#7c2d12;color:#fff;padding:12px 14px;font:14px/1.65 system-ui,sans-serif;direction:rtl;box-shadow:0 6px 18px rgba(0,0,0,.3)';
+    d.innerHTML = '<div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:20px">🌐</div><div style="flex:1"><b>انت فاتح التطبيق من جوه واتساب</b><div style="opacity:.92;margin-top:4px">عشان كل حاجة تشتغل صح (والإشعارات والتثبيت)، ' + steps + '</div></div><button id="inappx" style="background:transparent;border:0;color:#fff;font-size:22px;line-height:1;padding:0 6px;cursor:pointer">×</button></div>';
+    document.body.appendChild(d);
+    document.getElementById('inappx').onclick = function(){ sessionStorage.setItem('inappHide','1'); d.remove(); };
+  }
+  window.__inappBanner = inAppBanner;
+
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   if (standalone) return;
+
+  var forced = /[?&]inapptest=1/.test(location.search);
+  if (isInApp() || forced) { inAppBanner(); return; }
+
   if (localStorage.getItem('hideInstall') === '1') return;
   var dp = null;
   var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
