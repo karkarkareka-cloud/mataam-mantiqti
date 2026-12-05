@@ -1,5 +1,5 @@
 let S=null,M=null,tab='a',timer=null,lastN=-1,live=null,seen=null,dis=new Set(),pend=[],ctx=null,ringT=null,titleT=null,curA=null,soundOn=(()=>{try{return localStorage.getItem('drv_snd')==='1'}catch(e){return false}})(),wl=null;
-async function init(){clearInterval(timer);const {s,m}=await myMember();if(!s)return loginUI('دخول المندوب');
+async function init(){clearInterval(timer);const {s,m}=await myMember();if(!s)return loginUI('دخول المندوب',{note:'المندوب الجديد: اعمل حساب جديد برقم موبايلك وكلمة سر، وبعدها الإدارة بتراجع بياناتك وتفعّل حسابك. زرار «نسيت كلمة السر» للحسابات الموجودة بس.'});
 if(await mustChange())return;
 if(!m||m.role!=='driver'){S=s;return applyFlow()}
 M=m;show();pushInit();timer=setInterval(()=>go(true),15000);if(!live){live=sb.channel('drv-orders').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>{if(M)go(true)}).subscribe()}}
