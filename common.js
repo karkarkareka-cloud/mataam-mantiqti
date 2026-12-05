@@ -5,8 +5,9 @@ const PHDOM='@phone.mataam.local';
 const normPhone=p=>{p=String(p||'').replace(/\D/g,'');if(p.indexOf('0020')===0)p=p.slice(4);else if(p.indexOf('20')===0&&p.length>11)p=p.slice(2);if(p.length===10&&p.indexOf('1')===0)p='0'+p;return /^01\d{9}$/.test(p)?p:null};
 const dispEmail=e=>e&&String(e).endsWith(PHDOM)?String(e).slice(0,-PHDOM.length):e;
 const msg=t=>{const m=$('#m');if(!m)return alert(t);m.style.display='block';m.textContent=t};
-function loginUI(title){$('#app').innerHTML=`<div class="card pad"><h3>${title}</h3><input id="e" inputmode="tel" placeholder="رقم الموبايل (مثلا 01012345678)"><input id="p" type="password" placeholder="كلمة السر (6 حروف على الأقل)">
-<button onclick="doLogin()">دخول</button> <button class="sec" onclick="doSignup()">إنشاء حساب جديد</button> <button class="sec" onclick="forgot()">نسيت كلمة السر؟</button><div class="muted">لو أول مرة: اعمل حساب جديد برقم موبايلك وكلمة سر، وبعدها ابعت رقمك للإدارة عشان تفعّل حسابك. مفيش رسايل SMS ولا إيميل.</div><div id="m" class="warn" style="display:none"></div></div>`}
+function loginUI(title,opt){opt=opt||{};const note=opt.note||'لو أول مرة: اعمل حساب جديد برقم موبايلك وكلمة سر، وبعدها ابعت رقمك للإدارة عشان تفعّل حسابك. مفيش رسايل SMS ولا إيميل.';const sup=opt.signup===false?'':' <button class="sec" onclick="doSignup()">إنشاء حساب جديد</button>';
+$('#app').innerHTML=`<div class="card pad"><h3>${title}</h3><input id="e" inputmode="tel" placeholder="رقم الموبايل (مثلا 01012345678)"><input id="p" type="password" placeholder="كلمة السر (6 حروف على الأقل)">
+<button onclick="doLogin()">دخول</button>${sup} <button class="sec" onclick="forgot()">نسيت كلمة السر؟</button><div class="muted">${note}</div><div id="m" class="warn" style="display:none"></div></div>`}
 function chk(){const raw=$('#e').value.trim(),p=$('#p').value;if(!raw||!p){msg('اكتب رقم الموبايل وكلمة السر الأول.');return null}
 let email;if(raw.includes('@')){if(!/^\S+@\S+\.\S+$/.test(raw)){msg('الإيميل مش مكتوب صح.');return null}email=raw.toLowerCase()}else{const ph=normPhone(raw);if(!ph){msg('اكتب رقم موبايل مصري صح: 11 رقم ويبدأ بـ 01.');return null}email=ph+PHDOM}
 if(p.length<6){msg('كلمة السر لازم تكون 6 حروف أو أكتر.');return null}return {email,password:p}}
