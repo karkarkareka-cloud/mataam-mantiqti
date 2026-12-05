@@ -1,7 +1,7 @@
 let M=null,RS=null,tab='o',timer=null,lastNew=-1,edit=null,MI=[],AC=null,ringT=null,seenNew=new Set(),firstRun=true,wantOrder=(new URLSearchParams(location.search)).get('order'),wantDone=false,pushOn=false,swReg=null;
-async function init(){clearInterval(timer);const {s,m}=await myMember();if(!s)return loginUI('دخول المطعم');
+async function init(){clearInterval(timer);const {s,m}=await myMember();if(!s)return loginUI('دخول المطعم',{signup:false,note:'حساب المطعم بيتعمل من إدارة «مطاعم منطقتي». لو مطعمك لسه مش مسجل عندنا، كلّم الإدارة وهيعملولك حساب، وبعدها تدخل بالرقم وكلمة السر المؤقتة اللي هيبعتوهالك، وتغيّرها أول مرة. زرار «نسيت كلمة السر» للحسابات الموجودة بس.'});
 if(await mustChange())return;
-if(!m||m.role!=='restaurant'||!m.restaurant_id){$('#app').innerHTML=`<div class="card pad">الرقم ${esc(dispEmail(s.user.email))} لسه مش مفعّل كحساب مطعم. ابعته للإدارة.</div><button onclick="out()">خروج</button>`;return}
+if(!m||m.role!=='restaurant'||!m.restaurant_id){$('#app').innerHTML=`<div class="card pad">الرقم ${esc(dispEmail(s.user.email))} لسه مش مفعّل كحساب مطعم. تفعيل الحساب بيتعمل من إدارة «مطاعم منطقتي» — كلّمهم وهيفعّلوه.</div><button onclick="out()">خروج</button>`;return}
 M=m;await loadR();show();pushInit();timer=setInterval(()=>{if(tab==='o')to(true);else if(tab==='d')td(true)},15000)}
 async function toggleOpen(){const on=RS?.is_open===false;if(!on&&!confirm('تقفل المطعم؟ العملاء مش هيقدروا يطلبوا لحد ما تفتح تاني.'))return;const {error}=await sb.from('restaurants').update({is_open:on}).eq('id',M.restaurant_id);if(error){alert('مشكلة: '+error.message);return}await loadR();show()}
 async function loadR(){RS=(await sb.from('restaurants').select('*').eq('id',M.restaurant_id).single()).data}
