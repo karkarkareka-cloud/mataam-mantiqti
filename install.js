@@ -1,5 +1,5 @@
 (function(){
-  try{ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}) }); } }catch(e){}
+  try{ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.getRegistration().then(function(r){ if(!r) navigator.serviceWorker.register('sw.js').catch(function(){}) }).catch(function(){}) }); } }catch(e){}
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   if (standalone) return;
   if (localStorage.getItem('hideInstall') === '1') return;
