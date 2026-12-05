@@ -1,3 +1,4 @@
+const dtx=t=>/^\s*\d+\s*$/.test(t)?String(t).trim()+' دقيقة':esc(t);
 const sb=supabase.createClient(CFG.url,CFG.key);const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const EM={'كشري':'🍚','مشويات':'🍖','بيتزا':'🍕','سندوتشات':'🥙','حلويات':'🍰','فرايد تشيكن':'🍗','أسماك':'🐟','فول وطعمية':'🧆','شاورما':'🌯','أكل بيتي':'🍲','كريب':'🥞','كبدة ومخ':'🥘','مأكولات شامية':'🌯','مأكولات بحرية':'🦐','حلويات ومخبوزات':'🥐','بقالة':'🛒','خضار وفاكهة':'🥦','ألبان':'🥛','مشروبات':'🥤','منظفات':'🧴'};
@@ -20,8 +21,8 @@ function go(v){if(window.__tk){clearInterval(window.__tk);window.__tk=null}view=
 function nav(){$('#nav').innerHTML=[['home','🏠','الرئيسية'],['orders','🧾','طلباتي'],['help','☎️','خدمة العملاء'],['cart','🛒','السلة'+(count()?' ('+count()+')':'')]].map(([k,i,t])=>`<button class="${view===k||(k==='home'&&view==='rest')||(k==='cart'&&view==='checkout')?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('')}
 function bar(){$('#bar').innerHTML=count()&&view==='rest'?`<div class="cartbar" onclick="go('cart')"><span>🛒 أكمل الطلب (${count()})</span><b>${cart.lines.free?'طلب مكتوب':sub()+' ج'}</b></div>`:''}
 function info(r){const u=t=>`<span style="opacity:.55">${t}</span>`;
-const fee=feeFor(r,area);const a=[];if(r.delivery_time)a.push('<span>⏱ '+esc(r.delivery_time)+'</span>');a.push('<span>🛵 '+(fee==null?u('التوصيل: غير محدد'):fee>0?'توصيل '+fee+' ج':'توصيل مجاني')+'</span>');if(num(r.min_order))a.push('<span>🧾 أقل طلب '+r.min_order+' ج</span>');if(r.hours)a.push('<span>🕒 '+esc(r.hours)+'</span>');return a.join('')}
-function infoC(r){const fee=feeFor(r,area);const a=[];if(r.delivery_time)a.push('⏱ '+esc(r.delivery_time));if(fee!=null)a.push(fee>0?'🛵 '+fee+' ج':'🚚 توصيل مجاني');if(num(r.min_order))a.push('🧾 أقل طلب '+r.min_order+' ج');if(r.hours)a.push('🕒 '+esc(r.hours));return a.length?a.join(' · '):'<span style="opacity:.55">التفاصيل لسه مش متاحة</span>'}
+const fee=feeFor(r,area);const a=[];if(r.delivery_time)a.push('<span>⏱ '+dtx(r.delivery_time)+'</span>');a.push('<span>🛵 '+(fee==null?u('التوصيل: غير محدد'):fee>0?'توصيل '+fee+' ج':'توصيل مجاني')+'</span>');if(num(r.min_order))a.push('<span>🧾 أقل طلب '+r.min_order+' ج</span>');if(r.hours)a.push('<span>🕒 '+esc(r.hours)+'</span>');return a.join('')}
+function infoC(r){const fee=feeFor(r,area);const a=[];if(r.delivery_time)a.push('⏱ '+dtx(r.delivery_time));if(fee!=null)a.push(fee>0?'🛵 '+fee+' ج':'🚚 توصيل مجاني');if(num(r.min_order))a.push('🧾 أقل طلب '+r.min_order+' ج');if(r.hours)a.push('🕒 '+esc(r.hours));return a.length?a.join(' · '):'<span style="opacity:.55">التفاصيل لسه مش متاحة</span>'}
 function infoSet(r){return r.delivery_time||r.open_time||num(r.delivery_fee)!=null||num(r.min_order)||r.hours}
 const cairoMin=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)*60+ +p.find(x=>x.type==='minute').value};
 const tmin=t=>{const m=/^(\d\d):(\d\d)/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
@@ -52,7 +53,7 @@ function setArea(a){area=a;cat='';localStorage.area=a;home()}
 function setCat(k){cat=cat===k?'':k;home()}
 let curOffer=null;
 async function openR(id,oid){curOffer=oid?offers.find(o=>o.id===oid)||null:null;cur=rests.find(r=>r.id===id);if(!cur)return;const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',id).order('name');items=data||[];sec='';go('rest')}
-function menu(){const r=cur;const groups={};items.forEach(i=>{(groups[i.section||'الأصناف']=groups[i.section||'الأصناف']||[]).push(i)});const names=Object.keys(groups);
+function menu(){const r=cur;const groups={};items.forEach(i=>{(groups[i.section||'الأصناف']=groups[i.section||'الأصناف']||[]).push(i)});const names=Object.keys(groups).sort((a,b)=>(/^إضافات/.test(a)?1:0)-(/^إضافات/.test(b)?1:0));
 const qtyOf=(id,vi)=>cart.rid===r.id?(cart.lines[id+'|'+vi]?.qty||0):0;
 const closed=isClosed(r);const ctl=(i,vi)=>closed?'':`<div class="qty"><button class="sec" onclick="add('${i.id}',${vi},-1)">−</button><b>${qtyOf(i.id,vi)}</b><button onclick="add('${i.id}',${vi},1)">+</button></div>`;
 $('#app').innerHTML=`<div class="hero">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}<button class="back sec" onclick="go('home')">رجوع →</button></div>
