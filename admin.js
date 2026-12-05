@@ -119,7 +119,7 @@ o.innerHTML='<div dir="ltr" style="word-break:break-all;font-size:12px">'+esc(da
 async function unTg(rid){if(!confirm('تفكّ ربط تليجرام للمطعم ده؟'))return;const {error}=await sb.rpc('admin_unbind_tg',{p_rest:rid});if(error){alert('مش قادرين نفكّ الربط: '+error.message);return}tg()}
 async function tgSave(){const t=$('#tgt').value.trim();if(!t)return;const {error}=await sb.rpc('tg_set_token',{p_token:t});$('#tgt').value='';$('#tgm').textContent=error?'التوكن شكله غلط أو حصلت مشكلة.':'✅ اتحفظ واتفعّل. دوس "فعّل" تحت واربط حسابك.';tg()}
 let qDays=localStorage.qd||'7',qCom=localStorage.qc||'0',QO=[];
-const money=n=>(Math.round(Number(n||0)*100)/100).toLocaleString('ar-EG')+' ج';
+const money=n=>(Math.round(Number(n||0)*100)/100).toLocaleString('en-US')+' ج';
 async function tq(){$('#t').innerHTML='<div class="muted">بيحمّل...</div>';let q=sb.from('orders').select('*').order('created_at',{ascending:false}).limit(1000);
 if(qDays!=='all'){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(Number(qDays)-1));q=q.gte('created_at',d.toISOString())}
 const {data,error}=await q;if(error){$('#t').textContent=error.message;return}QO=data||[];
