@@ -86,8 +86,8 @@ ${cart.fee&&PROMO_ON?`<div class="card pad"><div class="row"><input id="pc" plac
 <div class="card pad"><b>⏰ وقت التوصيل</b><select id="sch" onchange="schChg(this.value)"><option value="0">دلوقتي (أسرع وقت)</option><option value="30">بعد نص ساعة</option><option value="60">بعد ساعة</option><option value="120">بعد ساعتين</option><option value="custom">وقت محدد…</option></select><div id="schx"></div></div>
 <div class="card pad" id="pts"><div class="muted">جاري حساب نقاطك…</div></div>
 <div class="muted" style="margin-top:6px">📍 حدد موقعك على الخريطة (اختياري لكن بيسرّع التوصيل)</div><div id="map" style="height:220px;border-radius:12px;margin:6px 0"></div><button class="sec" type="button" onclick="myLoc()">📍 استخدم موقعي الحالي</button><div id="ms" class="muted"></div>
-<h3 style="margin:10px 0 4px">طريقة الدفع</h3><div id="pmx"></div><div class="warn">هيتفتح واتساب برسالة الطلب، اضغط إرسال.</div>
-<button onclick="send()">إرسال الطلب على واتساب</button> <button class="sec" onclick="go('cart')">رجوع للسلة</button>`;initMap();loadPM();loadPts()}
+<h3 style="margin:10px 0 4px">طريقة الدفع</h3><div id="pmx"></div><div class="warn">أول ما تدوس «تأكيد الطلب» الطلب بيتسجل ويوصل للمطعم على طول، وبعدها بيفتح واتساب برسالة فيها تفاصيل الطلب — ابعتها لو عايز.</div>
+<button onclick="send()">✅ تأكيد الطلب</button> <button class="sec" onclick="go('cart')">رجوع للسلة</button>`;initMap();loadPM();loadPts()}
 let PM=[],pay='cash';
 async function loadPM(){pay='cash';const {data}=await sb.from('payment_methods').select('*').eq('active',true).order('sort_order');PM=data||[];drawPM()}
 function drawPM(){const el=$('#pmx');if(!el)return;const cur=PM.find(m=>String(m.id)===String(pay));
