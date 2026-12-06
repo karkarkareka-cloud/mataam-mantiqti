@@ -32,24 +32,17 @@
   var forced = /[?&]inapptest=1/.test(location.search);
   if (isInApp() || forced) { inAppBanner(); return; }
 
-  if (localStorage.getItem('hideInstall') === '1') return;
-  var dp = null;
-  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var isAndroid = /Android/i.test(navigator.userAgent);
-  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); dp = e; });
-  var btn = document.createElement('button');
-  btn.id = 'instbtn';
-  btn.type = 'button';
-  btn.textContent = '📲 ثبّت التطبيق';
-  btn.style.cssText = 'position:fixed;bottom:82px;left:12px;z-index:9990;background:#c2410c;color:#fff;border:0;border-radius:999px;padding:9px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;direction:rtl';
-  document.body.appendChild(btn);
-  setTimeout(function(){ try{ btn.style.display='none' }catch(e){} }, 12000);
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var isCustomerApp = !!document.querySelector('link[rel="manifest"][href="manifest.json"]');
+
   function steps(){
-    if (isIOS) return '<li>افتح التطبيق من متصفح <b>سفاري</b> (مش من جوه واتساب أو فيسبوك).</li><li>دوس زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق) تحت في النص.</li><li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b> من القائمة.</li><li>دوس <b>«إضافة»</b> — كده التطبيق بقى أيقونة على موبايلك زي أي برنامج.</li>';
+    if (isIOS) return '<li>افتح التطبيق من متصفح <b>سفاري</b> (مش من جوه واتساب أو فيسبوك).</li><li>دوس زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق) تحت في النص.</li><li>انزل في القائمة واختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>دوس <b>«إضافة»</b> — كده التطبيق بقى أيقونة على موبايلك زي أي برنامج.</li>';
     if (isAndroid) return '<li>افتح التطبيق من متصفح <b>كروم</b>.</li><li>دوس على النقط الثلاثة <b>⋮</b> فوق يمين.</li><li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>دوس <b>«تثبيت»</b> — الأيقونة بتنزل على شاشة موبايلك.</li>';
     return '<li>افتح التطبيق من كروم أو إيدج على الكمبيوتر.</li><li>دوس أيقونة <b>التثبيت</b> اللي في شريط العنوان (مربع فيه سهم لتحت).</li><li>دوس <b>«تثبيت»</b>.</li>';
   }
-  function open(){
+  function dialog(){
     var d = document.createElement('div');
     d.id = 'instdlg';
     d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl';
@@ -59,15 +52,80 @@
       + '<ol style="padding-inline-start:20px;margin:0 0 12px">' + steps() + '</ol>'
       + '<div style="color:#57534e;font-size:13px;margin-bottom:12px">بعد التثبيت هتلاقي أيقونة «مطاعم منطقتي» على شاشتك، وبتفتح زي أي تطبيق عادي.</div>'
       + '<button id="instdone" style="background:#c2410c;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:600 14px system-ui">تمام</button> '
-      + '<button id="insthide" style="background:#f5f5f4;color:#44403c;border:0;border-radius:10px;padding:10px 14px;font:600 13px system-ui">متظهرش تاني</button>'
+      + '<button id="instnever" style="background:#f5f5f4;color:#44403c;border:0;border-radius:10px;padding:10px 14px;font:600 13px system-ui">متظهرش تاني</button>'
       + '</div>';
     document.body.appendChild(d);
     document.getElementById('instdone').onclick = function(){ d.remove(); };
-    document.getElementById('insthide').onclick = function(){ localStorage.setItem('hideInstall','1'); d.remove(); btn.remove(); };
+    document.getElementById('instnever').onclick = function(){ try{localStorage.setItem('instNever','1')}catch(e){}; d.remove(); hide(false); };
     d.onclick = function(ev){ if (ev.target === d) d.remove(); };
   }
-  btn.onclick = function(){
-    if (dp) { dp.prompt(); dp.userChoice.then(function(){ dp = null; }).catch(function(){}); return; }
-    open();
+
+  var LS_OK='instInstalled', LS_SEEN='instSeen', LS_NEVER='instNever';
+  function get(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
+  function set(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
+
+  if (!isCustomerApp){
+    if (get('hideInstall') === '1') return;
+    var dp0 = null;
+    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); dp0 = e; });
+    var btn = document.createElement('button');
+    btn.id = 'instbtn'; btn.type = 'button'; btn.textContent = '📲 ثبّت التطبيق';
+    btn.style.cssText = 'position:fixed;bottom:82px;left:12px;z-index:9990;background:#c2410c;color:#fff;border:0;border-radius:999px;padding:9px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;direction:rtl';
+    document.body.appendChild(btn);
+    setTimeout(function(){ try{ btn.style.display='none' }catch(e){} }, 12000);
+    btn.onclick = function(){ if (dp0) { dp0.prompt(); dp0.userChoice.then(function(){ dp0=null; }).catch(function(){}); return; } dialog(); };
+    return;
+  }
+
+  // ---- customer app: install bar ----
+  var test = /[?&]installtest=1/.test(location.search);
+  if (!test){
+    if (get(LS_OK) === '1' || get(LS_NEVER) === '1') return;
+    var seen = +(get(LS_SEEN) || 0);
+    if (seen && (Date.now() - seen) < 30*864e5) return;
+  }
+
+  var dp = window.__bip || null;
+  var bar = document.createElement('div');
+  bar.id = 'instbar';
+  bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9990;background:#fff;color:#1c1917;border:1px solid #fed7aa;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.20);padding:10px 12px;display:flex;align-items:center;gap:10px;font:14px/1.45 system-ui,sans-serif;direction:rtl;transform:translateY(160%);transition:transform .35s ease,opacity .35s ease;opacity:0';
+  bar.innerHTML = '<div style="width:38px;height:38px;flex:0 0 auto;border-radius:10px;overflow:hidden;background:#fff7ed"><img src="icon-192.png" alt="" width="38" height="38" style="display:block;width:38px;height:38px"></div>'
+    + '<div style="flex:1;min-width:0"><b style="display:block;font-size:14px;line-height:1.35">ثبّت التطبيق على شاشتك</b><span id="instsub" style="display:block;color:#78716c;font-size:12px;line-height:1.35"></span></div>'
+    + '<button id="instgo" type="button" style="flex:0 0 auto;background:#c2410c;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:700 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap"></button>'
+    + '<button id="instx" type="button" aria-label="قفل" style="flex:0 0 auto;background:transparent;border:0;color:#a8a29e;font-size:22px;line-height:1;padding:0 2px;cursor:pointer">×</button>';
+
+  function hide(remember){
+    try{ bar.style.transform='translateY(160%)'; bar.style.opacity='0'; }catch(e){}
+    setTimeout(function(){ try{ bar.remove() }catch(e){} }, 400);
+    if (remember) set(LS_SEEN, String(Date.now()));
+  }
+  function label(){
+    var go = document.getElementById('instgo'), sub = document.getElementById('instsub');
+    if (!go) return;
+    if (dp){ go.textContent = 'تثبيت'; sub.textContent = 'ضغطة واحدة والأيقونة تبقى على شاشتك'; }
+    else if (isIOS){ go.textContent = 'إزاي؟'; sub.textContent = 'المشاركة ← إضافة إلى الشاشة الرئيسية'; }
+    else { go.textContent = 'إزاي؟'; sub.textContent = 'ثبتها من قائمة المتصفح في ثانية'; }
+  }
+  function grab(){
+    if (window.__bip && !dp){ dp = window.__bip; label(); }
+  }
+  window.addEventListener('bipready', grab);
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip = e; grab(); });
+  window.addEventListener('appinstalled', function(){ set(LS_OK,'1'); hide(false); });
+
+  document.body.appendChild(bar);
+  label();
+  setTimeout(function(){ try{ bar.style.transform='translateY(0)'; bar.style.opacity='1'; }catch(e){} }, 1200);
+
+  document.getElementById('instx').onclick = function(){ hide(true); };
+  document.getElementById('instgo').onclick = function(){
+    if (!dp){ dialog(); return; }
+    var p = dp;
+    try{ p.prompt(); }catch(e){ dialog(); return; }
+    p.userChoice.then(function(c){
+      dp = null;
+      if (c && c.outcome === 'accepted'){ set(LS_OK,'1'); hide(false); }
+      else hide(true);
+    }).catch(function(){ hide(true); });
   };
 })();
