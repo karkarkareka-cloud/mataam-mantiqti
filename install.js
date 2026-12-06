@@ -78,6 +78,7 @@
       +'<button id="instbigx" style="margin-top:12px;background:transparent;border:0;color:#a8a29e;font:600 13px system-ui;cursor:pointer">متابعة من غير تثبيت</button>'
       +'</div>';
     document.body.appendChild(d);
+    try{ var _b=document.getElementById('instbar'); if(_b) _b.style.display='none'; var _bb=document.getElementById('instbtn'); if(_bb) _bb.style.display='none'; }catch(e){}
     var go=document.getElementById('instbiggo');
     go.onclick=function(){
       var p=window.__bip;
