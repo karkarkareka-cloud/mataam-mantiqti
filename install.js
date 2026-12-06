@@ -26,11 +26,79 @@
   }
   window.__inappBanner = inAppBanner;
 
+  function iosBrowserBanner(){
+    if (sessionStorage.getItem('inappHide') === '1') return;
+    var d = document.createElement('div');
+    d.id = 'iosbar';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#7c2d12;color:#fff;padding:12px 14px;font:14px/1.65 system-ui,sans-serif;direction:rtl;box-shadow:0 6px 18px rgba(0,0,0,.3)';
+    d.innerHTML = '<div style="display:flex;gap:10px;align-items:flex-start"><div style="font-size:20px">\uD83D\uDCF2</div><div style="flex:1"><b>التثبيت على الآيفون بيتم من سفاري بس</b><div style="opacity:.92;margin-top:4px">المتصفح اللي انت فيه مش بيثبت تطبيقات على الآيفون. افتح اللينك في <b>سفاري</b>، وبعدين دوس زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق) \u2190 <b>\u00ABإضافة إلى الشاشة الرئيسية\u00BB</b>.</div></div><button id="iosx" style="background:transparent;border:0;color:#fff;font-size:22px;line-height:1;padding:0 6px;cursor:pointer">\u00D7</button></div>';
+    document.body.appendChild(d);
+    document.getElementById('iosx').onclick = function(){ sessionStorage.setItem('inappHide','1'); d.remove(); };
+  }
+  window.__iosBanner = iosBrowserBanner;
+
+
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   if (standalone) return;
 
+  // ---- big install screen on first open (all pages) ----
+  var LS_OK2='instInstalled', LS_NEVER2='instNever';
+  function g2(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
+  function s2(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
+  function appName(){
+    try{
+      var mf=document.querySelector('link[rel="manifest"]');
+      var h=mf?(mf.getAttribute('href')||''):'';
+      if(/restaurant/.test(h)) return 'لوحة المطعم';
+      if(/driver/.test(h)) return 'لوحة المندوب';
+      if(/admin/.test(h)) return 'لوحة الإدارة';
+    }catch(e){}
+    return 'طلبات منطقتي';
+  }
+  function isIOSDev(ua){ ua=ua||navigator.userAgent||''; return /iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
+  function bigScreen(){
+    var ua=navigator.userAgent||'';
+    var ios=isIOSDev(ua);
+    var iosOther=ios && /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/i.test(ua);
+    var inapp=isInApp(ua);
+    var name=appName();
+    var d=document.createElement('div');
+    d.id='instbig';
+    d.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(28,25,23,.55);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;font-family:system-ui,sans-serif';
+    var stepsHtml;
+    if(ios) stepsHtml='<ol style="padding-inline-start:20px;margin:8px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>افتح اللينك في <b>سفاري</b>'+(inapp||iosOther?' (من النقط ⋮ أو زرار المشاركة ← «فتح في سفاري»)':'')+'.</li><li>دوس زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق).</li><li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li></ol>';
+    else if(inapp) stepsHtml='<ol style="padding-inline-start:20px;margin:8px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>دوس على النقط الثلاثة <b>⋮</b> فوق يمين.</li><li>اختار <b>«فتح في كروم»</b>.</li><li>في كروم اضغط <b>«ثبّت التطبيق»</b>.</li></ol>';
+    else stepsHtml='<ol style="padding-inline-start:20px;margin:8px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>دوس على النقط الثلاثة <b>⋮</b> فوق يمين (أو أيقونة التثبيت في شريط العنوان).</li><li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>دوس <b>«تثبيت»</b>.</li></ol>';
+    d.innerHTML='<div style="background:#fff;border-radius:20px;max-width:420px;width:100%;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);max-height:88vh;overflow:auto">'
+      +'<div style="width:72px;height:72px;margin:0 auto 10px;border-radius:18px;overflow:hidden;background:#fff7ed;display:flex;align-items:center;justify-content:center"><img src="icon.svg" width="72" height="72" alt="" style="display:block;width:72px;height:72px"></div>'
+      +'<h2 style="margin:0 0 6px;font-size:20px;color:#1c1917">'+name+'</h2>'
+      +'<div style="color:#57534e;font-size:13.5px;line-height:1.7">ثبّت التطبيق على موبايلك — أيقونة على الشاشة، ويفتح زي أي برنامج، ومن غير أي ملف APK.</div>'
+      +'<button id="instbiggo" style="width:100%;margin:14px 0 8px;background:#c2410c;color:#fff;border:0;border-radius:14px;padding:15px;font:800 16px system-ui;cursor:pointer">'+(ios?'إزاي أثبّته على الآيفون':(inapp?'افتح في كروم':'ثبّت التطبيق'))+'</button>'
+      +'<div id="instbigsteps" style="text-align:right;'+(window.__bip?'display:none':'')+'">'+stepsHtml+'</div>'
+      +'<button id="instbigx" style="margin-top:12px;background:transparent;border:0;color:#a8a29e;font:600 13px system-ui;cursor:pointer">مش دلوقتي</button>'
+      +'</div>';
+    document.body.appendChild(d);
+    var go=document.getElementById('instbiggo');
+    go.onclick=function(){
+      var p=window.__bip;
+      if(p){ try{ p.prompt(); }catch(e){ document.getElementById('instbigsteps').style.display='block'; return; }
+        p.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); d.remove(); } }).catch(function(){}); return; }
+      document.getElementById('instbigsteps').style.display='block';
+    };
+    document.getElementById('instbigx').onclick=function(){ s2('instBigSeen',String(Date.now())); d.remove(); };
+    window.addEventListener('beforeinstallprompt',function(){ var st=document.getElementById('instbigsteps'); if(st) st.style.display='none'; },{once:true});
+    window.addEventListener('appinstalled',function(){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} });
+  }
+  window.__bigInstallScreen=bigScreen;
+  var seenBig=+(g2('instBigSeen')||0);
+  if (g2(LS_OK2)!=='1' && !(seenBig && (Date.now()-seenBig) < 3*864e5) && !/[?&]instskip=1/.test(location.search)) setTimeout(bigScreen, 700);
+
+
   var forced = /[?&]inapptest=1/.test(location.search);
   if (isInApp() || forced) { inAppBanner(); return; }
+  var uaX = navigator.userAgent || '';
+  var isIOSX = /iPad|iPhone|iPod/.test(uaX) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOSX && /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/i.test(uaX)) iosBrowserBanner();
 
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -72,7 +140,6 @@
     btn.id = 'instbtn'; btn.type = 'button'; btn.textContent = '📲 ثبّت التطبيق';
     btn.style.cssText = 'position:fixed;bottom:82px;left:12px;z-index:9990;background:#c2410c;color:#fff;border:0;border-radius:999px;padding:9px 14px;font:600 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;direction:rtl';
     document.body.appendChild(btn);
-    setTimeout(function(){ try{ btn.style.display='none' }catch(e){} }, 12000);
     btn.onclick = function(){ if (dp0) { dp0.prompt(); dp0.userChoice.then(function(){ dp0=null; }).catch(function(){}); return; } dialog(); };
     return;
   }
