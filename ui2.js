@@ -36,7 +36,6 @@
     const near=NEAR?inArea.slice().sort((a,b)=>distOf(a)-distOf(b)).slice(0,8):[];
     document.getElementById('app').innerHTML=`
       <div class="t2hero">
-        <div class="t2brand">🍽️ طلبات منطقتي</div>
         <form role="search" class="srch t2srch" action="javascript:void(0)" onsubmit="return searchGo(event)">
           <input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن مطعم أو ماركت أو صنف" value="${esc(q)}" oninput="q=this.value;window.list()">
         </form>
