@@ -24,9 +24,6 @@
       try{ el.scrollTo({left:dir*i*w, behavior:'smooth'}); }catch(e){ el.scrollLeft=dir*i*w; }
     }, 5000);
   };
-
-  var _homeOrig = window.home;
-  window.home = function(){ var r = _homeOrig.apply(this, arguments); setTimeout(function(){ try{ window.startOffers(); }catch(e){} }, 400); return r; };
   window.list=function(){
     const l=filt(); const box=document.getElementById('l'); if(!box) return;
     box.innerHTML = l.length ? l.map(r=>`
@@ -88,4 +85,10 @@
     const items=[['home','🏠','الرئيسية'],['orders','🧾','طلباتي'],['help','☎️','خدمة العملاء'],['cart','🛒','السلة'+(count()?' ('+count()+')':'')]];
     document.getElementById('nav').innerHTML=items.map(([v,i,t])=>`<button class="${view===v?'on':''}" onclick="go('${v}')"><i>${i}</i>${t}</button>`).join('');
   };
+})();
+
+/* start the offers carousel after every home render */
+(function(){
+  var _h = window.home;
+  window.home = function(){ var r = _h.apply(this, arguments); setTimeout(function(){ try{ window.startOffers(); }catch(e){} }, 500); return r; };
 })();
