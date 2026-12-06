@@ -14,12 +14,14 @@
     var i=0, paused=false;
     el.addEventListener('pointerdown', function(){ paused=true; }, {passive:true});
     el.addEventListener('touchstart', function(){ paused=true; }, {passive:true});
-    el.addEventListener('scroll', function(){ if(!paused){ var w=cards[0].offsetWidth||1; i=Math.round(el.scrollLeft/w); } }, {passive:true});
+    var dir = (getComputedStyle(el).direction === 'rtl') ? -1 : 1;
+    el.addEventListener('scroll', function(){ if(!paused){ var w=cards[0].offsetWidth||1; i=Math.round(Math.abs(el.scrollLeft)/w); } }, {passive:true});
     window.__ofT=setInterval(function(){
       if(paused) return;
       if(!document.body.contains(el) || view!=='home'){ clearInterval(window.__ofT); return; }
       i=(i+1)%cards.length;
-      try{ el.scrollTo({left:i*(cards[0].offsetWidth||1), behavior:'smooth'}); }catch(e){ el.scrollLeft=i*(cards[0].offsetWidth||1); }
+      var w=cards[0].offsetWidth||1;
+      try{ el.scrollTo({left:dir*i*w, behavior:'smooth'}); }catch(e){ el.scrollLeft=dir*i*w; }
     }, 5000);
   };
 
