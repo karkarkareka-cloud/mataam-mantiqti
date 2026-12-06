@@ -78,13 +78,10 @@
     document.body.appendChild(d);
     try{ var _b=document.getElementById('instbar'); if(_b) _b.remove(); var _bb=document.getElementById('instbtn'); if(_bb) _bb.remove(); }catch(e){}
     document.getElementById('instbiggo').onclick=function(){
+      var st=document.getElementById('instbigsteps');
       var pr=window.__bip;
-      if(pr){
-        try{ pr.prompt(); }catch(e){ document.getElementById('instbigsteps').style.display='block'; return; }
-        pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); d.remove(); } }).catch(function(){});
-        return;
-      }
-      document.getElementById('instbigsteps').style.display='block';
+      if(pr){ try{ pr.prompt(); }catch(e){} try{ pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} } }).catch(function(){}); }catch(e){} }
+      if(st){ st.style.display='block'; try{ st.scrollIntoView({behavior:'smooth',block:'nearest'}) }catch(e){} }
     };
     document.getElementById('instbigx').onclick=function(){ s2('instBigSeen',String(Date.now())); d.remove(); };
     window.addEventListener('appinstalled',function(){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} });
