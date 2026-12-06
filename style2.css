@@ -52,3 +52,46 @@
 
 .t2offers::-webkit-scrollbar,.t2chips::-webkit-scrollbar,.t2cats::-webkit-scrollbar,.t2row::-webkit-scrollbar{display:none}
 .t2hero{border-bottom:0}
+
+/* ---- restaurant page (v1) ---- */
+.t3hero{position:relative;height:168px;margin:0 -10px;background:#f6f3ee;overflow:hidden}
+.t3cov{height:100%;display:flex;align-items:center;justify-content:center;font-size:54px}
+.t3cov img{width:100%;height:100%;object-fit:cover}
+.t3back{position:absolute;top:10px;inset-inline-start:10px;background:rgba(255,255,255,.95);border:0;border-radius:999px;width:36px;height:36px;font-size:17px;font-weight:800;color:#1c1917;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.t3open,.t3closed{position:absolute;bottom:10px;inset-inline-end:10px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;color:#fff}
+.t3open{background:#15803d}.t3closed{background:#b91c1c}
+.t3head{display:flex;gap:10px;align-items:flex-end;margin-top:-24px;position:relative;padding:0 4px}
+.t3logo{width:62px;height:62px;border-radius:16px;border:3px solid #fff;background:#fff7ed;display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex:0 0 auto;box-shadow:0 2px 10px rgba(28,25,23,.12)}
+.t3logo img{width:100%;height:100%;object-fit:cover}
+.t3hn{flex:1;min-width:0;padding-bottom:2px}
+.t3hn h2{margin:0;font-size:17px;font-weight:800;color:#1c1917}
+.t3hk{font-size:12px;color:#78716c;margin-top:2px}
+.t3hmeta{font-size:12px;color:#57534e;margin-top:3px}
+.t3rate{color:#b45309}
+.t3pills{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.t3pill{background:#f6f3ee;border:1px solid #efe7db;border-radius:999px;padding:5px 10px;font-size:11.5px;color:#57534e}
+.t3offer{display:flex;flex-direction:column;gap:2px;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:10px 12px;margin:8px 0;font-size:12.5px}
+.t3warn{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:12.5px}
+.t3phones{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.t3phone{background:#fff;border:1px solid #e7e5e4;border-radius:999px;padding:7px 12px;font-size:12.5px;color:#c2410c;text-decoration:none;font-weight:600}
+.t3tabs{position:sticky;top:var(--hh,46px);z-index:4;display:flex;gap:8px;overflow-x:auto;background:#fff;padding:8px 10px;border-bottom:1px solid #f1ece4;margin:8px -10px 0;scrollbar-width:none}
+.t3tabs::-webkit-scrollbar{display:none}
+.t3tabs button{flex:0 0 auto;background:#f6f3ee;border:1px solid #efe7db;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700;color:#57534e}
+.t3sec{scroll-margin-top:calc(var(--hh,46px) + 54px)}
+.t3sec h3{font-size:15px;font-weight:800;color:#1c1917;margin:16px 4px 8px}
+.t3list{display:flex;flex-direction:column;gap:10px}
+.t3item{display:flex;gap:10px;background:#fff;border:1px solid #efe7db;border-radius:16px;padding:12px}
+.t3ib{flex:1;min-width:0;font-size:14px;color:#1c1917}
+.t3desc{font-size:12px;color:#78716c;margin-top:2px}
+.t3tag{background:#fff7ed;border:1px solid #fed7aa;color:#b45309;font-size:10.5px;border-radius:6px;padding:1px 6px;font-weight:700}
+.t3var{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px}
+.t3ir{flex:0 0 84px}
+.t3img{width:84px;height:84px;border-radius:12px;overflow:hidden;background:#f6f3ee;display:flex;align-items:center;justify-content:center;font-size:30px}
+.t3img img{width:100%;height:100%;object-fit:cover}
+.t3add{background:#c2410c;color:#fff;border:0;border-radius:10px;width:32px;height:32px;font-size:18px;font-weight:800;line-height:1}
+.t3qty{display:flex;align-items:center;gap:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:999px;padding:3px 6px}
+.t3qty button{background:#c2410c;color:#fff;border:0;border-radius:999px;width:26px;height:26px;font-size:15px;font-weight:800;line-height:1}
+.t3qty b{font-size:13px;min-width:14px;text-align:center}
+.t3note{font-size:12px;color:#78716c;background:#fff;border:1px solid #efe7db;border-radius:14px;padding:10px 12px;margin:10px 0}
+.t3free{width:100%;background:#c2410c;color:#fff;border:0;border-radius:14px;padding:13px;font-size:14px;font-weight:800;margin-top:8px}
+#bar .cartbar{border-radius:14px;background:#c2410c;color:#fff;box-shadow:0 6px 20px rgba(194,65,12,.35)}
