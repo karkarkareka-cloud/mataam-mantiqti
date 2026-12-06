@@ -75,7 +75,7 @@
       +'<div style="color:#57534e;font-size:13.5px;line-height:1.7">ثبّت التطبيق على موبايلك — أيقونة على الشاشة، ويفتح زي أي برنامج، ومن غير أي ملف APK.</div>'
       +'<button id="instbiggo" style="width:100%;margin:14px 0 8px;background:#c2410c;color:#fff;border:0;border-radius:14px;padding:15px;font:800 16px system-ui;cursor:pointer">'+(ios?'إزاي أثبّته على الآيفون':(inapp?'افتح في كروم':'ثبّت التطبيق'))+'</button>'
       +'<div id="instbigsteps" style="text-align:right;'+(window.__bip?'display:none':'')+'">'+stepsHtml+'</div>'
-      +'<button id="instbigx" style="margin-top:12px;background:transparent;border:0;color:#a8a29e;font:600 13px system-ui;cursor:pointer">مش دلوقتي</button>'
+      +'<button id="instbigx" style="margin-top:12px;background:transparent;border:0;color:#a8a29e;font:600 13px system-ui;cursor:pointer">متابعة من غير تثبيت</button>'
       +'</div>';
     document.body.appendChild(d);
     var go=document.getElementById('instbiggo');
