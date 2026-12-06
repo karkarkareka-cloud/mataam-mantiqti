@@ -42,7 +42,7 @@
   if (standalone) return;
 
   // ---- big install screen on first open (all pages) ----
-  var LS_OK2='instInstalled', LS_NEVER2='instNever';
+  var LS_OK2='instInstalled';
   function g2(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
   function s2(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
   function appName(){
@@ -59,40 +59,43 @@
   function bigScreen(){
     var ua=navigator.userAgent||'';
     var ios=isIOSDev(ua);
-    var iosOther=ios && /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/i.test(ua);
     var inapp=isInApp(ua);
     var name=appName();
+    var stepsHtml;
+    if(ios) stepsHtml='<ol style="padding-inline-start:20px;margin:6px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>افتح اللينك في <b>سفاري</b>.</li><li>دوس زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق).</li><li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li></ol>';
+    else if(inapp) stepsHtml='<ol style="padding-inline-start:20px;margin:6px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>دوس <b>⋮</b> فوق يمين.</li><li>اختار <b>«فتح في كروم»</b>.</li><li>دوس <b>«ثبّت التطبيق»</b>.</li></ol>';
+    else stepsHtml='<ol style="padding-inline-start:20px;margin:6px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>دوس <b>⋮</b> فوق يمين (أو أيقونة التثبيت في شريط العنوان).</li><li>اختار <b>«تثبيت التطبيق»</b>.</li><li>دوس <b>«تثبيت»</b>.</li></ol>';
     var d=document.createElement('div');
     d.id='instbig';
     d.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(28,25,23,.55);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;font-family:system-ui,sans-serif';
-    var stepsHtml;
-    if(ios) stepsHtml='<ol style="padding-inline-start:20px;margin:8px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>افتح اللينك في <b>سفاري</b>'+(inapp||iosOther?' (من النقط ⋮ أو زرار المشاركة ← «فتح في سفاري»)':'')+'.</li><li>دوس زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق).</li><li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li></ol>';
-    else if(inapp) stepsHtml='<ol style="padding-inline-start:20px;margin:8px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>دوس على النقط الثلاثة <b>⋮</b> فوق يمين.</li><li>اختار <b>«فتح في كروم»</b>.</li><li>في كروم اضغط <b>«ثبّت التطبيق»</b>.</li></ol>';
-    else stepsHtml='<ol style="padding-inline-start:20px;margin:8px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>دوس على النقط الثلاثة <b>⋮</b> فوق يمين (أو أيقونة التثبيت في شريط العنوان).</li><li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>دوس <b>«تثبيت»</b>.</li></ol>';
     d.innerHTML='<div style="background:#fff;border-radius:20px;max-width:420px;width:100%;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);max-height:88vh;overflow:auto">'
       +'<div style="width:72px;height:72px;margin:0 auto 10px;border-radius:18px;overflow:hidden;background:#fff7ed;display:flex;align-items:center;justify-content:center"><img src="icon.svg" width="72" height="72" alt="" style="display:block;width:72px;height:72px"></div>'
-      +'<h2 style="margin:0 0 6px;font-size:20px;color:#1c1917">'+name+'</h2>'
-      +'<div style="color:#57534e;font-size:13.5px;line-height:1.7">ثبّت التطبيق على موبايلك — أيقونة على الشاشة، ويفتح زي أي برنامج، ومن غير أي ملف APK.</div>'
-      +'<button id="instbiggo" style="width:100%;margin:14px 0 8px;background:#c2410c;color:#fff;border:0;border-radius:14px;padding:15px;font:800 16px system-ui;cursor:pointer">'+(ios?'إزاي أثبّته على الآيفون':(inapp?'افتح في كروم':'ثبّت التطبيق'))+'</button>'
-      +'<div id="instbigsteps" style="text-align:right;'+(window.__bip?'display:none':'')+'">'+stepsHtml+'</div>'
-      +'<button id="instbigx" style="margin-top:12px;background:transparent;border:0;color:#a8a29e;font:600 13px system-ui;cursor:pointer">متابعة من غير تثبيت</button>'
+      +'<h2 style="margin:0 0 14px;font-size:20px;color:#1c1917">'+name+'</h2>'
+      +'<button id="instbiggo" style="width:100%;background:#c2410c;color:#fff;border:0;border-radius:14px;padding:15px;font:800 16px system-ui;cursor:pointer">ثبّت التطبيق</button>'
+      +'<div id="instbigsteps" style="display:none;text-align:right">'+stepsHtml+'</div>'
+      +'<button id="instbigx" style="margin-top:14px;background:transparent;border:0;color:#a8a29e;font:600 13px system-ui;cursor:pointer">متابعة من غير تثبيت</button>'
       +'</div>';
     document.body.appendChild(d);
-    try{ var _b=document.getElementById('instbar'); if(_b) _b.style.display='none'; var _bb=document.getElementById('instbtn'); if(_bb) _bb.style.display='none'; }catch(e){}
-    var go=document.getElementById('instbiggo');
-    go.onclick=function(){
-      var p=window.__bip;
-      if(p){ try{ p.prompt(); }catch(e){ document.getElementById('instbigsteps').style.display='block'; return; }
-        p.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); d.remove(); } }).catch(function(){}); return; }
+    try{ var _b=document.getElementById('instbar'); if(_b) _b.remove(); var _bb=document.getElementById('instbtn'); if(_bb) _bb.remove(); }catch(e){}
+    document.getElementById('instbiggo').onclick=function(){
+      var pr=window.__bip;
+      if(pr){
+        try{ pr.prompt(); }catch(e){ document.getElementById('instbigsteps').style.display='block'; return; }
+        pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); d.remove(); } }).catch(function(){});
+        return;
+      }
       document.getElementById('instbigsteps').style.display='block';
     };
     document.getElementById('instbigx').onclick=function(){ s2('instBigSeen',String(Date.now())); d.remove(); };
-    window.addEventListener('beforeinstallprompt',function(){ var st=document.getElementById('instbigsteps'); if(st) st.style.display='none'; },{once:true});
     window.addEventListener('appinstalled',function(){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} });
   }
   window.__bigInstallScreen=bigScreen;
   var seenBig=+(g2('instBigSeen')||0);
-  if (g2(LS_OK2)!=='1' && !(seenBig && (Date.now()-seenBig) < 3*864e5) && !/[?&]instskip=1/.test(location.search)) setTimeout(bigScreen, 700);
+  if (g2(LS_OK2)!=='1' && !(seenBig && (Date.now()-seenBig) < 3*864e5) && !/[?&]instskip=1/.test(location.search)){
+    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip=e; });
+    setTimeout(bigScreen, 700);
+  }
+  return;
 
 
   var forced = /[?&]inapptest=1/.test(location.search);
