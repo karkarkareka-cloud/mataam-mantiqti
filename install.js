@@ -89,7 +89,7 @@
   var bar = document.createElement('div');
   bar.id = 'instbar';
   bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9990;background:#fff;color:#1c1917;border:1px solid #fed7aa;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.20);padding:10px 12px;display:flex;align-items:center;gap:10px;font:14px/1.45 system-ui,sans-serif;direction:rtl;transform:translateY(160%);transition:transform .35s ease,opacity .35s ease;opacity:0';
-  bar.innerHTML = '<div style="width:38px;height:38px;flex:0 0 auto;border-radius:10px;overflow:hidden;background:#fff7ed"><img src="icon-192.png" alt="" width="38" height="38" style="display:block;width:38px;height:38px"></div>'
+  bar.innerHTML = '<div style="width:38px;height:38px;flex:0 0 auto;border-radius:10px;overflow:hidden;background:#fff7ed"><img src="icon.svg" alt="" width="38" height="38" style="display:block;width:38px;height:38px"></div>'
     + '<div style="flex:1;min-width:0"><b style="display:block;font-size:14px;line-height:1.35">ثبّت التطبيق على شاشتك</b><span id="instsub" style="display:block;color:#78716c;font-size:12px;line-height:1.35"></span></div>'
     + '<button id="instgo" type="button" style="flex:0 0 auto;background:#c2410c;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:700 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap"></button>'
     + '<button id="instx" type="button" aria-label="قفل" style="flex:0 0 auto;background:transparent;border:0;color:#a8a29e;font-size:22px;line-height:1;padding:0 2px;cursor:pointer">×</button>';
