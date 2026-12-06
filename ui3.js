@@ -32,7 +32,7 @@
         <div class="t3hn">
           <h2>${esc(r.name)}</h2>
           <div class="t3hk">${esc(kinds(r).join(' · ')||'')}${r.area?' · '+esc(AREAS[r.area]||''):''}</div>
-          <div class="t3hmeta">${rt?`<b class="t3rate">${rt}</b>`:''}${rt&&pills.length?' · ':''}${pills.slice(0,2).join(' · ')}</div>
+          <div class="t3hmeta">${rt?`<b class="t3rate">${rt}</b>`:''}</div>
         </div>
       </div>
       ${pills.length?`<div class="t3pills">${pills.map(pill).join('')}</div>`:''}
