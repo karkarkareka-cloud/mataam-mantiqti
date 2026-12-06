@@ -126,3 +126,28 @@
 .t4emptyi{font-size:52px;margin-bottom:8px}
 .t4empty b{display:block;font-size:16px;color:#1c1917;margin-bottom:4px}
 .t4emptys{font-size:13px;color:#78716c;margin-bottom:16px}
+
+/* checkout (t5) */
+.t5head{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.t5back{width:38px;height:38px;flex:0 0 auto;border-radius:12px;border:1px solid #efe7db;background:#fff;color:#c2410c;font:800 16px system-ui;cursor:pointer}
+.t5ht{flex:1;min-width:0}
+.t5ht b{display:block;font:800 17px system-ui;color:#1c1917;line-height:1.3}
+.t5ht span{display:block;font:600 12.5px system-ui;color:#a8a29e;margin-top:1px}
+.t5card{background:#fff;border:1px solid #efe7db;border-radius:16px;padding:14px;margin-bottom:10px}
+.t5card:empty{display:none}
+.t5card h3{margin:0 0 10px;font:800 14.5px system-ui;color:#1c1917}
+.t5card input,.t5card select,.t5card textarea{width:100%;box-sizing:border-box;border:1px solid #e7e0d6;background:#fbf9f6;border-radius:12px;padding:12px;font:600 14px system-ui;color:#1c1917;margin-bottom:8px;direction:rtl}
+.t5card input:last-child,.t5card textarea:last-child,.t5card select:last-child{margin-bottom:0}
+.t5row{display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 13.5px system-ui;color:#44403c;padding:6px 0}
+.t5q{color:#a8a29e;font-weight:700}
+.t5fee{border-top:1px dashed #efe7db;margin-top:4px;padding-top:10px}
+.t5tot{font:800 15px system-ui;color:#1c1917;border-top:1px solid #efe7db;margin-top:2px;padding-top:10px}
+.t5tot b{color:#c2410c}
+.t5prow{display:flex;gap:8px;align-items:center}
+.t5prow input{margin-bottom:0;flex:1}
+.t5sec{background:#f6f3ee;color:#44403c;border:1px solid #efe7db;border-radius:12px;padding:12px 14px;font:700 13.5px system-ui;cursor:pointer;white-space:nowrap}
+.t5muted{color:#a8a29e;font:600 12.5px system-ui;margin-top:8px}
+.t5note{color:#78716c;font:600 12px system-ui;line-height:1.7;margin:2px 4px 12px}
+.t5bar{position:sticky;bottom:8px;margin-top:6px}
+.t5go{width:100%;background:#c2410c;color:#fff;border:0;border-radius:16px;padding:16px;font:800 15.5px system-ui;cursor:pointer;box-shadow:0 10px 24px rgba(194,65,12,.28)}
+#map{height:170px;border-radius:14px;margin:0 0 8px}
