@@ -154,3 +154,7 @@
 .t5msg{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:12px 14px;font:700 13.5px system-ui;margin-bottom:10px;line-height:1.6}
 .t5done{text-align:center}
 .t5done h3{margin:2px 0 8px;font:800 17px system-ui;color:#15803d}
+/* offers carousel: full-width cards, auto-advance every 5s */
+.t2offers{gap:0;padding:4px 0 10px}
+.t2offer{flex:0 0 100%;min-height:150px;border-radius:18px;scroll-snap-align:start;margin:0}
+.t2offers::-webkit-scrollbar{display:none}
