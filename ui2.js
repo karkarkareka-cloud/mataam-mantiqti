@@ -5,6 +5,26 @@
   function feeTxt(r){ const f=feeFor(r,area); return (f===0?'توصيل مجاني':(f?('توصيل '+f+' ج'):'توصيل حسب المنطقة')); }
   function openTxt(r){ return isClosed(r)?'<span class="t2closed">مقفول دلوقتي</span>':'<span class="t2open">مفتوح</span>'; }
 
+  window.startOffers=function(){
+    clearInterval(window.__ofT);
+    var el=document.getElementById('t2of');
+    if(!el) return;
+    var cards=el.children;
+    if(!cards.length) return;
+    var i=0, paused=false;
+    el.addEventListener('pointerdown', function(){ paused=true; }, {passive:true});
+    el.addEventListener('touchstart', function(){ paused=true; }, {passive:true});
+    el.addEventListener('scroll', function(){ if(!paused){ var w=cards[0].offsetWidth||1; i=Math.round(el.scrollLeft/w); } }, {passive:true});
+    window.__ofT=setInterval(function(){
+      if(paused) return;
+      if(!document.body.contains(el) || view!=='home'){ clearInterval(window.__ofT); return; }
+      i=(i+1)%cards.length;
+      try{ el.scrollTo({left:i*(cards[0].offsetWidth||1), behavior:'smooth'}); }catch(e){ el.scrollLeft=i*(cards[0].offsetWidth||1); }
+    }, 5000);
+  };
+
+  var _homeOrig = window.home;
+  window.home = function(){ var r = _homeOrig.apply(this, arguments); setTimeout(function(){ try{ window.startOffers(); }catch(e){} }, 400); return r; };
   window.list=function(){
     const l=filt(); const box=document.getElementById('l'); if(!box) return;
     box.innerHTML = l.length ? l.map(r=>`
@@ -45,7 +65,7 @@
         </div>
       </div>
       ${lo?`<div class="t2last"><span>🔁 آخر طلب: <b>${esc(lo.rname)}</b></span><button onclick='reorder(${JSON.stringify(lo.rid)},${JSON.stringify(JSON.stringify(lo.items))})'>اطلب تاني</button></div>`:''}
-      ${offers.length?`<div class="t2offers">${offers.map(o=>`<div class="t2offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.15)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.restaurant_id?`openR('${o.restaurant_id}','${o.id}')`:''}"><b>${esc(o.title)}</b><span>${esc(o.subtitle||'')}</span></div>`).join('')}</div>`:''}
+      ${offers.length?`<div class="t2offers" id="t2of">${offers.map(o=>`<div class="t2offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.15)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.restaurant_id?`openR('${o.restaurant_id}','${o.id}')`:''}"><b>${esc(o.title)}</b><span>${esc(o.subtitle||'')}</span></div>`).join('')}</div>`:''}
       <div class="t2chips">
         <button class="t2chip ${!area?'on':''}" onclick="setArea('')">كل المناطق</button>
         ${as.map(([k,v])=>`<button class="t2chip ${area===k?'on':''}" onclick="setArea('${k}')">${v}</button>`).join('')}
