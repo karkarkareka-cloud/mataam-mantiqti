@@ -21,6 +21,7 @@
         <div class="t5prow"><input id="pc" placeholder="كود خصم (اختياري)" value="${esc(cart.promo||'')}" ${cart.promo?'disabled':''}>${cart.promo?'<button class="t5sec" onclick="cart.promo=null;save();checkout()">شيل الكود</button>':'<button class="t5sec" onclick="applyPromo()">تطبيق</button>'}</div>
         <div id="pm" class="t5muted">${cart.promo?'✅ كود الخصم متفعّل: توصيل مجاني':''}</div>
       </div>`:''}`}
+      <div id="ckmsg" class="t5msg" style="display:none"></div>
       <div class="t5card">
         <h3>بيانات التوصيل</h3>
         <input id="nm" placeholder="الاسم" value="${esc(localStorage.nm||'')}">
@@ -38,7 +39,7 @@
       <div class="t5card">
         <h3>📍 الموقع على الخريطة</h3>
         <div id="map"></div>
-        <button class="t5sec" type="button" onclick="myLoc()">استخدم موقعي الحالي</button>
+        <button class="t5sec" type="button" onclick="ckLoc()">استخدم موقعي الحالي</button>
         <div id="ms" class="t5muted"></div>
       </div>
       <div class="t5card">
@@ -48,5 +49,34 @@
       <div class="t5note">أول ما تدوس «تأكيد الطلب» الطلب بيتسجل ويوصل للمطعم على طول، وبعدها بيفتح واتساب برسالة فيها تفاصيل الطلب — ابعتها لو عايز.</div>
       <div class="t5bar"><button class="t5go" onclick="send()">✅ تأكيد الطلب</button></div>`;
     initMap();loadPM();loadPts()
+  };
+
+  window.ckMsg=function(t){
+    var el=document.getElementById('ckmsg');
+    if(!el){ try{ alert(t); }catch(e){} return; }
+    el.textContent=t; el.style.display='block';
+    try{ el.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
+  };
+  window.notify=window.ckMsg;
+
+  window.ckLoc=function(){
+    var st=document.getElementById('ms');
+    function say(t){ if(st) st.textContent=t; }
+    if(!navigator.geolocation){ say('المتصفح مش بيدعم تحديد الموقع. حدد مكانك على الخريطة بإيدك.'); return; }
+    say('بنجيب موقعك…');
+    var done=false;
+    var to=setTimeout(function(){ if(!done){ done=true; say('ما جبش الموقع في الوقت. حدد مكانك على الخريطة بإيدك أو اكتب العنوان.'); } },16000);
+    try{
+      navigator.geolocation.getCurrentPosition(function(p){
+        if(done) return; done=true; clearTimeout(to);
+        try{ setPin(p.coords.latitude,p.coords.longitude,16); }catch(e){}
+        say('✔ الموقع اتحدد. تقدر تسحب الدبوس.');
+      },function(){
+        if(done) return; done=true; clearTimeout(to);
+        say('مفيش إذن موقع. مش مشكلة — اكتب العنوان بالتفصيل وكمّل عادي.');
+      },{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+    }catch(e){
+      if(!done){ done=true; clearTimeout(to); say('مفيش إذن موقع. اكتب العنوان بالتفصيل وكمّل عادي.'); }
+    }
   };
 })();
