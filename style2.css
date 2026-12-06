@@ -151,3 +151,6 @@
 .t5bar{position:sticky;bottom:8px;margin-top:6px}
 .t5go{width:100%;background:#c2410c;color:#fff;border:0;border-radius:16px;padding:16px;font:800 15.5px system-ui;cursor:pointer;box-shadow:0 10px 24px rgba(194,65,12,.28)}
 #map{height:170px;border-radius:14px;margin:0 0 8px}
+.t5msg{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:12px 14px;font:700 13.5px system-ui;margin-bottom:10px;line-height:1.6}
+.t5done{text-align:center}
+.t5done h3{margin:2px 0 8px;font:800 17px system-ui;color:#15803d}
