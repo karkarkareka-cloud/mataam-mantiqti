@@ -50,7 +50,7 @@
       + '<h3 style="margin:0 0 8px;font-size:17px">📲 ثبّت التطبيق على موبايلك</h3>'
       + '<div style="color:#57534e;margin-bottom:10px">من غير أي ملف APK ومن غير رسالة تحذير — التطبيق بيتثبت من المتصفح مباشرة.</div>'
       + '<ol style="padding-inline-start:20px;margin:0 0 12px">' + steps() + '</ol>'
-      + '<div style="color:#57534e;font-size:13px;margin-bottom:12px">بعد التثبيت هتلاقي أيقونة «مطاعم منطقتي» على شاشتك، وبتفتح زي أي تطبيق عادي.</div>'
+      + '<div style="color:#57534e;font-size:13px;margin-bottom:12px">بعد التثبيت هتلاقي أيقونة «طلبات منطقتي» على شاشتك، وبتفتح زي أي تطبيق عادي.</div>'
       + '<button id="instdone" style="background:#c2410c;color:#fff;border:0;border-radius:10px;padding:10px 18px;font:600 14px system-ui">تمام</button> '
       + '<button id="instnever" style="background:#f5f5f4;color:#44403c;border:0;border-radius:10px;padding:10px 14px;font:600 13px system-ui">متظهرش تاني</button>'
       + '</div>';
