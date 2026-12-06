@@ -173,7 +173,7 @@ if(!Object.keys(lines).length){alert('الأصناف دي مش متاحة دلو
 const WIMGS=['Koshari.jpg','Pizza_15.jpg','Shawarma_at_Restaurante_S%C3%ADria%2C_S%C3%A3o_Paulo%2C_Brazil.jpg','Kafta_shish_kebab_and_grilled_vegetables_on_salad_-_Cambridge%2C_MA.jpg'].map(f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+f+'?width=900');
 function welcome(){if(sessionStorage.wseen)return;sessionStorage.wseen='1';const d=document.createElement('div');d.id='wl';
 d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
-<div class="wc"><div class="wlogo">🍽️</div><h1>مطاعم منطقتي</h1><p>أكلك المفضل من مطاعم عين شمس والمرج والخصوص وعزبة النخل، لحد باب بيتك</p>
+<div class="wc"><div class="wlogo">🍽️</div><h1>طلبات منطقتي</h1><p>أكلك المفضل من مطاعم عين شمس والمرج والخصوص وعزبة النخل، لحد باب بيتك</p>
 <div id="wf"><button class="wb" style="background:#fff;color:#222" onclick="wGoogle()">🔐 سجّل دخول بجوجل</button><button class="wb" onclick="wPhone()">📱 كمّل برقم موبايلك</button><button class="wb ghost" onclick="wClose()">تصفّح كضيف</button><div style="margin-top:12px;font-size:13px;opacity:.9">لو انت <b>مطعم</b> أو <b>مندوب</b> <b style="text-decoration:underline;cursor:pointer" onclick="roleChooser()">اضغط هنا</b></div></div></div>`;document.body.appendChild(d);
 wSlides()}
 function wSlides(){let i=0;clearInterval(window.__wt);window.__wt=setInterval(()=>{const s=document.querySelectorAll('#wl .ws');if(!s.length){clearInterval(window.__wt);return}s[i].classList.remove('on');i=(i+1)%s.length;s[i].classList.add('on')},3500)}
