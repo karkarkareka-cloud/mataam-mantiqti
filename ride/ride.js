@@ -71,7 +71,7 @@ try{await rpc('rd_signup_profile',{p_name:nm,p_phone:c.p,p_role:rl,p_vehicle:$('
 async function logout(){await sb.auth.signOut();clearInterval(timer);stopWatch();ME=null;location.reload()}
 /* ---------- boot ---------- */
 async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){$('#main').style.display='none';return authUI('login')}
-try{PR=Object.assign(PR,await rpc('rd_prices'));try{const ar=await rpc('rd_areas');if(ar&&ar.length)AREAS=ar.map(a=>({name:a.name,lat:a.lat,lng:a.lng,r:+a.radius_km}))}catch(e){}ME=await rpc('rd_me');try{const rf=localStorage.getItem('rideRef');if(rf){const rr=await sb.rpc('rd_ref_claim',{p_code:rf});if(rr&&!rr.error){const dd=rr.data||{};if(dd.ok!==false)localStorage.removeItem('rideRef')}}}catch(e){}}catch(e){return authUI('login')}
+try{PR=Object.assign(PR,await rpc('rd_prices'));try{const ar=await rpc('rd_areas');if(ar&&ar.length)AREAS=ar.map(a=>({name:a.name,lat:a.lat,lng:a.lng,r:+a.radius_km}))}catch(e){}ME=await rpc('rd_me');try{const rf=localStorage.getItem('rideRef');if(rf){const rr=await sb.rpc('rd_ref_claim',{p_code:rf});const dd=(rr&&rr.data)||{};if(!rr||!rr.error){if(dd.ok===true||dd.reason==='already'||dd.reason==='self'||dd.reason==='bad_code')localStorage.removeItem('rideRef')}}}catch(e){}}catch(e){return authUI('login')}
 if(!ME)return showAuth(`<div class="pad"><h2>كمّل بياناتك</h2><input id="nm" placeholder="الاسم"><select id="rl" onchange="roleCh()"><option value="rider">أنا راكب</option><option value="driver" ${DRV?'selected':''}>أنا سواق</option></select><div id="dv" style="display:${DRV?'block':'none'}"><select id="vh"><option value="tuk">توكتوك</option><option value="moto">موتوسيكل</option></select><input id="pl" placeholder="رقم اللوحة"></div><button class="b" onclick="completeProf()">تمام</button><div id="am" class="warn"></div></div>`);
 $('#auth').style.display='none';$('#auth').innerHTML='';$('#main').style.display='flex';$('#hdu').textContent=ME.name;initMap();VIEW='home';nav();
 clearInterval(timer);timer=setInterval(tick,3500);tick();if(ME.role==='driver'&&ME.online)startWatch()}
@@ -176,7 +176,7 @@ async function loadRef(){if(REF)return REF;
  const d={code:null,referred:0,points:0,needC:10,valC:30,needD:10,valD:30,commFixed:2,commOn:false,discount:false};
  let got=false;
  try{const r=await sb.rpc('rd_ref_me');const x=r&&r.data;if(x&&!r.error){got=true;
-   d.code=x.code||null;d.referred=+(x.referred||0);d.points=+(x.points||0);d.discount=!!x.discount_available;
+   d.code=x.code||null;d.points=+(x.points||0);d.referred=d.points;d.joined=!!x.referred;d.discount=!!x.discount_available;
    if(x.need!=null)d.needC=+x.need;if(x.value!=null)d.valC=+x.value;
    if(x.driver_need!=null)d.needD=+x.driver_need;if(x.driver_value!=null)d.valD=+x.driver_value;
    if(x.commission_fixed!=null)d.commFixed=+x.commission_fixed;if(x.commission_enabled!=null)d.commOn=!!x.commission_enabled;}}catch(e){}
@@ -199,13 +199,13 @@ async function copyRef(){const t=refLink();try{await navigator.clipboard.writeTe
 function shareRef(e){if(e)e.preventDefault();const t='جرّب مشاوير منطقتي — توكتوك وموتوسيكل في دقايق. سجّل بكودي '+((REF&&REF.code)||refCode())+':\n'+refLink();window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
 function refCard(){const c=(REF&&REF.code)||refCode();return `<div class="card ref"><div class="row sp"><b>🎁 كود الإحالة</b><span class="muted">اجيب أصحابك واكسب نقاط</span></div>
 <div class="refcode"><b>${esc(c)}</b><button class="mini" onclick="copyRef()">نسخ اللينك</button></div>
-<div class="refstats"><div><b id="rref">—</b><span>جالك</span></div><div><b id="rpts">—</b><span>نقاطك</span></div></div>
+<div class="refstats"><div><b id="rref">—</b><span>جالك من كودك</span></div><div><b id="rpts">—</b><span>لحد المكافأة</span></div></div>
 <button class="b" onclick="shareRef()">📤 شارك على واتساب</button>
 <div class="muted" id="rnote" style="text-align:center;font-size:11.5px"></div></div>`}
 async function fillRef(){try{const d=await loadRef();const a=document.getElementById('rref'),b=document.getElementById('rpts'),n=document.getElementById('rnote');
- if(a)a.textContent=d.referred;if(b)b.textContent=d.points;
- if(n){const need=(ME&&ME.role==='driver')?d.needD:d.needC;const reached=d.discount||(need>0&&d.referred>=need);
-  n.textContent=reached?'مبروك، كسبت مكافأة على حسابك':(need>0?'لسه فاضل '+Math.max(0,need-d.referred)+' لحد ما تكسب مكافأة':'')}}catch(e){}}
+ const need=(ME&&ME.role==='driver')?d.needD:d.needC;const reached=d.discount||(need>0&&d.referred>=need);
+ if(a)a.textContent=d.referred;if(b)b.textContent=need>0?Math.max(0,need-d.referred):'—';
+ if(n){n.textContent=reached?'مبروك، كسبت مكافأة على حسابك 🎉':(need>0?'لسه فاضل '+Math.max(0,need-d.referred)+' لحد ما تكسب مكافأة':'')}}catch(e){}}
 
 function accountView(){sheet(`<div class="acct">
 <div class="sect"><h4>بياناتي</h4><div class="card me"><div class="me-av">${esc((ME.name||'?').trim().charAt(0))}</div><div class="me-t"><b>${esc(ME.name)}</b><span>📱 ${esc(ME.phone)}</span><div class="me-tags"><span class="tag">${ME.role==='driver'?'سواق · '+VN[ME.vehicle]:'راكب'}</span>${ME.rating?`<span class="tag">⭐ ${ME.rating} · ${ME.rating_n} تقييم</span>`:'<span class="tag">عضو جديد</span>'}</div></div></div></div>
