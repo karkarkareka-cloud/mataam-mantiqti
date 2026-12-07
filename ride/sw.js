@@ -1,9 +1,17 @@
-// Service worker للمشاوير: تحديث آمن + شغل أوفلاين بسيط من غير ما يغطي على النسخة الجديدة
-const VER = 'ride-sw-2026-12-07-3';
-const META = 'ride-meta';
-const SHELL = 'ride-shell';
+// Service worker للمشاوير: فتح تاني فوري + تحديث آمن + أوفلاين
+const VER = 'ride-sw-2026-12-07-4';
+const META = 'ride-meta', SHELL = 'ride-shell', STATIC = 'ride-static';
+const CORE = ['./','./index.html','./style.css?v=24','./ride.js?v=31','./mapgl.js?v=5','./ads.js?v=3','./install.js?v=3','./config.js','./manifest.json','./icon.svg'];
 
-self.addEventListener('install', e => { self.skipWaiting(); });
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    try {
+      const c = await caches.open(STATIC);
+      for (const u of CORE) { try { await c.add(new Request(u, { cache: 'reload' })); } catch (x) {} }
+    } catch (x) {}
+    self.skipWaiting();
+  })());
+});
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
@@ -17,43 +25,63 @@ self.addEventListener('activate', e => {
     } catch (x) {}
     try {
       const keys = await caches.keys();
-      await Promise.all(keys.filter(k => k !== META && k !== SHELL).map(k => caches.delete(k)));
+      await Promise.all(keys.filter(k => k !== META && k !== SHELL && k !== STATIC).map(k => caches.delete(k)));
     } catch (x) {}
     try { await self.clients.claim(); } catch (x) {}
     if (isUpdate) {
       try {
         const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        for (const c of cs) {
-          try { if (/\/ride\/(index|driver)\.html/.test(c.url)) c.navigate(c.url); } catch (x) {}
-        }
+        for (const c of cs) { try { if (/\/ride\/(index|driver)\.html/.test(c.url)) c.navigate(c.url); } catch (x) {} }
       } catch (x) {}
     }
   })());
 });
 
-// الشبكة الأول دايماً، والكاش بس لما النت يقطع
+const isStatic = u => /\.(js|css|svg|json|png|jpg|woff2?)$/.test(u.pathname);
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   let url;
   try { url = new URL(req.url); } catch (x) { return; }
   if (url.origin !== self.location.origin) return;
-  e.respondWith((async () => {
-    try {
-      const r = req.mode === 'navigate' ? await fetch(req, {cache:'no-store'}) : await fetch(req);
-      if (r && r.ok && req.mode === 'navigate') {
-        try { const c = await caches.open(SHELL); c.put(req, r.clone()); } catch (x) {}
-      }
-      return r;
-    } catch (x) {
+
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      const net = fetch(req, { cache: 'no-store' }).then(r => {
+        if (r && r.ok) { caches.open(SHELL).then(c => c.put(req, r.clone())).catch(() => {}); }
+        return r;
+      });
       try {
-        const c = await caches.open(SHELL);
-        const hit = (await c.match(req)) || (await c.match('./index.html'));
-        if (hit) return hit;
-      } catch (y) {}
-      throw x;
-    }
-  })());
+        return await Promise.race([net, new Promise((_, rej) => setTimeout(() => rej(new Error('slow')), 2500))]);
+      } catch (x) {
+        try {
+          const c = await caches.open(SHELL);
+          const hit = (await c.match(req)) || (await c.match('./index.html')) || (await caches.match('./index.html'));
+          if (hit) return hit;
+        } catch (y) {}
+        return await net;
+      }
+    })());
+    return;
+  }
+
+  if (isStatic(url)) {
+    e.respondWith((async () => {
+      const c = await caches.open(STATIC);
+      const hit = await c.match(req);
+      if (hit) return hit;
+      try {
+        const r = await fetch(req);
+        if (r && r.ok) { try { c.put(req, r.clone()); } catch (x) {} }
+        return r;
+      } catch (x) {
+        const any = await c.match(req, { ignoreSearch: true });
+        if (any) return any;
+        throw x;
+      }
+    })());
+  }
 });
 
 // ---- إشعارات طلبات المشاوير للسواق ----
