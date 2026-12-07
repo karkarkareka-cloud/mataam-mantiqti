@@ -1,7 +1,19 @@
 /* MapLibre shim: keeps the app's Leaflet-style map calls, rendered by MapLibre GL */
 (function(){
   var MAP_STYLE='https://tiles.openfreemap.org/styles/liberty';
-  var inst=null, seq=0;
+  var inst=null, seq=0, ready=false, loading=false, queue=[];
+  /* تحميل ماپ‌ليبري بعد ما الواجهة تبان (مش بيوقف أول رسم) */
+  function loadLib(){
+    if(window.maplibregl){onReady();return}
+    if(loading)return; loading=true;
+    var l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';document.head.appendChild(l);
+    var s=document.createElement('script');s.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';s.async=true;
+    s.onload=function(){onReady()};
+    s.onerror=function(){loading=false;setTimeout(loadLib,2500)};
+    document.head.appendChild(s);
+  }
+  function onReady(){if(ready)return;ready=true;var q=queue.slice();queue.length=0;q.forEach(function(f){try{f()}catch(e){}})}
+  function whenReady(fn){if(ready){try{fn()}catch(e){}}else queue.push(fn)}
   function bounds(sw,ne){
     return {_sw:sw,_ne:ne,
       extend:function(o){return bounds([Math.min(sw[0],o._sw[0]),Math.min(sw[1],o._sw[1])],[Math.max(ne[0],o._ne[0]),Math.max(ne[1],o._ne[1])])},
@@ -25,22 +37,32 @@
       pts.push([lng+(r/111320/Math.cos(lat*Math.PI/180))*Math.cos(a),lat+(r/110540)*Math.sin(a)]);}
     return {type:'Feature',geometry:{type:'Polygon',coordinates:[pts]},properties:{}};
   }
-  function run(fn){ if(inst&&inst.isStyleLoaded()){try{fn()}catch(e){}} else if(inst){inst.once('load',function(){try{fn()}catch(e){}}) } }
+  function run(fn){
+    whenReady(function(){
+      if(inst&&inst.isStyleLoaded()){try{fn()}catch(e){}}
+      else if(inst){inst.once('load',function(){try{fn()}catch(e){}})}
+    });
+  }
   function map(id,opts){
-    var m=new maplibregl.Map({container:id,style:MAP_STYLE,center:[31.33,30.145],zoom:13,minZoom:(opts&&opts.minZoom)||10,maxZoom:19,
-      attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,touchZoomRotate:false,fadeDuration:200});
-    m.touchZoomRotate.disableRotation();
-    inst=m;
+    var zoom=13;
+    loadLib();
+    whenReady(function(){
+      var m=new maplibregl.Map({container:id,style:MAP_STYLE,center:[31.33,30.145],zoom:13,minZoom:(opts&&opts.minZoom)||10,maxZoom:19,
+        attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,touchZoomRotate:false,fadeDuration:200});
+      try{m.touchZoomRotate.disableRotation()}catch(e){}
+      inst=m; zoom=m.getZoom();
+      m.on('zoom',function(){zoom=m.getZoom()});
+    });
     var w={
-      _m:m,
-      setView:function(ll,z){m.jumpTo({center:[ll[1],ll[0]],zoom:z})},
-      fitBounds:function(x,o){var bb=bboxOf(x);if(!bb)return;var p=(o&&o.padding)?o.padding[0]:40;var h=(m.getContainer()||{}).clientHeight||window.innerHeight;var top=Math.max(p,128),bot=Math.max(p,72);if(top+bot>h*0.78){top=Math.round(h*0.4);bot=Math.round(h*0.3)}m.fitBounds(bb,{padding:{top:top,bottom:bot,left:34,right:34},maxZoom:(o&&o.maxZoom)||17,duration:650})},
-      setMaxBounds:function(x){var bb=bboxOf(x);if(bb)m.setMaxBounds(bb)},
-      on:function(ev,cb){if(ev==='click')m.on('click',function(e){cb({latlng:{lat:e.lngLat.lat,lng:e.lngLat.lng}});})},
+      get _m(){return inst},
+      setView:function(ll,z){whenReady(function(){inst.jumpTo({center:[ll[1],ll[0]],zoom:z})})},
+      fitBounds:function(x,o){var bb=bboxOf(x);if(!bb)return;whenReady(function(){var m=inst;var p=(o&&o.padding)?o.padding[0]:40;var h=(m.getContainer()||{}).clientHeight||window.innerHeight;var top=Math.max(p,128),bot=Math.max(p,72);if(top+bot>h*0.78){top=Math.round(h*0.4);bot=Math.round(h*0.3)}m.fitBounds(bb,{padding:{top:top,bottom:bot,left:34,right:34},maxZoom:(o&&o.maxZoom)||17,duration:650})})},
+      setMaxBounds:function(x){var bb=bboxOf(x);if(bb)whenReady(function(){inst.setMaxBounds(bb)})},
+      on:function(ev,cb){if(ev==='click')whenReady(function(){inst.on('click',function(e){cb({latlng:{lat:e.lngLat.lat,lng:e.lngLat.lng}});})})},
       removeLayer:function(l){try{l.remove()}catch(e){}},
-      getContainer:function(){return m.getContainer()},
-      invalidateSize:function(){m.resize()},
-      getZoom:function(){return m.getZoom()}
+      getContainer:function(){return document.getElementById(id)},
+      invalidateSize:function(){whenReady(function(){inst.resize()})},
+      getZoom:function(){return zoom}
     };
     return w;
   }
@@ -48,14 +70,18 @@
     var el=document.createElement('div');
     el.innerHTML=(o.icon&&o.icon.html)||'';
     var node=el.firstElementChild||el;
-    var mk=new maplibregl.Marker({element:node,anchor:'center',draggable:!!o.draggable}).setLngLat([ll[1],ll[0]]);
+    var pos=[ll[1],ll[0]],mk=null;
+    function ensure(){
+      if(!mk)mk=new maplibregl.Marker({element:node,anchor:'center',draggable:!!o.draggable}).setLngLat(pos);
+      return mk;
+    }
     var w={
-      setLatLng:function(p){mk.setLngLat([p[1],p[0]]);return w},
-      getLatLng:function(){var q=mk.getLngLat();return {lat:q.lat,lng:q.lng}},
+      setLatLng:function(p){pos=[p[1],p[0]];if(mk)mk.setLngLat(pos);return w},
+      getLatLng:function(){return {lat:pos[1],lng:pos[0]}},
       setIcon:function(ic){var d=document.createElement('div');d.innerHTML=ic.html;var n=d.firstElementChild;if(n)node.innerHTML=n.innerHTML;return w},
-      on:function(ev,cb){if(ev==='dragend')mk.on('dragend',function(){cb(w.getLatLng())});return w},
-      addTo:function(){mk.addTo(inst);return w},
-      remove:function(){try{mk.remove()}catch(e){}}
+      on:function(ev,cb){if(ev==='dragend')whenReady(function(){ensure().on('dragend',function(){cb(w.getLatLng())})});return w},
+      addTo:function(){whenReady(function(){ensure().addTo(inst)});return w},
+      remove:function(){if(mk){try{mk.remove()}catch(e){}}}
     };
     return w;
   }
