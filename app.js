@@ -177,11 +177,7 @@ for(const l of old){const it=(data||[]).find(i=>i.id===l.id);if(!it||!it.availab
 if(!Object.keys(lines).length){alert('الأصناف دي مش متاحة دلوقتي');return}cart={rid,rname:r.name,fee:feeFor(r,area)||0,min:num(r.min_order)||0,lines};save();go('cart')}
 // welcome screen
 const WIMGS=['Koshari.jpg','Pizza_15.jpg','Shawarma_at_Restaurante_S%C3%ADria%2C_S%C3%A3o_Paulo%2C_Brazil.jpg','Kafta_shish_kebab_and_grilled_vegetables_on_salad_-_Cambridge%2C_MA.jpg'].map(f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+f+'?width=900');
-function welcome(){if(sessionStorage.wseen)return;sessionStorage.wseen='1';const d=document.createElement('div');d.id='wl';
-d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
-<div class="wc"><div class="wlogo">🍽️</div><h1>طلبات منطقتي</h1><p>أكلك المفضل من مطاعم عين شمس والمرج والخصوص وعزبة النخل، لحد باب بيتك</p>
-<div id="wf"><button class="wb" style="background:#fff;color:#222" onclick="wGoogle()">🔐 سجّل دخول بجوجل</button><button class="wb" onclick="wPhone()">📱 كمّل برقم موبايلك</button><button class="wb ghost" onclick="wClose()">تصفّح كضيف</button><div style="margin-top:12px;font-size:13px;opacity:.9">لو انت <b>مطعم</b> أو <b>مندوب</b> <b style="text-decoration:underline;cursor:pointer" onclick="roleChooser()">اضغط هنا</b></div></div></div>`;document.body.appendChild(d);
-wSlides()}
+function welcome(){if(sessionStorage.wseen)return;sessionStorage.wseen='1';if(localStorage.role)return;roleChooser()}
 function wSlides(){let i=0;clearInterval(window.__wt);window.__wt=setInterval(()=>{const s=document.querySelectorAll('#wl .ws');if(!s.length){clearInterval(window.__wt);return}s[i].classList.remove('on');i=(i+1)%s.length;s[i].classList.add('on')},3500)}
 function wPhone(){$('#wf').innerHTML=`<input id="wn" placeholder="اسمك" value="${esc(localStorage.nm||'')}"><input id="wp" type="tel" placeholder="رقم موبايلك" value="${esc(localStorage.ph||'')}"><button class="wb" onclick="wSave()">دخول</button><button class="wb ghost" onclick="wClose()">تخطي</button>`}
 function wSave(){const n=$('#wn').value.trim();let p=$('#wp').value.trim();if(!n||!p){alert('اكتب اسمك ورقم موبايلك');return}p=normPhone(p);if(!p){alert('رقم الموبايل مش صحيح');return}localStorage.nm=n;localStorage.ph=p;wClose()}
@@ -193,9 +189,45 @@ function roleChooser(){const o0=$('#wl');if(o0)o0.remove();const d=document.crea
 d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
 <div class="wc"><div class="wlogo">🍽️</div><h1>أهلا بيك</h1><p>اختار دورك وكمّل. تقدر تغيّره بعدين من زرار "الدور" فوق.</p>
 <button class="wb" onclick="setRole('customer')">🛍️ عميل<br><small>اطلب أكل لحد بيتك</small></button>
+<div style="margin:10px 0 4px;font-size:13.5px;opacity:.95;text-align:center">مش عايز تسجل دلوقتي؟ <b style="text-decoration:underline;cursor:pointer" onclick="wClose()">تصفّح كضيف</b></div>
 <button class="wb" style="background:#0f766e" onclick="setRole('driver')">🛵 مندوب توصيل<br><small>سجّل بياناتك وصورة البطاقة واشتغل معانا</small></button>
 <button class="wb" style="background:#7c2d12" onclick="setRole('restaurant')">🍴 مطعم<br><small>ادخل على لوحة المطعم</small></button></div>`;document.body.appendChild(d);wSlides()}
-function setRole(r){localStorage.role=r;if(r==='driver')location.href='driver.html';else if(r==='restaurant')location.href='restaurant.html';else{clearInterval(window.__wt);const e=$('#wl');if(e)e.remove()}}
+function setRole(r){if(r==='driver'){localStorage.role=r;location.href='driver.html';return}if(r==='restaurant'){localStorage.role=r;location.href='restaurant.html';return}localStorage.role='customer';custGate()}
+function custGate(){sb.auth.getSession().then(function(res){var ss=res&&res.data&&res.data.session;if(ss){wClose();return}custHome()}).catch(function(){custHome()})}
+function custHome(){var d=$('#wl');if(!d){d=document.createElement('div');d.id='wl';document.body.appendChild(d)}
+d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">🛍️</div><h1>حساب العميل</h1><p>سجّل مرة واحدة برقم موبايلك، وبعد كده أي دخول بالرقم والباسورد.</p><button class="wb" onclick="custForm(1)">حساب جديد</button><button class="wb ghost" onclick="custForm(0)">عندي حساب — دخول</button><div style="margin-top:12px;font-size:13px;opacity:.92;text-align:center"><b style="text-decoration:underline;cursor:pointer" onclick="wClose()">تصفّح كضيف</b></div></div>';wSlides()}
+function custForm(isNew){var d=$('#wl');if(!d)return;
+d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">'+(isNew?'📝':'🔑')+'</div><h1>'+(isNew?'حساب جديد':'تسجيل الدخول')+'</h1>'+
+(isNew?'<input id="cn" placeholder="اسمك" value="'+esc(localStorage.nm||'')+'">':'')+
+'<input id="cp" type="tel" inputmode="tel" placeholder="رقم موبايلك" value="'+esc(localStorage.ph||'')+'">'+
+'<input id="cpw" type="password" placeholder="الباسورد'+(isNew?' (6 حروف أو أرقام على الأقل)':'')+'">'+
+(isNew?'<textarea id="cad" rows="2" placeholder="عنوانك بالتفصيل (الشارع، رقم العمارة، علامة مميزة)">'+esc(localStorage.ad||'')+'</textarea>':'')+
+'<div id="cerr" class="t5msg" style="display:none"></div>'+
+'<button class="wb" onclick="'+(isNew?'custSignup()':'custLogin()')+'">'+(isNew?'اعمل حسابي وابدأ':'دخول')+'</button>'+
+'<button class="wb ghost" onclick="custHome()">رجوع</button></div>';wSlides()}
+function cErr(t){var e=$('#cerr');if(e){e.textContent=t;e.style.display='block'}else alert(t)}
+function custPhoneEmail(p){return p+'@phone.mataam.local'}
+async function custSignup(){
+ var n=($('#cn')||{}).value?$('#cn').value.trim():'', p=normPhone((($('#cp')||{}).value||'').trim()), pw=(($('#cpw')||{}).value||''), ad=(($('#cad')||{}).value||'').trim();
+ if(!n)return cErr('اكتب اسمك');
+ if(!p)return cErr('رقم الموبايل مش صح — اكتب 11 رقم يبدأ بـ 01');
+ if(!pw||pw.length<6)return cErr('الباسورد لازم 6 حروف أو أرقام على الأقل');
+ if(!ad)return cErr('اكتب عنوانك عشان الطلبات توصلك');
+ var r=await sb.auth.signUp({email:custPhoneEmail(p),password:pw,options:{data:{name:n,phone:p,address:ad}}});
+ if(r.error){cErr(/registered|already/i.test(r.error.message||'')?'الرقم ده متسجل قبل كده. اضغط «عندي حساب» وادخل بالباسورد.':'مش قادرين نعمل الحساب دلوقتي. جرّب تاني.');return}
+ if(!r.data.session){var r2=await sb.auth.signInWithPassword({email:custPhoneEmail(p),password:pw});if(r2.error){cErr('الحساب اتعمل بس محتاج تفعيل. كلّم خدمة العملاء.');return}}
+ localStorage.nm=n;localStorage.ph=p;localStorage.ad=ad;wClose();
+}
+async function custLogin(){
+ var p=normPhone((($('#cp')||{}).value||'').trim()), pw=(($('#cpw')||{}).value||'');
+ if(!p)return cErr('اكتب رقم موبايلك');
+ if(!pw)return cErr('اكتب الباسورد');
+ var r=await sb.auth.signInWithPassword({email:custPhoneEmail(p),password:pw});
+ if(r.error){cErr(/invalid/i.test(r.error.message||'')?'الرقم أو الباسورد غلط. جرّب تاني.':'مش قادرين ندخلك دلوقتي. جرّب تاني.');return}
+ localStorage.ph=p;var u=r.data&&r.data.user;if(u&&u.user_metadata&&u.user_metadata.name&&!localStorage.nm)localStorage.nm=u.user_metadata.name;
+ if(u&&u.user_metadata&&u.user_metadata.address&&!localStorage.ad)localStorage.ad=u.user_metadata.address;
+ wClose();
+}
 welcome();
 
 init();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
