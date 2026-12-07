@@ -6,6 +6,30 @@
   function liveOffers(){ return (offers||[]).filter(function(o){ return o.restaurant_id && (rests||[]).some(function(r){ return r.id===o.restaurant_id; }); }); }
   function openTxt(r){ return isClosed(r)?'<span class="t2closed">مقفول دلوقتي</span>':'<span class="t2open">مفتوح</span>'; }
 
+  window.voiceSearch=function(){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    var b=document.getElementById('micb');
+    if(!SR){ if(b) b.style.display='none'; return; }
+    if(window.__rec){ try{window.__rec.stop()}catch(e){} window.__rec=null; if(b){b.classList.remove('on');b.textContent='🎤'} return; }
+    var r=new SR(); window.__rec=r;
+    r.lang='ar-EG'; r.interimResults=true; r.continuous=false; r.maxAlternatives=1;
+    var inp=document.getElementById('sq');
+    r.onstart=function(){ if(b){b.classList.add('on');b.textContent='⏹'} if(inp){inp.placeholder='اتكلم دلوقتي…'} };
+    r.onresult=function(ev){
+      var txt=''; for(var i=ev.resultIndex;i<ev.results.length;i++){ txt+=ev.results[i][0].transcript; }
+      if(inp){ inp.value=txt; inp.dispatchEvent(new Event('input',{bubbles:true})); }
+    };
+    r.onerror=function(e){
+      if(b){b.classList.remove('on');b.textContent='🎤'}
+      if(inp){inp.placeholder='ابحث عن مطعم أو ماركت أو صنف'}
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){ if(window.notify) notify('محتاج إذن الميكروفون من إعدادات المتصفح عشان تبحث بصوتك.'); }
+      else if(e.error==='no-speech'){ if(window.notify) notify('مسمعتش حاجة، دوس على الميكروفون وجرب تاني.'); }
+      else if(e.error!=='aborted'){ if(window.notify) notify('البحث الصوتي مش شغال دلوقتي. اكتب البحث عادي.'); }
+      window.__rec=null;
+    };
+    r.onend=function(){ if(b){b.classList.remove('on');b.textContent='🎤'} if(inp){inp.placeholder='ابحث عن مطعم أو ماركت أو صنف'} window.__rec=null; };
+    try{ r.start(); }catch(e){ window.__rec=null; if(window.notify) notify('مش قادر أفتح الميكروفون. جرّب تاني.'); }
+  };
   window.startOffers=function(){
     clearInterval(window.__ofT);
     var el=document.getElementById('t2of');
@@ -57,7 +81,7 @@
     document.getElementById('app').innerHTML=`
       <div class="t2hero">
         <form role="search" class="srch t2srch" action="javascript:void(0)" onsubmit="return searchGo(event)">
-          <input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن مطعم أو ماركت أو صنف" value="${esc(q)}" oninput="q=this.value;window.list()">
+          <input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن مطعم أو ماركت أو صنف" value="${esc(q)}" oninput="q=this.value;window.list()"><button type="button" id="micb" class="t2mic" onclick="voiceSearch()" aria-label="بحث بالصوت" title="ابحث بصوتك">🎤</button>
         </form>
         <div class="t2seg">
           <button class="${mkS==='food'?'on':''}" onclick="setSec('food')">🍽️ مطاعم</button>
