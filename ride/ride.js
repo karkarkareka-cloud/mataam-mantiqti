@@ -165,7 +165,7 @@ function mountAds(){const box=document.getElementById('ads');if(!box||!window.AD
  ADS_T=setInterval(function(){if(ADS_STOP)return;ADS_I=(ADS_I+1)%window.ADS.length;const cs=box.querySelectorAll('.ad');for(let k=0;k<cs.length;k++)cs[k].classList.toggle('on',k===ADS_I)},5000);
 }
 
-const sheet=(h,keep)=>{const e=$('#sheet'),t=e.scrollTop;e.innerHTML=h;e.scrollTop=keep?t:0;requestAnimationFrame(syncChrome)};
+const sheet=(h,keep)=>{const e=$('#sheet'),t=e.scrollTop;const same=e.dataset.h===h;e.innerHTML=h;e.dataset.h=h;e.scrollTop=(keep||same)?t:0;requestAnimationFrame(syncChrome)};
 window.addEventListener('resize',()=>{syncChrome();if(typeof map!=='undefined'&&map)fit([D.p,D.d].filter(Boolean))});
 
 /* ---------- برنامج الإحالة ---------- */
@@ -222,7 +222,7 @@ const estOf=(veh,k)=>Math.max(PR.min_fare,Math.round(PR[veh+'_base']+k*PR[veh+'_
 const MAXPAX=v=>v==='moto'?2:3;const sugOf=(veh,k,px)=>Math.max(10,Math.round((estOf(veh,k)+(px-1)*(PR.pax_extra||5))/5)*5);
 const distOf=()=>D.p&&D.d?Math.round(km(D.p.lat,D.p.lng,D.d.lat,D.d.lng)*PR.road_factor*10)/10:0;
 async function riderTick(force){
- if(VIEW==='acct'){clearAll();return accountView()} if(VIEW==='trips'){if(force||sig!=='trips'){sig='trips';await historyView()}return}
+ if(VIEW==='acct'){clearAll();if(force||sig!=='acct'){sig='acct';return accountView()}return} if(VIEW==='trips'){if(force||sig!=='trips'){sig='trips';await historyView()}return}
  const st=await rpc('rd_rider_state');const r=st.ride;
  const prev=window._prev;window._prev=r?{id:r.id,status:r.status}:null;
  if(prev&&(!r||r.id!==prev.id)&&prev.status==='searching'&&!SKIP){toast('محدش قبل الطلب في الوقت ده. جرّب ترفع السعر وتطلب تاني')}
