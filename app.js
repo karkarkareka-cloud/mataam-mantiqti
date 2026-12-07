@@ -194,7 +194,7 @@ function wClose(){localStorage.welcomed='1';clearInterval(window.__wt);const e=$
 try{if(window.__bigInstallMaybe)setTimeout(window.__bigInstallMaybe,700)}catch(e){}
 function roleChooser(){const o0=$('#wl');if(o0)o0.remove();const d=document.createElement('div');d.id='wl';
 d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
-<div class="wc"><div class="wlogo">🍽️</div><h1>أهلا بيك</h1><p>اختار دورك وكمّل. تقدر تغيّره بعدين من زرار "الدور" فوق.</p>
+<div class="wc"><div class="wlogo">🍽️</div><h1>أهلا بيك</h1><p>اختار دورك وكمّل.</p>
 <button class="wb" onclick="setRole('customer')">🛍️ عميل<br><small>اطلب أكل لحد بيتك</small></button>
 <button class="wb" style="background:#0f766e" onclick="setRole('driver')">🛵 مندوب توصيل<br><small>سجّل بياناتك وصورة البطاقة واشتغل معانا</small></button>
 <button class="wb" style="background:#7c2d12" onclick="setRole('restaurant')">🍴 مطعم<br><small>ادخل على لوحة المطعم</small></button></div>`;document.body.appendChild(d);wSlides()}
@@ -220,7 +220,8 @@ d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+
 '<div style="margin-top:10px;font-size:13px;opacity:.92;text-align:center"><b style="text-decoration:underline;cursor:pointer" onclick="cantEnter()">مش قادر أدخل</b></div></div>';wSlides()}
 function cErr(t){var e=$('#cerr');if(e){e.textContent=t;e.style.display='block'}else alert(t)}
 function custPhoneEmail(p){return p+'@phone.mataam.local'}
-function devPw(p){return 'mm'+p+'q7'}
+function deviceId(){var d=localStorage.did;if(!d){d='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);localStorage.did=d}return d}
+function devPw(p){return 'mm'+p+'q7'+deviceId()}
 async function custEnter(){
  var n=(($('#cn')||{}).value||'').trim(), p=normPhone((($('#cp')||{}).value||'').trim()), ad=(($('#cad')||{}).value||'').trim();
  if(!n)return cErr('اكتب اسمك');
@@ -230,7 +231,9 @@ async function custEnter(){
  var r=await sb.auth.signInWithPassword({email:em,password:pw});
  if(!r.error){localStorage.nm=n;localStorage.ph=p;localStorage.ad=ad;var u=r.data&&r.data.user;if(u&&u.user_metadata&&u.user_metadata.address)localStorage.ad=u.user_metadata.address;wClose();return}
  var sg=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n,phone:p,address:ad}}});
- if(sg.error){cErr(/registered|already/i.test(sg.error.message||'')?'الرقم ده عليه حساب محمي بباسورد. اضغط «عندي باسورد».':'مش قادرين نعملك حساب دلوقتي. جرّب تاني.');return}
+ if(sg.error){
+  if(/registered|already/i.test(sg.error.message||'')){cErr('الرقم ده عليه حساب مسجل قبل كده من جهاز تاني. لو ده جهازك، اضغط «مش قادر أدخل» تحت عشان تعرف الحل. ولو انت اللي حاطط باسورد، ادخل بيه من «عندي باسورد».');return}
+  cErr('مش قادرين نعملك حساب دلوقتي. جرّب تاني.');return}
  if(!sg.data.session){var r2=await sb.auth.signInWithPassword({email:em,password:pw});if(r2.error){cErr('الحساب اتعمل بس محتاج تفعيل. كلّم خدمة العملاء.');return}}
  localStorage.nm=n;localStorage.ph=p;localStorage.ad=ad;wClose();
 }
