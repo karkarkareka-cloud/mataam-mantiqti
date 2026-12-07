@@ -3,6 +3,7 @@
   function money(v){ return (v==null||v==='')?'':Number(v)+' ج'; }
   function rateOf(r){ const x=RR[r.id]; return x?('⭐ '+Number(x.avg_stars).toFixed(1)+' ('+x.n+')'):''; }
   function feeTxt(r){ const f=feeFor(r,area); return (f===0?'توصيل مجاني':(f?('توصيل '+f+' ج'):'توصيل حسب المنطقة')); }
+  function liveOffers(){ return (offers||[]).filter(function(o){ return o.restaurant_id && (rests||[]).some(function(r){ return r.id===o.restaurant_id; }); }); }
   function openTxt(r){ return isClosed(r)?'<span class="t2closed">مقفول دلوقتي</span>':'<span class="t2open">مفتوح</span>'; }
 
   window.startOffers=function(){
@@ -64,7 +65,7 @@
         </div>
       </div>
       ${lo?`<div class="t2last"><span>🔁 آخر طلب: <b>${esc(lo.rname)}</b></span><button onclick='reorder(${JSON.stringify(lo.rid)},${JSON.stringify(JSON.stringify(lo.items))})'>اطلب تاني</button></div>`:''}
-      ${offers.length?`<div class="t2offers" id="t2of">${offers.map(o=>`<div class="t2offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.15)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.restaurant_id?`openR('${o.restaurant_id}','${o.id}')`:''}"><b>${esc(o.title)}</b><span>${esc(o.subtitle||'')}</span></div>`).join('')}</div>`:''}
+      ${liveOffers().length?`<div class="t2offers" id="t2of">${liveOffers().map(o=>`<div class="t2offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.15)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.restaurant_id?`openR('${o.restaurant_id}','${o.id}')`:''}"><b>${esc(o.title)}</b><span>${esc(o.subtitle||'')}</span></div>`).join('')}</div>`:''}
       <div class="t2chips">
         <button class="t2chip ${!area?'on':''}" onclick="setArea('')">كل المناطق</button>
         ${as.map(([k,v])=>`<button class="t2chip ${area===k?'on':''}" onclick="setArea('${k}')">${v}</button>`).join('')}
