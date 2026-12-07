@@ -158,7 +158,7 @@ function voiceSearch(){
 }
 
 function mountAds(){const box=document.getElementById('ads');if(!box||!window.ADS||!window.ADS.length)return;
- box.innerHTML=window.ADS.map((a,i)=>`<div class="ad${i===0?' on':''}" style="background-image:linear-gradient(135deg,${a.from},${a.to},${a.from});color:${a.ink||"#1c1917"}"><div class="ic">${a.icon}</div><div class="tx"><b>${esc(a.title)}</b><span>${esc(a.sub)}</span></div>${a.btn?`<button class="go" type="button" data-go="${a.go||''}" style="color:#fff;background:${a.ink||"#c2410c"}">${esc(a.btn)}</button>`:''}<div class="bar"><i></i></div></div>`).join('');
+ box.innerHTML=window.ADS.map((a,i)=>`<div class="ad${i===0?' on':''}" style="background-image:linear-gradient(135deg,${a.from},${a.to},${a.from});color:${a.ink||"#1c1917"}"><div class="ic">${a.icon}</div><div class="tx"><b>${esc(a.title)}</b><span>${esc(a.sub)}</span></div>${a.btn?`<button class="go" type="button" data-go="${a.go||''}" style="color:#fff;background:${a.ink||"#c2410c"}">${esc(a.btn)}</button>`:''}<div class="bar"><i></i></div>${d?'':`<button class="b sec sm" style="margin-top:8px" onclick="reorder(${h.indexOf(x)})">اطلب نفس المشوار تاني</button>`}</div>`).join('');
  box.onclick=function(e){const b=e.target.closest('.go');if(!b)return;const g=b.getAttribute('data-go');if(g==='driver'){location.href='driver.html';return}if(g==='account'){try{setView('acct')}catch(e){}return}const dq=document.getElementById('dq');if(dq)dq.focus()};
  box.addEventListener('pointerdown',function(){ADS_STOP=true;clearInterval(ADS_T)},{once:true});
  clearInterval(ADS_T);ADS_I=0;
@@ -215,7 +215,7 @@ function accountView(){sheet(`<div class="acct">
 <div class="sect"><h4>تسجيل الخروج</h4><button class="b red" onclick="logout()">تسجيل خروج</button><div class="muted acct-foot">مشاوير منطقتي · الدفع كاش للسواق</div></div>
 </div>`);fillRef()}
 async function chPw(){const w=prompt('اكتب كلمة السر الجديدة (6 حروف على الأقل)');if(w===null)return;if(w.length<6)return toast('كلمة السر 6 حروف على الأقل');const {error}=await sb.auth.updateUser({password:w});toast(error?'مقدرتش أغيّرها، جرّب تاني':'اتغيّرت كلمة السر ✅')}
-async function historyView(){const h=await rpc('rd_history');const d=ME.role==='driver';let tot=0;h.forEach(x=>{if(x.status==='done')tot+=x.final_fare||0});
+async function historyView(){sheet('<div class="muted" style="text-align:center;padding:26px 0">بنجهز مشاويرك…</div>');const h=await rpc('rd_history');window._hist=h;const d=ME.role==='driver';let tot=0;h.forEach(x=>{if(x.status==='done')tot+=x.final_fare||0});
 sheet(`<h3>${d?'💰 أرباحي ومشاويري':'🧾 مشاويري'}</h3>${d?`<div class="card ok"><b>إجمالي آخر ${h.length} مشوار: ${tot} ج</b></div>`:''}`+(h.length?h.map(x=>`<div class="card"><div class="row sp"><b>${VI[x.vehicle]} ${x.status==='done'?'<span class="ok">اتمّ</span>':'<span class="warn">اتلغى</span>'}</b><b>${x.status==='done'?x.final_fare+' ج':''}</b></div><div class="muted">من: ${esc(x.p_text)}<br>إلى: ${esc(x.d_text)}</div><div class="muted">${x.dist_km} كم · ${new Date(x.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}${x.other_name?' · '+esc(x.other_name):''}${(d?x.stars_rider:x.stars_driver)?' · ⭐'+(d?x.stars_rider:x.stars_driver):''}</div></div>`).join(''):'<div class="muted">لسه مفيش مشاوير.</div>'))}
 /* ---------- rider ---------- */
 let D={p:null,d:null,veh:'tuk',offer:null,mode:'drop',q:'',pax:1,acc:null},onMapTap=null,searchT=null;
@@ -246,9 +246,12 @@ function draftView2(){ADS_ON=true;const k=distOf(),e=D.p&&D.d?estOf(D.veh,k):nul
  const rc=(!D.d&&!D.q?RECENT():[]);
  const pick=`<div class="card pk"><div class="row sp"><div class="pkT"><span class="muted">من</span><b>${D.p?esc(D.p.text):'حدد مكانك'}</b></div><button class="b sm sec" style="flex:0" onclick="D.mode='pick';toast('اضغط على الخريطة لتحديد مكان الركوب')">تحديد</button><button class="b sm sec" style="flex:0" onclick="useGps()">📍 موقعي</button></div>${D.p?`<div class="muted hint">${D.acc?'دقة الموقع ±'+D.acc+' م · ':''}اسحب دبوس 📍 على الخريطة لو المكان مش مظبوط</div>`:''}</div>`;
  const sbar=`<div class="sbar"><span class="si"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg></span><input id="dq" placeholder="رايح فين؟" value="${esc(D.q||(D.d?D.d.text:''))}" oninput="dsearch(this.value)"><div id="sg"></div><button class="mic" type="button" onclick="voiceSearch()" aria-label="بحث بالصوت"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"></path><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg></button></div>`;
+ const fv=FAV();let favRow='';
+ if(!D.d){const parts=[];if(fv.home)parts.push('<span onclick="pickFav(\'home\')">البيت · '+esc(fv.home.text)+'</span>');if(fv.work)parts.push('<span onclick="pickFav(\'work\')">الشغل · '+esc(fv.work.text)+'</span>');if(parts.length)favRow='<div class="chips">'+parts.join('')+'</div>';}
+ else{favRow='<div class="chips"><span onclick="saveFav(\'home\')">احفظ كالبيت</span><span onclick="saveFav(\'work\')">احفظ كالشغل</span></div>';}
  const rec=rc.length?`<div class="muted">وجهات سابقة</div><div class="chips">`+rc.map((x,i)=>`<span onclick="pickRc(${i})">🕘 ${esc(x.text)}</span>`).join('')+'</div>':'';
  const dest=e?`<div class="stop2"><div class="lns"><span class="dot"></span><span class="ln"></span><span class="dot o"></span></div><div class="txt"><b>${esc(D.p.text)}</b><span>${esc(D.d.text)}</span></div><button class="mini" onclick="D.mode='pick';toast('اضغط على الخريطة لتحديد مكان الركوب')">تغيير</button></div><div class="veh">${['tuk','moto'].map(v=>`<div class="${D.veh===v?'on':''}" onclick="D.veh='${v}';D.offer=null;draftView2()"><b>${VI[v]}</b>${VN[v]}<span class="muted">${estOf(v,k)} ج</span></div>`).join('')}</div><div class="bot"><div class="farebox"><div class="fare"><button onclick="offerAdj(-5)" aria-label="اقل">−</button><span>${D.offer} ج</span><button onclick="offerAdj(5)" aria-label="اكتر">+</button></div><span class="flab">السعر اللي تعرضه</span></div><div class="cta"><button class="b" ${ok?'':'disabled'} onclick="doRequest()">اطلب ${VN[D.veh]}</button></div></div>`:`<div class="card dh"><span class="muted">اكتب الوجهة فوق، أو اضغط على الخريطة</span></div>`;
- sheet((e?'':pick)+sbar+rec+dest,true);renderChips();
+ sheet((e?'':pick)+sbar+favRow+rec+dest,true);renderChips();
  if(e)setTimeout(()=>{if(D.p&&D.d)fit([D.p,D.d])},420);
 }
 try{mountAds()}catch(e){}
@@ -256,7 +259,12 @@ function renderChips(){const c=document.getElementById('chips');if(!c)return;c.i
 function offerAdj(n){D.offer=Math.max(10,D.offer+n);draftView2()}
 function paxAdj(n){D.pax=Math.min(MAXPAX(D.veh),Math.max(1,D.pax+n));D.offer=null;draftView2()}
 function dsearch(v){D.q=v;clearTimeout(searchT);if(v.trim().length<2){$('#sg').innerHTML='';return}searchT=setTimeout(async()=>{const r=await geoSearch(v);window._sg=r;$('#sg').innerHTML=r.length?'<div class="sug">'+r.map((x,i)=>`<div onclick="pickSg(${i})">${esc(x.text)}</div>`).join('')+'</div>':'<div class="muted">مفيش نتايج جوه مناطق الخدمة ('+AREAS_TXT()+'). جرّب اسم تاني أو اضغط على الخريطة</div>'},600)}
-const RECENT=()=>{try{return JSON.parse(localStorage.rdRecent||'[]')}catch(e){return[]}};
+const RECENT=()=>{try{return JSON.parse(localStorage.rdRecent||'[]')}catch(e){return[]}}
+const FAV=()=>{try{return JSON.parse(localStorage.rdFav||'{}')}catch(e){return{}}};
+function saveFav(kind){if(!D.d||!D.d.lat)return toast('اختار الوجهة الأول');const f=FAV();f[kind]={lat:D.d.lat,lng:D.d.lng,text:D.d.text};try{localStorage.rdFav=JSON.stringify(f)}catch(e){}toast(kind==='home'?'اتحفظت كالبيت':'اتحفظت كالشغل');draftView2()}
+function pickFav(k){const f=FAV()[k];if(!f)return;if(!areaOf(f.lat,f.lng))return toast('المكان ده برة مناطق الخدمة');D.d={lat:f.lat,lng:f.lng,text:f.text};D.q='';D.offer=null;draftMarks();draftView2()}
+function reorder(i){const p=(window._hist||[])[i];if(!p)return;if(p.p_lat!=null&&p.d_lat!=null){D.p={lat:p.p_lat,lng:p.p_lng,text:p.p_text};D.d={lat:p.d_lat,lng:p.d_lng,text:p.d_text};D.q='';D.offer=null;setView('home');sig='';draftView();return}
+D.p=null;D.d=null;D.q=p.d_text||'';setView('home');sig='';draftView();setTimeout(function(){const dq=document.getElementById('dq');if(dq){dq.value=D.q;dsearch(D.q)}},500)};
 function pickRc(i){D.d=RECENT()[i];if(!areaOf(D.d.lat,D.d.lng)){D.d=null;return toast('الوجهة دي برة مناطق الخدمة')}D.q='';D.offer=null;draftMarks();draftView2()}
 function saveRecent(d){if(!d)return;let l=RECENT().filter(x=>x.text!==d.text);l.unshift({lat:d.lat,lng:d.lng,text:d.text});localStorage.rdRecent=JSON.stringify(l.slice(0,4))}
 function pickSg(i){D.d=window._sg[i];D.q='';D.offer=null;draftMarks();draftView2()}
