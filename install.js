@@ -109,14 +109,15 @@
   var seenBig=+(g2('instBigSeen')||0);
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip=e; });
   var canShowBig = !(seenBig && (Date.now()-seenBig) < 3*864e5) && !/[?&]instskip=1/.test(location.search);
+  var isCustomerPage = !!document.querySelector('link[rel="manifest"][href="manifest.json"]');
+  var BLOCKVIEW={cart:1,checkout:1,track:1};
   window.__bigInstallMaybe=function(){
     if(!canShowBig || window.__bigShown) return;
-    if(!localStorage.role) return;
-    if(document.getElementById('wl')) return;
-    if(window.__view && window.__view!=='home'){
+    if(!localStorage.role && !isCustomerPage) return;
+    if(BLOCKVIEW[window.__view]){
       if(!window.__bigWait){ var n=0; window.__bigWait=setInterval(function(){
         n++;
-        if((!window.__view || window.__view==='home') && !document.getElementById('wl')){ clearInterval(window.__bigWait); window.__bigWait=null; window.__bigInstallMaybe(); }
+        if(!BLOCKVIEW[window.__view]){ clearInterval(window.__bigWait); window.__bigWait=null; window.__bigInstallMaybe(); }
         if(n>20){ clearInterval(window.__bigWait); window.__bigWait=null; }
       },3000); }
       return;
@@ -124,7 +125,7 @@
     window.__bigShown=1;
     setTimeout(bigScreen, 900);
   };
-  if (canShowBig && localStorage.role && !document.getElementById('wl')) { setTimeout(function(){ window.__bigInstallMaybe(); }, 700); }
+  if (canShowBig && (localStorage.role || isCustomerPage)) { setTimeout(function(){ window.__bigInstallMaybe(); }, 700); }
   return;
 
 
