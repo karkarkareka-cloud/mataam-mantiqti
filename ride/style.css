@@ -201,3 +201,5 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 .bot .cta .b{width:100%;margin:0;padding:15px 12px;font-size:16.5px;white-space:nowrap;overflow:visible;text-overflow:clip}
 .sbar .si{flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:22px}
 @media (max-height:640px){#sheet{max-height:62dvh;padding-bottom:8px}}
+
+#chips{padding-right:58px}
