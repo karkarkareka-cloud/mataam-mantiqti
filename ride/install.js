@@ -1,4 +1,6 @@
 (function(){
+  try{history.scrollRestoration='manual'}catch(e){}
+  try{window.addEventListener('scroll',function(){if(window.scrollY||window.pageYOffset)window.scrollTo(0,0)},{passive:true})}catch(e){}
   try{
     if('serviceWorker' in navigator){
       var swHadController = !!navigator.serviceWorker.controller;
@@ -101,7 +103,7 @@
       var st=document.getElementById('instbigsteps');
       var pr=window.__bip;
       if(pr){ try{ pr.prompt(); }catch(e){} try{ pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} } }).catch(function(){}); }catch(e){} }
-      if(st){ st.style.display='block'; try{ st.scrollIntoView({behavior:'smooth',block:'nearest'}) }catch(e){} }
+      if(st){ st.style.display='block' }
     };
     document.getElementById('instbigx').onclick=function(){ s2('rideInstSeen2',String(Date.now())); d.remove(); };
     window.addEventListener('appinstalled',function(){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} });
