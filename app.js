@@ -102,7 +102,11 @@ el.innerHTML=`<label class="row" style="gap:8px"><input type="radio" name="pm" s
 +(cur?`<div class="card pad"><div>حوّل المبلغ على: <b dir="ltr">${esc(cur.account)}</b> <button type="button" class="sec" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(cur.account)}');this.textContent='اتنسخ ✔'">نسخ الرقم</button></div>${cur.note?`<div class="muted">${esc(cur.note)}</div>`:''}<div class="muted">بعد التحويل اكتب رقم العملية أو آخر 4 أرقام من رقم موبايلك اللي حولت منه، وابعت سكرين التحويل في واتساب مع الطلب. الطلب بيتأكد لما الإدارة تتأكد من الدفع.</div><input id="pr" placeholder="رقم العملية / المرجع"></div>`:'');}
 let plat=null,plng=null,mp=null,mk=null;
 function setPin(la,ln,z){plat=la;plng=ln;if(!mp)return;if(mk)mk.setLatLng([la,ln]);else{mk=L.marker([la,ln],{draggable:true}).addTo(mp);mk.on('dragend',()=>{const p=mk.getLatLng();plat=p.lat;plng=p.lng})}if(z)mp.setView([la,ln],z);$('#ms').textContent='✔ الموقع اتحدد (تقدر تسحب الدبوس)'}
-function initMap(){plat=plng=null;mk=null;mp=null;if(!window.L||!$('#map')){const m=$('#map');if(m)m.style.display='none';return}
+function needLeaflet(cb){if(window.L){try{cb&&cb()}catch(e){}return}window.__lfQ=window.__lfQ||[];if(cb)window.__lfQ.push(cb);if(window.__lfP)return;window.__lfP=1;
+ var l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);
+ var sc=document.createElement('script');sc.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';sc.onload=function(){window.__lfP=2;var q=window.__lfQ||[];window.__lfQ=[];q.forEach(function(f){try{f()}catch(e){}})};
+ sc.onerror=function(){window.__lfP=0};document.head.appendChild(sc)}
+function initMap(){plat=plng=null;mk=null;mp=null;if(!$('#map'))return;if(!window.L){needLeaflet(function(){initMap()});$('#map').innerHTML='<div class="muted" style="padding:18px;text-align:center">بنحمّل الخريطة…</div>';return}
 mp=L.map('map').setView([30.13,31.33],12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mp);mp.on('click',e=>setPin(e.latlng.lat,e.latlng.lng))}
 function myLoc(){if(!navigator.geolocation){alert('المتصفح مش بيدعم تحديد الموقع');return}navigator.geolocation.getCurrentPosition(p=>setPin(p.coords.latitude,p.coords.longitude,16),()=>alert('ما قدرناش نحدد موقعك. اضغط على الخريطة بإيدك.'),{enableHighAccuracy:true,timeout:15000})}
 function areaChg(v){const g=i=>($('#'+i)||{}).value||'';if(g('nm'))localStorage.nm=g('nm').trim();if(g('ph'))localStorage.ph=g('ph').trim();if(g('ad'))localStorage.ad=g('ad').trim();window.__nt=g('nt');area=v;localStorage.area=v;checkout()}
@@ -153,6 +157,7 @@ const rateBox=id=>`<div class="card pad" style="background:#fffbeb"><b>قيّم 
 async function track(id){if(window.__tk){clearInterval(window.__tk);window.__tk=null}
 $('#app').innerHTML=`<h2>تتبع الطلب #${id}</h2><div id="tmap" style="height:300px;border-radius:12px;margin:8px 0"></div><div id="tinfo" class="card pad"><div class="muted">جاري التحميل…</div></div><button class="sec" onclick="orders()">رجوع لطلباتي</button>`;
  let mp=null,mkC=null,mkD=null;
+ if(!window.L){needLeaflet(function(){try{track(id)}catch(e){}})}
  if(window.L){mp=L.map('tmap').setView([30.13,31.33],12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mp)}
  const draw=async()=>{const {data}=await sb.rpc('order_track',{p_id:id,p_token:getTok()});const i=$('#tinfo');if(!i)return;
   if(!data||!data.ok){i.innerHTML='<div class="warn">مش قادرين نجيب حالة الطلب دلوقتي. جرّب تاني.</div>';return}
@@ -186,6 +191,7 @@ async function wGoogle(){const {error}=await sb.auth.signInWithOAuth({provider:'
 function gUser(u){if(!u||!u.email||(u.app_metadata&&u.app_metadata.provider!=='google'))return;const m=u.user_metadata||{};if(!localStorage.nm)localStorage.nm=m.full_name||m.name||u.email.split('@')[0];localStorage.em=u.email;if(!localStorage.welcomed){wClose()}}
 sb.auth.getSession().then(({data})=>{window.__auth=!!(data&&data.session);if(data&&data.session)gUser(data.session.user)});sb.auth.onAuthStateChange((ev,ss)=>{window.__auth=!!ss;if(ss)gUser(ss.user)});
 function wClose(){localStorage.welcomed='1';clearInterval(window.__wt);const e=$('#wl');if(e)e.remove();if(!localStorage.role)localStorage.role='customer'}
+try{if(window.__bigInstallMaybe)setTimeout(window.__bigInstallMaybe,700)}catch(e){}
 function roleChooser(){const o0=$('#wl');if(o0)o0.remove();const d=document.createElement('div');d.id='wl';
 d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
 <div class="wc"><div class="wlogo">🍽️</div><h1>أهلا بيك</h1><p>اختار دورك وكمّل. تقدر تغيّره بعدين من زرار "الدور" فوق.</p>
