@@ -124,7 +124,7 @@ async function ofShow(){
   if(OFE!==null){ofForm();return}
   $('#t').innerHTML=`<button onclick="OFE={active:true};ofShow()">+ إضافة عرض</button>
   <div class="card pad muted">العرض بيظهر في بانر العملاء. لما العميل يدوس عليه بيلاقي الصنف في سلته على طول ويكمّل الطلب. ${ONEED?'عرضك بيظهر بعد موافقة الإدارة.':'عرضك بيظهر على طول، والإدارة تقدر توقفه في أي وقت.'}</div>
-  ${OFS.map(o=>`<div class="card pad"><div class="row"><b>${esc(o.title)}</b><span class="muted">${ofStat(o)}</span></div><div class="muted">${esc(o.subtitle||'')}</div><div class="muted">${o.price!=null?o.price+' ج':'السعر من المنيو'}${o.starts_at?' · من '+o.starts_at:''}${o.ends_at?' لحد '+o.ends_at:''}</div><div class="row"><button class="sec" onclick='OFE=OFS.find(x=>String(x.id)==="${o.id}");ofShow()'>تعديل</button>${o.active?`<button class="red" onclick="ofStop(${o.id})">إيقاف</button>`:''}</div></div>`).join('')||'<div class="card pad muted">مفيش عروض لسه.</div>'}`}
+  ${OFS.map(o=>`<div class="card pad"><div class="row"><b>${esc(o.title)}</b><span class="muted">${ofStat(o)}</span></div><div class="muted">${esc(o.subtitle||'')}</div><div class="muted">${o.price!=null?o.price+' ج':'السعر من المنيو'}${o.starts_at?' · من '+o.starts_at:''}${o.ends_at?' لحد '+o.ends_at:''}</div><div class="row"><button class="sec" onclick='OFE=OFS.find(x=>String(x.id)==="${o.id}");ofShow()'>تعديل</button>${o.active?`<button class="red" onclick="ofStop('${o.id}')">إيقاف</button>`:''}</div></div>`).join('')||'<div class="card pad muted">مفيش عروض لسه.</div>'}`}
 function ofForm(){
   const o=OFE||{};const cur=o.item_id||'';
   $('#t').innerHTML=`<div class="card pad"><h3>${o.id?'تعديل عرض':'عرض جديد'}</h3>
