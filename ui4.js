@@ -11,7 +11,7 @@
       <div class="t4head">
         <button class="t4back" onclick="go('home')">→</button>
         <div class="t4ht"><b>سلتك</b><span>${esc(cart.rname||'')}</span></div>
-        <button class="t4clr" onclick="clearCart()">إفراغ</button>
+        <button class="t4clr" onclick="if(confirm('تفضي السلة كلها؟'))clearCart()">إفراغ</button>
       </div>
       <div class="t4list">
         ${lines.map(([k,l])=>`<div class="t4item">
