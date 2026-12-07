@@ -54,7 +54,7 @@
 .t2hero{border-bottom:0}
 
 /* ---- restaurant page (v1) ---- */
-.t3hero{position:relative;height:168px;margin:0 -10px;background:#f6f3ee;overflow:hidden}
+.t3hero{position:relative;height:132px;margin:0 -10px;background:#f6f3ee;overflow:hidden}
 .t3cov{height:100%;display:flex;align-items:center;justify-content:center;font-size:54px}
 .t3cov img{width:100%;height:100%;object-fit:cover}
 .t3back{position:absolute;top:10px;inset-inline-start:10px;background:rgba(255,255,255,.95);border:0;border-radius:999px;width:36px;height:36px;font-size:17px;font-weight:800;color:#1c1917;box-shadow:0 2px 8px rgba(0,0,0,.15)}
@@ -160,3 +160,8 @@
 .t2offers{gap:0;padding:4px 0 10px}
 .t2offer{flex:0 0 100%;min-height:150px;border-radius:18px;scroll-snap-align:start;margin:0}
 .t2offers::-webkit-scrollbar{display:none}
+
+/* validation highlight */
+input.inv,textarea.inv,select.inv{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.14)!important;background:#fff5f5!important}
+.t2row{align-items:flex-start}
+.t2mini{padding-bottom:10px;height:auto}
