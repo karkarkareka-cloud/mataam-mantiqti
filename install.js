@@ -113,10 +113,10 @@
     if(!canShowBig || window.__bigShown) return;
     if(!localStorage.role) return;
     if(document.getElementById('wl')) return;
-    if(window.view && window.view!=='home'){
+    if(window.__view && window.__view!=='home'){
       if(!window.__bigWait){ var n=0; window.__bigWait=setInterval(function(){
         n++;
-        if((!window.view || window.view==='home') && !document.getElementById('wl')){ clearInterval(window.__bigWait); window.__bigWait=null; window.__bigInstallMaybe(); }
+        if((!window.__view || window.__view==='home') && !document.getElementById('wl')){ clearInterval(window.__bigWait); window.__bigWait=null; window.__bigInstallMaybe(); }
         if(n>20){ clearInterval(window.__bigWait); window.__bigWait=null; }
       },3000); }
       return;
