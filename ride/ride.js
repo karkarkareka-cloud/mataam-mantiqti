@@ -1,6 +1,7 @@
 const sb=supabase.createClient(CFG.url,CFG.key);const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DOM='@phone.mataam.local',CENTER=[30.145,31.33];
+try{const rf=new URLSearchParams(location.search).get('ref');if(rf)localStorage.rideRef=rf}catch(e){}
 const VN={tuk:'توكتوك',moto:'موتوسيكل'},VI={tuk:'🛺',moto:'🏍️'};
 const ERR={login:'سجّل دخول الأول',notrider:'الحساب ده مش حساب راكب',blocked:'حسابك موقوف، كلم الإدارة',vehicle:'نوع المركبة غلط',active:'عندك مشوار شغال بالفعل',tooshort:'المسافة قريبة جدا',toofar:'المسافة بعيدة (أقصى حاجة 40 كم)',offer:'السعر بعيد عن المعقول، عدّله',notapproved:'حسابك لسه ما اتفعّلش من الإدارة',busy:'السواق ده مشغول دلوقتي',taken:'الطلب ده اتاخد أو اتلغى',gone:'الطلب ده مبقاش متاح',state:'الحالة اتغيرت، حدّث الصفحة',notdriver:'الحساب ده مش حساب سواق',coords:'الموقع مش واضح، حدد النقطتين على الخريطة',barred:'مش هينفع تاخد الطلب ده تاني',net:'النت ضعيف، جرّب تاني',area:'المكان ده برة مناطق الخدمة حاليا',pax:'عدد الركاب مش مناسب للمركبة دي'};
 const msgErr=e=>{const m=(e&&e.message||'').trim();return ERR[m]||(/fetch|network|load failed|abort/i.test(m)?ERR.net:'حصل خطأ، جرّب تاني')};
@@ -135,7 +136,7 @@ if(ch)ch.style.bottom=Math.round(vh-mb+34)+'px';
 if(fb)fb.style.bottom=Math.round(vh-mb+74)+'px';}
 function mountAds(){const box=document.getElementById('ads');if(!box||!window.ADS||!window.ADS.length)return;
  box.innerHTML=window.ADS.map((a,i)=>`<div class="ad${i===0?' on':''}" style="background:linear-gradient(135deg,${a.from},${a.to})"><div class="ic">${a.icon}</div><div class="tx"><b>${esc(a.title)}</b><span>${esc(a.sub)}</span></div>${a.btn?`<button class="go" type="button" data-go="${a.go||''}" style="color:${a.from}">${esc(a.btn)}</button>`:''}<div class="bar"><i></i></div></div>`).join('');
- box.onclick=function(e){const b=e.target.closest('.go');if(!b)return;const g=b.getAttribute('data-go');if(g==='driver'){location.href='driver.html';return}const dq=document.getElementById('dq');if(dq)dq.focus()};
+ box.onclick=function(e){const b=e.target.closest('.go');if(!b)return;const g=b.getAttribute('data-go');if(g==='driver'){location.href='driver.html';return}if(g==='account'){try{setView('acct')}catch(e){}return}const dq=document.getElementById('dq');if(dq)dq.focus()};
  box.addEventListener('pointerdown',function(){ADS_STOP=true;clearInterval(ADS_T)},{once:true});
  clearInterval(ADS_T);ADS_I=0;
  ADS_T=setInterval(function(){if(ADS_STOP)return;ADS_I=(ADS_I+1)%window.ADS.length;const cs=box.querySelectorAll('.ad');for(let k=0;k<cs.length;k++)cs[k].classList.toggle('on',k===ADS_I)},4600);
@@ -143,8 +144,39 @@ function mountAds(){const box=document.getElementById('ads');if(!box||!window.AD
 
 const sheet=(h,keep)=>{const e=$('#sheet'),t=e.scrollTop;e.innerHTML=h;e.scrollTop=keep?t:0;requestAnimationFrame(syncChrome)};
 window.addEventListener('resize',()=>{syncChrome();if(typeof map!=='undefined'&&map)fit([D.p,D.d].filter(Boolean))});
+
+/* ---------- برنامج الإحالة ---------- */
+let REF=null;
+const refCode=()=>{const id=String((ME&&(ME.id||ME.phone))||'x');let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return 'K'+h.toString(36).toUpperCase().slice(0,5).padStart(5,'0')};
+const refLink=()=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('ref',refCode());return u.toString()};
+async function loadRef(){if(REF)return REF;
+ const d={code:refCode(),referred:0,points:0,needC:10,valC:30,needD:10,valD:30,commOn:false};
+ try{const r=await sb.from('ride_settings').select('*').limit(1);const row=r&&r.data&&r.data[0];
+  if(row){const g=(...k)=>{for(const x of k){if(row[x]!=null&&row[x]!=='')return +row[x]}return null};
+   d.needC=g('customer_referrals_needed','ref_customer_need','rider_need')??d.needC;
+   d.valC=g('customer_reward_egp','ref_customer_value','rider_value')??d.valC;
+   d.needD=g('driver_referrals_needed','ref_driver_need','driver_need')??d.needD;
+   d.valD=g('driver_reward_egp','ref_driver_value','driver_value')??d.valD;
+   const c=g('commission_enabled','comm_on');if(c!=null)d.commOn=!!c;}}
+ catch(e){}
+ const uid=(ME&&ME.id)||null;
+ if(uid){try{const r=await sb.from('ride_referrals').select('*').eq('referrer_id',uid);if(r&&r.data){d.referred=r.data.length;const f=r.data[0]||{};d.code=f.referrer_code||f.code||d.code}}catch(e){}
+  try{const p=await sb.from('ride_points').select('*').eq('user_id',uid);if(p&&p.data&&p.data.length){const row=p.data[0]||{};d.points=+(row.points||row.total||row.balance||0)}}catch(e){}}
+ REF=d;return d}
+async function copyRef(){const t=refLink();try{await navigator.clipboard.writeText(t);toast('اتنسخ اللينك ✅')}catch(e){try{const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();toast('اتنسخ اللينك ✅')}catch(x){toast('مقدرتش أنسخ، اختار اللينك بإيدك')}}}
+function shareRef(e){if(e)e.preventDefault();const t='جرّب مشاوير منطقتي — توكتوك وموتوسيكل في دقايق. سجّل بكودي '+refCode()+':\n'+refLink();window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
+function refCard(){const c=refCode();return `<div class="card ref"><div class="row sp"><b>🎁 كود الإحالة</b><span class="muted">اجيب أصحابك واكسب نقاط</span></div>
+<div class="refcode"><b>${esc(c)}</b><button class="mini" onclick="copyRef()">نسخ اللينك</button></div>
+<div class="refstats"><div><b id="rref">—</b><span>جالك</span></div><div><b id="rpts">—</b><span>نقاطك</span></div></div>
+<button class="b" onclick="shareRef()">📤 شارك على واتساب</button>
+<div class="muted" id="rnote" style="text-align:center;font-size:11.5px"></div></div>`}
+async function fillRef(){try{const d=await loadRef();const a=document.getElementById('rref'),b=document.getElementById('rpts'),n=document.getElementById('rnote');
+ if(a)a.textContent=d.referred;if(b)b.textContent=d.points;
+ if(n){const need=(ME&&ME.role==='driver')?d.needD:d.needC;const reached=need>0&&d.referred>=need;
+  n.textContent=reached?'مبروك، كسبت مكافأة على حسابك':(need>0?'لسه فاضل '+Math.max(0,need-d.referred)+' لحد ما تكسب مكافأة':'')}}catch(e){}}
+
 function accountView(){sheet(`<h3>👤 ${esc(ME.name)}</h3><div class="card">📱 ${esc(ME.phone)}<br>${ME.role==='driver'?'سواق · '+VN[ME.vehicle]+' · لوحة '+esc(ME.plate||''):'راكب'}${ME.rating?'<br>⭐ '+ME.rating+' ('+ME.rating_n+' تقييم)':''}</div>
-<a class="b" style="display:block;text-align:center;text-decoration:none;background:#dc2626;color:#fff;border-radius:10px;padding:12px;font-weight:bold" href="tel:122">🆘 طوارئ الشرطة 122</a><button class="b sec" onclick="chPw()">🔑 تغيير كلمة السر</button><button class="b sec" onclick="logout()">تسجيل خروج</button><div class="muted">مشاوير منطقتي · الدفع كاش للسواق</div>`)}
+`+refCard()+`<a class="b" style="display:block;text-align:center;text-decoration:none;background:#dc2626;color:#fff;border-radius:10px;padding:12px;font-weight:bold" href="tel:122">🆘 طوارئ الشرطة 122</a><button class="b sec" onclick="chPw()">🔑 تغيير كلمة السر</button><button class="b sec" onclick="logout()">تسجيل خروج</button><div class="muted">مشاوير منطقتي · الدفع كاش للسواق</div>`);fillRef()}
 async function chPw(){const w=prompt('اكتب كلمة السر الجديدة (6 حروف على الأقل)');if(w===null)return;if(w.length<6)return toast('كلمة السر 6 حروف على الأقل');const {error}=await sb.auth.updateUser({password:w});toast(error?'مقدرتش أغيّرها، جرّب تاني':'اتغيّرت كلمة السر ✅')}
 async function historyView(){const h=await rpc('rd_history');const d=ME.role==='driver';let tot=0;h.forEach(x=>{if(x.status==='done')tot+=x.final_fare||0});
 sheet(`<h3>${d?'💰 أرباحي ومشاويري':'🧾 مشاويري'}</h3>${d?`<div class="card ok"><b>إجمالي آخر ${h.length} مشوار: ${tot} ج</b></div>`:''}`+(h.length?h.map(x=>`<div class="card"><div class="row sp"><b>${VI[x.vehicle]} ${x.status==='done'?'<span class="ok">اتمّ</span>':'<span class="warn">اتلغى</span>'}</b><b>${x.status==='done'?x.final_fare+' ج':''}</b></div><div class="muted">من: ${esc(x.p_text)}<br>إلى: ${esc(x.d_text)}</div><div class="muted">${x.dist_km} كم · ${new Date(x.created_at).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}${x.other_name?' · '+esc(x.other_name):''}${(d?x.stars_rider:x.stars_driver)?' · ⭐'+(d?x.stars_rider:x.stars_driver):''}</div></div>`).join(''):'<div class="muted">لسه مفيش مشاوير.</div>'))}
