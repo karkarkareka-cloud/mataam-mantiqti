@@ -214,11 +214,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 
 /* ---------- v17: الخريطة نص الشاشة + شريط إعلانات ---------- */
 body,#main{background:#f6f1ea}
-#map{top:0;left:0;right:0;height:47dvh;bottom:auto;border-radius:0 0 22px 22px;overflow:hidden}
+#map{top:0;left:0;right:0;height:45dvh;bottom:auto;border-radius:0 0 22px 22px;overflow:hidden}
 #map .maplibregl-ctrl-bottom-right{bottom:6px}
-#ads{position:absolute;left:12px;right:12px;top:calc(47dvh + 10px);height:92px;z-index:4;display:none}
+#ads{position:absolute;left:12px;right:12px;top:calc(45dvh + 10px);height:86px;z-index:4;display:none}
 #ads.show{display:block}
-.ad{position:absolute;inset:0;border-radius:18px;padding:11px 13px;display:flex;align-items:center;gap:11px;color:#fff;
+.ad{position:absolute;inset:0;border-radius:18px;padding:9px 13px;display:flex;align-items:center;gap:11px;color:#fff;
   opacity:0;transform:translateX(-16px);transition:opacity .45s ease,transform .45s ease;pointer-events:none;
   box-shadow:0 10px 26px rgba(16,24,40,.18);overflow:hidden}
 .ad.on{opacity:1;transform:none;pointer-events:auto}
@@ -231,4 +231,4 @@ body,#main{background:#f6f1ea}
 .ad .bar i{display:block;height:100%;width:0;background:rgba(255,255,255,.92)}
 .ad.on .bar i{animation:adbar 4.6s linear forwards}
 @keyframes adbar{from{width:0}to{width:100%}}
-@media (max-height:700px){#map{height:44dvh}#ads{height:84px}}
+@media (max-height:700px){#map{height:42dvh}#ads{height:78px}}
