@@ -134,12 +134,35 @@ const mb=mp?mp.getBoundingClientRect().bottom:0;
 if(ad){ad.classList.toggle('show',!!ADS_ON);if(ADS_ON){const h=ad.offsetHeight||92;let t=mb+Math.max(6,(sheetTop-mb-h)/2);if(t+h>sheetTop-6)t=sheetTop-h-6;if(t<mb+2)t=mb+2;ad.style.top=Math.round(t)+'px';}}
 if(ch)ch.style.bottom=Math.round(vh-mb+34)+'px';
 if(fb)fb.style.bottom=Math.round(vh-mb+74)+'px';}
+
+let VOICE=null;
+function voiceSearch(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('المتصفح ده مش بيدعم البحث بالصوت، اكتب الوجهة بالكتابة');return}
+  try{
+    if(VOICE){try{VOICE.abort()}catch(e){};VOICE=null;return}
+    const r=new SR();VOICE=r;
+    r.lang='ar-EG';r.interimResults=false;r.maxAlternatives=1;r.continuous=false;
+    const box=document.querySelector('.sbar');if(box)box.classList.add('listening');
+    toast('اتكلم دلوقتي…');
+    r.onresult=function(ev){const t=(ev.results&&ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript||'').trim();
+      if(!t){toast('مسمعتش حاجة، جرّب تاني');return}
+      const dq=document.getElementById('dq');if(dq){dq.value=t;dsearch(t);toast('بندور على: '+t)}};
+    r.onerror=function(ev){const e=ev&&ev.error;VOICE=null;const bx=document.querySelector('.sbar');if(bx)bx.classList.remove('listening');
+      if(e==='not-allowed'||e==='service-not-allowed')toast('محتاج تسمح للمتصفح باستخدام المايك');
+      else if(e==='no-speech')toast('مسمعتش حاجة، جرّب تاني');
+      else toast('الصوت مش واضح، جرّب تاني أو اكتب الوجهة')};
+    r.onend=function(){VOICE=null;const bx=document.querySelector('.sbar');if(bx)bx.classList.remove('listening')};
+    r.start();
+  }catch(e){VOICE=null;toast('المتصفح ده مش بيدعم البحث بالصوت، اكتب الوجهة بالكتابة')}
+}
+
 function mountAds(){const box=document.getElementById('ads');if(!box||!window.ADS||!window.ADS.length)return;
- box.innerHTML=window.ADS.map((a,i)=>`<div class="ad${i===0?' on':''}" style="background:linear-gradient(135deg,${a.from},${a.to})"><div class="ic">${a.icon}</div><div class="tx"><b>${esc(a.title)}</b><span>${esc(a.sub)}</span></div>${a.btn?`<button class="go" type="button" data-go="${a.go||''}" style="color:${a.from}">${esc(a.btn)}</button>`:''}<div class="bar"><i></i></div></div>`).join('');
+ box.innerHTML=window.ADS.map((a,i)=>`<div class="ad${i===0?' on':''}" style="background-image:linear-gradient(135deg,${a.from},${a.to},${a.from});color:${a.ink||"#1c1917"}"><div class="ic">${a.icon}</div><div class="tx"><b>${esc(a.title)}</b><span>${esc(a.sub)}</span></div>${a.btn?`<button class="go" type="button" data-go="${a.go||''}" style="color:#fff;background:${a.ink||"#c2410c"}">${esc(a.btn)}</button>`:''}<div class="bar"><i></i></div></div>`).join('');
  box.onclick=function(e){const b=e.target.closest('.go');if(!b)return;const g=b.getAttribute('data-go');if(g==='driver'){location.href='driver.html';return}if(g==='account'){try{setView('acct')}catch(e){}return}const dq=document.getElementById('dq');if(dq)dq.focus()};
  box.addEventListener('pointerdown',function(){ADS_STOP=true;clearInterval(ADS_T)},{once:true});
  clearInterval(ADS_T);ADS_I=0;
- ADS_T=setInterval(function(){if(ADS_STOP)return;ADS_I=(ADS_I+1)%window.ADS.length;const cs=box.querySelectorAll('.ad');for(let k=0;k<cs.length;k++)cs[k].classList.toggle('on',k===ADS_I)},4600);
+ ADS_T=setInterval(function(){if(ADS_STOP)return;ADS_I=(ADS_I+1)%window.ADS.length;const cs=box.querySelectorAll('.ad');for(let k=0;k<cs.length;k++)cs[k].classList.toggle('on',k===ADS_I)},5000);
 }
 
 const sheet=(h,keep)=>{const e=$('#sheet'),t=e.scrollTop;e.innerHTML=h;e.scrollTop=keep?t:0;requestAnimationFrame(syncChrome)};
@@ -208,7 +231,7 @@ function draftView2(){ADS_ON=true;const k=distOf(),e=D.p&&D.d?estOf(D.veh,k):nul
  const ok=D.p&&D.d&&D.p.text!=='...'&&D.d.text!=='...'&&k>=0.3;
  const rc=(!D.d&&!D.q?RECENT():[]);
  const pick=`<div class="card pk"><div class="row sp"><div class="pkT"><span class="muted">من</span><b>${D.p?esc(D.p.text):'حدد مكانك'}</b></div><button class="b sm sec" style="flex:0" onclick="D.mode='pick';toast('اضغط على الخريطة لتحديد مكان الركوب')">تحديد</button><button class="b sm sec" style="flex:0" onclick="useGps()">📍 موقعي</button></div>${D.p?`<div class="muted hint">${D.acc?'دقة الموقع ±'+D.acc+' م · ':''}اسحب دبوس 📍 على الخريطة لو المكان مش مظبوط</div>`:''}</div>`;
- const sbar=`<div class="sbar"><span class="si"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg></span><input id="dq" placeholder="رايح فين؟" value="${esc(D.q||(D.d?D.d.text:''))}" oninput="dsearch(this.value)"><div id="sg"></div></div>`;
+ const sbar=`<div class="sbar"><span class="si"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg></span><input id="dq" placeholder="رايح فين؟" value="${esc(D.q||(D.d?D.d.text:''))}" oninput="dsearch(this.value)"><div id="sg"></div><button class="mic" type="button" onclick="voiceSearch()" aria-label="بحث بالصوت"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#6b7280" stroke-width="2" stroke-linecap="round"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"></path><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg></button></div>`;
  const rec=rc.length?`<div class="muted">وجهات سابقة</div><div class="chips">`+rc.map((x,i)=>`<span onclick="pickRc(${i})">🕘 ${esc(x.text)}</span>`).join('')+'</div>':'';
  const dest=e?`<div class="stop2"><div class="lns"><span class="dot"></span><span class="ln"></span><span class="dot o"></span></div><div class="txt"><b>${esc(D.p.text)}</b><span>${esc(D.d.text)}</span></div><button class="mini" onclick="D.mode='pick';toast('اضغط على الخريطة لتحديد مكان الركوب')">تغيير</button></div><div class="veh">${['tuk','moto'].map(v=>`<div class="${D.veh===v?'on':''}" onclick="D.veh='${v}';D.offer=null;draftView2()"><b>${VI[v]}</b>${VN[v]}<span class="muted">${estOf(v,k)} ج</span></div>`).join('')}</div><div class="bot"><div class="farebox"><div class="fare"><button onclick="offerAdj(-5)" aria-label="اقل">−</button><span>${D.offer} ج</span><button onclick="offerAdj(5)" aria-label="اكتر">+</button></div><span class="flab">السعر اللي تعرضه</span></div><div class="cta"><button class="b" ${ok?'':'disabled'} onclick="doRequest()">اطلب ${VN[D.veh]}</button></div></div>`:`<div class="card dh"><span class="muted">اكتب الوجهة فوق، أو اضغط على الخريطة</span></div>`;
  sheet((e?'':pick)+sbar+rec+dest,true);renderChips();
