@@ -34,7 +34,7 @@
     var w={
       _m:m,
       setView:function(ll,z){m.jumpTo({center:[ll[1],ll[0]],zoom:z})},
-      fitBounds:function(x,o){var bb=bboxOf(x);if(!bb)return;var p=(o&&o.padding)?o.padding[0]:40;var sh=document.getElementById('sheet'),nv=document.getElementById('nav');var cov=(sh?sh.offsetHeight:0)+(nv?nv.offsetHeight:0)+28;var vh=window.innerHeight||700;m.fitBounds(bb,{padding:{top:Math.max(p,100),bottom:Math.min(cov,Math.round(vh*0.62)),left:36,right:36},maxZoom:(o&&o.maxZoom)||17,duration:650})},
+      fitBounds:function(x,o){var bb=bboxOf(x);if(!bb)return;var p=(o&&o.padding)?o.padding[0]:40;var sh=document.getElementById('sheet'),nv=document.getElementById('nav');var cov=(sh?sh.offsetHeight:0)+(nv?nv.offsetHeight:0)+28;var vh=window.innerHeight||700;m.fitBounds(bb,{padding:{top:Math.max(p,150),bottom:Math.min(cov,Math.round(vh*0.62)),left:36,right:36},maxZoom:(o&&o.maxZoom)||17,duration:650})},
       setMaxBounds:function(x){var bb=bboxOf(x);if(bb)m.setMaxBounds(bb)},
       on:function(ev,cb){if(ev==='click')m.on('click',function(e){cb({latlng:{lat:e.lngLat.lat,lng:e.lngLat.lng}});})},
       removeLayer:function(l){try{l.remove()}catch(e){}},
