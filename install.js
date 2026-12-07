@@ -109,7 +109,7 @@
   var seenBig=+(g2('instBigSeen')||0);
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip=e; });
   var canShowBig = !(seenBig && (Date.now()-seenBig) < 3*864e5) && !/[?&]instskip=1/.test(location.search);
-  var isCustomerPage = !!document.querySelector('link[rel="manifest"][href="manifest.json"]');
+  var isCustomerPage = (function(){ try{ var mf=document.querySelector('link[rel="manifest"]'); return !!mf && /(^|\/)manifest\.json/.test(mf.getAttribute('href')||''); }catch(e){ return false; } })();
   var BLOCKVIEW={cart:1,checkout:1,track:1};
   window.__bigInstallMaybe=function(){
     if(!canShowBig || window.__bigShown) return;
