@@ -232,3 +232,13 @@ body,#main{background:#f6f1ea}
 .ad.on .bar i{animation:adbar 4.6s linear forwards}
 @keyframes adbar{from{width:0}to{width:100%}}
 @media (max-height:700px){#map{height:42dvh}#ads{height:78px}}
+
+/* ---------- v19: كارت الإحالة ---------- */
+.card.ref{margin-top:12px}
+.refcode{display:flex;align-items:center;gap:10px;margin:10px 0 6px}
+.refcode b{flex:1;text-align:center;font-size:22px;letter-spacing:3px;color:#c2410c;background:#fff7ed;border:1px dashed #fdba74;border-radius:14px;padding:10px;font-family:ui-monospace,Menlo,monospace}
+.refcode .mini{flex:none;border:0;background:#f2f4f7;color:#374151;border-radius:11px;padding:10px 12px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.refstats{display:flex;gap:10px;margin:6px 0 4px}
+.refstats>div{flex:1;text-align:center;background:#f8fafc;border:1px solid #eef1f5;border-radius:14px;padding:9px}
+.refstats b{display:block;font-size:19px;font-weight:800;color:#111827}
+.refstats span{display:block;font-size:11.5px;color:#6b7280;margin-top:2px}
