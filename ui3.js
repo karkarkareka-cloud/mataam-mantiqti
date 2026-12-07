@@ -9,7 +9,7 @@
     const closed=isClosed(r);
     const stepper=(i,vi)=>{
       if(closed) return '';
-      const n=qtyOf(i,vi);
+      const n=qtyOf(i.id,vi);
       if(!n) return `<button class="t3add" onclick="add('${i.id}',${vi},1)">+</button>`;
       return `<div class="t3qty"><button onclick="add('${i.id}',${vi},-1)">−</button><b>${n}</b><button onclick="add('${i.id}',${vi},1)">+</button></div>`;
     };
