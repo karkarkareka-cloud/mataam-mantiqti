@@ -1,5 +1,5 @@
 // Service worker للمشاوير: تحديث آمن + شغل أوفلاين بسيط من غير ما يغطي على النسخة الجديدة
-const VER = 'ride-sw-2026-12-07-2';
+const VER = 'ride-sw-2026-12-07-3';
 const META = 'ride-meta';
 const SHELL = 'ride-shell';
 
@@ -40,7 +40,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;
   e.respondWith((async () => {
     try {
-      const r = await fetch(req);
+      const r = req.mode === 'navigate' ? await fetch(req, {cache:'no-store'}) : await fetch(req);
       if (r && r.ok && req.mode === 'navigate') {
         try { const c = await caches.open(SHELL); c.put(req, r.clone()); } catch (x) {}
       }
