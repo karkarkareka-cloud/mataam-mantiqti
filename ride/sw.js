@@ -1,7 +1,7 @@
 // Service worker للمشاوير: فتح تاني فوري + تحديث آمن + أوفلاين
-const VER = 'ride-sw-2026-12-07-4';
+const VER = 'ride-sw-2026-12-07-6';
 const META = 'ride-meta', SHELL = 'ride-shell', STATIC = 'ride-static';
-const CORE = ['./','./index.html','./style.css?v=24','./ride.js?v=31','./mapgl.js?v=5','./ads.js?v=3','./install.js?v=3','./config.js','./manifest.json','./icon.svg'];
+const CORE = ['./','./index.html','./style.css?v=24','./ride.js?v=32','./mapgl.js?v=5','./ads.js?v=3','./install.js?v=4','./config.js','./manifest.json','./icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
