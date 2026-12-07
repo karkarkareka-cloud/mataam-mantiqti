@@ -171,24 +171,26 @@ window.addEventListener('resize',()=>{syncChrome();if(typeof map!=='undefined'&&
 /* ---------- برنامج الإحالة ---------- */
 let REF=null;
 const refCode=()=>{const id=String((ME&&(ME.id||ME.phone))||'x');let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return 'K'+h.toString(36).toUpperCase().slice(0,5).padStart(5,'0')};
-const refLink=()=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('ref',refCode());return u.toString()};
+const refLink=()=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('ref',(REF&&REF.code)||refCode());return u.toString()};
 async function loadRef(){if(REF)return REF;
- const d={code:refCode(),referred:0,points:0,needC:10,valC:30,needD:10,valD:30,commOn:false};
+ const d={code:null,referred:0,points:0,needC:10,valC:30,needD:10,valD:30,commFixed:2,commOn:false};
  try{const r=await sb.from('ride_settings').select('*').limit(1);const row=r&&r.data&&r.data[0];
-  if(row){const g=(...k)=>{for(const x of k){if(row[x]!=null&&row[x]!=='')return +row[x]}return null};
-   d.needC=g('customer_referrals_needed','ref_customer_need','rider_need')??d.needC;
-   d.valC=g('customer_reward_egp','ref_customer_value','rider_value')??d.valC;
-   d.needD=g('driver_referrals_needed','ref_driver_need','driver_need')??d.needD;
-   d.valD=g('driver_reward_egp','ref_driver_value','driver_value')??d.valD;
-   const c=g('commission_enabled','comm_on');if(c!=null)d.commOn=!!c;}}
- catch(e){}
+  if(row){const n=(v,k)=>v==null?k:+v;
+   d.needC=n(row.customer_referrals_required,d.needC);d.valC=n(row.customer_discount_value,d.valC);
+   d.needD=n(row.driver_referrals_required,d.needD);d.valD=n(row.driver_bonus_value,d.valD);
+   d.commFixed=n(row.commission_fixed,d.commFixed);d.commOn=!!row.commission_enabled}}catch(e){}
  const uid=(ME&&ME.id)||null;
- if(uid){try{const r=await sb.from('ride_referrals').select('*').eq('referrer_id',uid);if(r&&r.data){d.referred=r.data.length;const f=r.data[0]||{};d.code=f.referrer_code||f.code||d.code}}catch(e){}
-  try{const p=await sb.from('ride_points').select('*').eq('user_id',uid);if(p&&p.data&&p.data.length){const row=p.data[0]||{};d.points=+(row.points||row.total||row.balance||0)}}catch(e){}}
+ if(uid){
+  try{const r=await sb.from('ride_referrals').select('code').eq('user_id',uid).limit(1);if(r&&r.data&&r.data[0]&&r.data[0].code)d.code=r.data[0].code}catch(e){}
+  if(!d.code){try{const r=await sb.rpc('rd_ref_code');const c=r&&r.data;d.code=typeof c==='string'?c:(c&&c.code)||null}catch(e){}}
+  try{const c=await sb.from('ride_referrals').select('id',{count:'exact',head:true}).eq('referred_by',uid);if(c&&c.count!=null)d.referred=c.count}catch(e){}
+  try{const p=await sb.from('ride_points').select('balance').eq('user_id',uid).limit(1);if(p&&p.data&&p.data[0])d.points=+p.data[0].balance||0}catch(e){}
+ }
+ if(!d.code)d.code=refCode();
  REF=d;return d}
 async function copyRef(){const t=refLink();try{await navigator.clipboard.writeText(t);toast('اتنسخ اللينك ✅')}catch(e){try{const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();toast('اتنسخ اللينك ✅')}catch(x){toast('مقدرتش أنسخ، اختار اللينك بإيدك')}}}
-function shareRef(e){if(e)e.preventDefault();const t='جرّب مشاوير منطقتي — توكتوك وموتوسيكل في دقايق. سجّل بكودي '+refCode()+':\n'+refLink();window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
-function refCard(){const c=refCode();return `<div class="card ref"><div class="row sp"><b>🎁 كود الإحالة</b><span class="muted">اجيب أصحابك واكسب نقاط</span></div>
+function shareRef(e){if(e)e.preventDefault();const t='جرّب مشاوير منطقتي — توكتوك وموتوسيكل في دقايق. سجّل بكودي '+((REF&&REF.code)||refCode())+':\n'+refLink();window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
+function refCard(){const c=(REF&&REF.code)||refCode();return `<div class="card ref"><div class="row sp"><b>🎁 كود الإحالة</b><span class="muted">اجيب أصحابك واكسب نقاط</span></div>
 <div class="refcode"><b>${esc(c)}</b><button class="mini" onclick="copyRef()">نسخ اللينك</button></div>
 <div class="refstats"><div><b id="rref">—</b><span>جالك</span></div><div><b id="rpts">—</b><span>نقاطك</span></div></div>
 <button class="b" onclick="shareRef()">📤 شارك على واتساب</button>
