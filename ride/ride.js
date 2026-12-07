@@ -164,7 +164,7 @@ function draftView2(){const k=distOf(),e=D.p&&D.d?estOf(D.veh,k):null;if(D.pax>M
  const rec=rc.length?`<div class="muted">وجهات سابقة</div><div class="chips">`+rc.map((x,i)=>`<span onclick="pickRc(${i})">🕘 ${esc(x.text)}</span>`).join('')+'</div>':'';
  const dest=e?`<div class="stop2"><div class="lns"><span class="dot"></span><span class="ln"></span><span class="dot o"></span></div><div class="txt"><b>${esc(D.p.text)}</b><span>${esc(D.d.text)}</span></div><button class="mini" onclick="D.mode='pick';toast('اضغط على الخريطة لتحديد مكان الركوب')">تغيير</button></div><div class="veh">${['tuk','moto'].map(v=>`<div class="${D.veh===v?'on':''}" onclick="D.veh='${v}';D.offer=null;if(D.pax>MAXPAX('${v}'))D.pax=MAXPAX('${v}');draftView2()"><b>${VI[v]}</b>${VN[v]}<span class="muted">${estOf(v,k)} ج</span></div>`).join('')}</div><div class="bot"><div class="fare"><button onclick="offerAdj(-5)">−</button><span>${D.offer} ج</span><button onclick="offerAdj(5)">+</button></div><div class="pax2"><button onclick="paxAdj(-1)">−</button><b>${D.pax}</b><button onclick="paxAdj(1)">+</button></div><div class="cta"><button class="b" ${ok?'':'disabled'} onclick="doRequest()">اطلب ${VN[D.veh]}</button></div></div>`:`<div class="card dh"><span class="muted">اكتب الوجهة فوق، أو اضغط على الخريطة</span></div>`;
  sheet((e?'':pick)+sbar+rec+dest,true);renderChips();
- if(e)setTimeout(()=>{if(D.p&&D.d)fit([D.p,D.d])},90);
+ if(e)setTimeout(()=>{if(D.p&&D.d)fit([D.p,D.d])},420);
 }
 function renderChips(){const c=document.getElementById('chips');if(!c)return;c.innerHTML=(D.d?'':AREAS.map((a,i)=>`<span class="chip" onclick="goArea(${i})">${esc(a.name)}</span>`).join(''))}
 function offerAdj(n){D.offer=Math.max(10,D.offer+n);draftView2()}
