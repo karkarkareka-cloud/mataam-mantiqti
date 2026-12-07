@@ -10,7 +10,7 @@ async function toggleOpen(){const on=RS?.is_open===false;if(!on&&!confirm('تق�
 async function loadR(){RS=(await sb.from('restaurants').select('*').eq('id',M.restaurant_id).single()).data}
 function show(){edit=null;$('#app').innerHTML=`<div class="row"><b>${esc(RS?.name||'')}</b><button class="sec" onclick="out()">خروج</button></div>
 <div class="card pad row"><b style="color:${RS?.is_open===false?'#b91c1c':'#15803d'}">${RS?.is_open===false?'🔴 مقفول: مش بتستقبل طلبات':'🟢 مفتوح: بتستقبل طلبات'}</b><button class="${RS?.is_open===false?'':'red'}" onclick="toggleOpen()">${RS?.is_open===false?'افتح المطعم':'اقفل المطعم'}</button></div>
-<div id="tgb"></div><div id="comm"></div>${RS&&RS.active===false?'<div class="card pad warn">⚠ مطعمك مش ظاهر للعملاء دلوقتي. ضيف المنيو من تاب «المنيو»، وبعدين من «بيانات المطعم» فعّل «ظاهر للعملاء».</div>':''}${pushCard()}<div class="tabs">${[['o','الطلبات'],['d','اطلب مندوب'],['m','المنيو'],['i','بيانات المطعم']].map(([k,v])=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';show()">${v}</button>`).join('')}</div><div id="t"></div>`;tgFill();commFill();({o:to,d:td,m:tm,i:ti})[tab]()}
+<div id="tgb"></div><div id="comm"></div>${RS&&RS.active===false?'<div class="card pad warn">⚠ مطعمك مش ظاهر للعملاء دلوقتي. ضيف المنيو من تاب «المنيو»، وبعدين من «بيانات المطعم» فعّل «ظاهر للعملاء».</div>':''}${pushCard()}<div class="tabs">${[['o','الطلبات'],['d','اطلب مندوب'],['m','المنيو'],['f','العروض'],['i','بيانات المطعم']].map(([k,v])=>`<button class="chip ${tab===k?'on':''}" onclick="tab='${k}';show()">${v}</button>`).join('')}</div><div id="t"></div>`;tgFill();commFill();({o:to,d:td,m:tm,i:ti,f:ofShow})[tab]()}
 async function to(quiet){const {data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(60);if(error){$('#t').innerHTML=esc(error.message);return}
 const all=(data||[]).filter(o=>o.source!=='restaurant');const act=all.filter(o=>['new','accepted','preparing','ready','assigned','on_way'].includes(o.status));const nwIds=act.filter(o=>o.status==='new').map(o=>o.id);const fresh=nwIds.filter(i=>!seenNew.has(i));nwIds.forEach(i=>seenNew.add(i));if(!firstRun&&fresh.length){startRing();setTimeout(()=>{const el=document.getElementById('o'+fresh[0]);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},300)}firstRun=false;if(!nwIds.length)stopRing();lastNew=nwIds.length;
 const card=o=>`<div class="card pad" id="o${o.id}"><div class="row"><b>#${o.id}</b><span class="tag">${ST[o.status]||o.status}</span></div><div class="muted">${new Date(o.created_at).toLocaleString('ar-EG-u-nu-latn')}</div>
@@ -113,3 +113,38 @@ let h='<b>💰 عمولة الإدارة المستحقة: '+n+' ج</b>';
 if(data.orders>0)h+='<div class="muted">'+data.orders+' أوردر اتسلم × '+data.per_order+' ج. الدورة بدأت '+d(data.cycle_start)+' وميعاد التحصيل '+d(data.due_at)+'.'+(data.due?' <b style="color:#b91c1c">جه ميعاد التحصيل، الإدارة هتتواصل معاك.</b>':'')+'</div>';else h+='<div class="muted">مفيش عمولة مستحقة دلوقتي. بتتحسب '+data.per_order+' ج على كل أوردر يتسلم للعميل، والأوردرات الملغية ما بتتحسبش.</div>';
 if(data.last_at)h+='<div class="muted">آخر تحصيل: '+data.last_amount+' ج يوم '+d(data.last_at)+'</div>';
 b.innerHTML='<div class="card pad" style="'+(data.due&&n>0?'border:2px solid #b91c1c':'')+'">'+h+'</div>'}
+
+// ---------- عروض المطعم ----------
+let OFS=[],OFE=null,ONEED=false,OFMI=[];
+async function ofShow(){
+  OFMI=(await sb.from('menu_items').select('id,name,price,available').eq('restaurant_id',M.restaurant_id).order('name')).data||[];
+  const r=await sb.rpc('rest_offers_list');OFS=(r&&r.data)||[];
+  const na=await sb.rpc('offer_need_approval');ONEED=!!(na&&na.data);
+  if(OFE!==null){ofForm();return}
+  $('#t').innerHTML=`<button onclick="OFE={active:true};ofShow()">+ إضافة عرض</button>
+  <div class="card pad muted">العرض بيظهر في بانر العملاء. لما العميل يدوس عليه بيلاقي الصنف في سلته على طول ويكمّل الطلب. ${ONEED?'عرضك بيظهر بعد موافقة الإدارة.':'عرضك بيظهر على طول، والإدارة تقدر توقفه في أي وقت.'}</div>
+  ${OFS.map(o=>`<div class="card pad"><div class="row"><b>${esc(o.title)}</b><span class="muted">${o.active?'شغال':'موقوف'}${o.approved?'':' · مستني موافقة'}</span></div><div class="muted">${esc(o.subtitle||'')}</div><div class="muted">${o.price!=null?o.price+' ج':'السعر من المنيو'}${o.starts_at?' · من '+o.starts_at:''}${o.ends_at?' لحد '+o.ends_at:''}</div><div class="row"><button class="sec" onclick='OFE=OFS.find(x=>String(x.id)==="${o.id}");ofShow()'>تعديل</button>${o.active?`<button class="red" onclick="ofStop(${o.id})">إيقاف</button>`:''}</div></div>`).join('')||'<div class="card pad muted">مفيش عروض لسه.</div>'}`}
+function ofForm(){
+  const o=OFE||{};const cur=o.item_id||'';
+  $('#t').innerHTML=`<div class="card pad"><h3>${o.id?'تعديل عرض':'عرض جديد'}</h3>
+  <label class="muted">عنوان العرض</label><input id="of_t" value="${esc(o.title||'')}">
+  <label class="muted">وصف قصير</label><input id="of_s" value="${esc(o.subtitle||'')}">
+  <label class="muted">الصنف اللي العرض بيبيعه</label><select id="of_i"><option value="">اختار صنف من منيوك</option>${OFMI.map(i=>`<option value="${i.id}" ${i.id===cur?'selected':''}>${esc(i.name)} — ${i.price} ج${i.available?'':' (مخفي)'}</option>`).join('')}</select>
+  <label class="muted">سعر العرض (مايقلش عن سعر الصنف)</label><input id="of_p" type="number" value="${o.price??''}">
+  <label class="muted">يبدأ من (اختياري)</label><input id="of_sd" type="date" value="${o.starts_at||''}">
+  <label class="muted">لحد (اختياري)</label><input id="of_ed" type="date" value="${o.ends_at||''}">
+  <label><input id="of_a" type="checkbox" style="width:auto" ${o.active!==false?'checked':''}> شغال</label>
+  <button onclick="ofSave()">حفظ</button> <button class="sec" onclick="OFE=null;ofShow()">إلغاء</button></div>`}
+async function ofSave(){
+  const v=id=>(($('#'+id)||{}).value||'');
+  const title=v('of_t').trim();if(!title){alert('اكتب عنوان العرض');return}
+  const item=v('of_i');if(!item){alert('اختار الصنف اللي العرض بيبيعه');return}
+  const it=OFMI.find(x=>x.id===item);if(!it){alert('الصنف مش موجود في منيوك');return}
+  const pr=Number(v('of_p')||0);
+  if(!pr){alert('اكتب سعر العرض');return}
+  if(pr<Number(it.price)){alert('سعر العرض مايقلش عن سعر الصنف في المنيو ('+it.price+' ج)');return}
+  const act=!!(($('#of_a')||{}).checked);
+  const r=await sb.rpc('rest_offer_save',{p_id:OFE&&OFE.id?OFE.id:null,p_title:title,p_sub:v('of_s').trim()||null,p_price:pr,p_item:item,p_start:v('of_sd')||null,p_end:v('of_ed')||null,p_active:act});
+  if(r.error){alert('مش قادرين نحفظ العرض: '+r.error.message);return}
+  OFE=null;ofShow()}
+async function ofStop(id){if(!confirm('توقف العرض ده؟'))return;const r=await sb.rpc('rest_offer_stop',{p_id:id});if(r.error){alert(r.error.message);return}ofShow()}
