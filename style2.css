@@ -165,3 +165,10 @@
 input.inv,textarea.inv,select.inv{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.14)!important;background:#fff5f5!important}
 .t2row{align-items:flex-start}
 .t2mini{padding-bottom:10px;height:auto}
+
+/* voice search */
+.t2srch{display:flex;gap:8px;align-items:center}
+.t2srch input[type=search]{flex:1;min-width:0}
+.t2mic{flex:0 0 auto;width:46px;height:46px;border-radius:14px;border:1px solid #efe7db;background:#fff;font-size:19px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.t2mic.on{background:#c2410c;border-color:#c2410c;color:#fff;animation:micp 1.1s infinite}
+@keyframes micp{0%,100%{box-shadow:0 0 0 0 rgba(194,65,12,.45)}50%{box-shadow:0 0 0 9px rgba(194,65,12,0)}}
