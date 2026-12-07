@@ -107,10 +107,16 @@
   }
   window.__bigInstallScreen=bigScreen;
   var seenBig=+(g2('instBigSeen')||0);
-  if (!(seenBig && (Date.now()-seenBig) < 3*864e5) && !/[?&]instskip=1/.test(location.search)){
-    window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip=e; });
-    setTimeout(bigScreen, 700);
-  }
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip=e; });
+  var canShowBig = !(seenBig && (Date.now()-seenBig) < 3*864e5) && !/[?&]instskip=1/.test(location.search);
+  window.__bigInstallMaybe=function(){
+    if(!canShowBig || window.__bigShown) return;
+    if(!localStorage.role) return;
+    if(document.getElementById('wl')) return;
+    window.__bigShown=1;
+    setTimeout(bigScreen, 900);
+  };
+  if (canShowBig && localStorage.role && !document.getElementById('wl')) { setTimeout(bigScreen, 700); }
   return;
 
 
