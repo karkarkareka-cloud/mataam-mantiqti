@@ -9,7 +9,7 @@
         location.reload();
       });
       window.addEventListener('load', function(){
-        navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(function(reg){
+        navigator.serviceWorker.register('sw.js?v=3', {updateViaCache:'none'}).then(function(reg){
           function check(){ try{ reg.update() }catch(e){} }
           check();
           setTimeout(check, 4000);
@@ -103,12 +103,12 @@
       if(pr){ try{ pr.prompt(); }catch(e){} try{ pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} } }).catch(function(){}); }catch(e){} }
       if(st){ st.style.display='block'; try{ st.scrollIntoView({behavior:'smooth',block:'nearest'}) }catch(e){} }
     };
-    document.getElementById('instbigx').onclick=function(){ s2('rideInstBigSeen',String(Date.now())); d.remove(); };
+    document.getElementById('instbigx').onclick=function(){ s2('rideInstSeen2',String(Date.now())); d.remove(); };
     window.addEventListener('appinstalled',function(){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} });
   }
   window.__bigInstallScreen=bigScreen;
-  var seenBig=+(g2('rideInstBigSeen')||0);
-  if (!(seenBig && (Date.now()-seenBig) < 3*864e5) && !/[?&]instskip=1/.test(location.search)){
+  var seenBig=+(g2('rideInstSeen2')||0);
+  if (!(seenBig && (Date.now()-seenBig) < 1*864e5) && !/[?&]instskip=1/.test(location.search)){
     window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip=e; });
     setTimeout(bigScreen, 700);
   }
