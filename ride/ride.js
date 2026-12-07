@@ -198,12 +198,13 @@ async function loadRef(){if(REF)return REF;
 async function copyRef(){const t=refLink();try{await navigator.clipboard.writeText(t);toast('اتنسخ اللينك ✅')}catch(e){try{const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();toast('اتنسخ اللينك ✅')}catch(x){toast('مقدرتش أنسخ، اختار اللينك بإيدك')}}}
 function shareRef(e){if(e)e.preventDefault();const t='جرّب مشاوير منطقتي — توكتوك وموتوسيكل في دقايق. سجّل بكودي '+((REF&&REF.code)||refCode())+':\n'+refLink();window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
 function refCard(){const c=(REF&&REF.code)||refCode();return `<div class="card ref"><div class="row sp"><b>🎁 كود الإحالة</b><span class="muted">اجيب أصحابك واكسب نقاط</span></div>
-<div class="refcode"><b>${esc(c)}</b><button class="mini" onclick="copyRef()">نسخ اللينك</button></div>
+<div class="refcode"><b id="rcode">${esc(c)}</b><button class="mini" onclick="copyRef()">نسخ اللينك</button></div>
 <div class="refstats"><div><b id="rref">—</b><span>جالك من كودك</span></div><div><b id="rpts">—</b><span>لحد المكافأة</span></div></div>
 <button class="b" onclick="shareRef()">📤 شارك على واتساب</button>
 <div class="muted" id="rnote" style="text-align:center;font-size:11.5px"></div></div>`}
 async function fillRef(){try{const d=await loadRef();const a=document.getElementById('rref'),b=document.getElementById('rpts'),n=document.getElementById('rnote');
  const need=(ME&&ME.role==='driver')?d.needD:d.needC;const reached=d.discount||(need>0&&d.referred>=need);
+ const cd=document.getElementById('rcode');if(cd&&d.code)cd.textContent=d.code;
  if(a)a.textContent=d.referred;if(b)b.textContent=need>0?Math.max(0,need-d.referred):'—';
  if(n){n.textContent=reached?'مبروك، كسبت مكافأة على حسابك 🎉':(need>0?'لسه فاضل '+Math.max(0,need-d.referred)+' لحد ما تكسب مكافأة':'')}}catch(e){}}
 
