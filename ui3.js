@@ -10,8 +10,8 @@
     const stepper=(i,vi)=>{
       if(closed) return '';
       const n=qtyOf(i.id,vi);
-      if(!n) return `<button class="t3add" onclick="add('${i.id}',${vi},1)">+</button>`;
-      return `<div class="t3qty"><button onclick="add('${i.id}',${vi},-1)">−</button><b>${n}</b><button onclick="add('${i.id}',${vi},1)">+</button></div>`;
+      const minus = n ? `<button onclick="add('${i.id}',${vi},-1)">−</button>` : `<button disabled>−</button>`;
+      return `<div class="t3qty">${minus}<b>${n}</b><button onclick="add('${i.id}',${vi},1)">+</button></div>`;
     };
     const fee=feeFor(r,area);
     const pills=[];
