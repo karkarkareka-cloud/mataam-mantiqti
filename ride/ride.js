@@ -71,7 +71,7 @@ try{await rpc('rd_signup_profile',{p_name:nm,p_phone:c.p,p_role:rl,p_vehicle:$('
 async function logout(){await sb.auth.signOut();clearInterval(timer);stopWatch();ME=null;location.reload()}
 /* ---------- boot ---------- */
 async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){$('#main').style.display='none';return authUI('login')}
-try{PR=Object.assign(PR,await rpc('rd_prices'));try{const ar=await rpc('rd_areas');if(ar&&ar.length)AREAS=ar.map(a=>({name:a.name,lat:a.lat,lng:a.lng,r:+a.radius_km}))}catch(e){}ME=await rpc('rd_me')}catch(e){return authUI('login')}
+try{PR=Object.assign(PR,await rpc('rd_prices'));try{const ar=await rpc('rd_areas');if(ar&&ar.length)AREAS=ar.map(a=>({name:a.name,lat:a.lat,lng:a.lng,r:+a.radius_km}))}catch(e){}ME=await rpc('rd_me');try{const rf=localStorage.getItem('rideRef');if(rf){const rr=await sb.rpc('rd_ref_claim',{p_code:rf});if(rr&&!rr.error){const dd=rr.data||{};if(dd.ok!==false)localStorage.removeItem('rideRef')}}}catch(e){}}catch(e){return authUI('login')}
 if(!ME)return showAuth(`<div class="pad"><h2>كمّل بياناتك</h2><input id="nm" placeholder="الاسم"><select id="rl" onchange="roleCh()"><option value="rider">أنا راكب</option><option value="driver" ${DRV?'selected':''}>أنا سواق</option></select><div id="dv" style="display:${DRV?'block':'none'}"><select id="vh"><option value="tuk">توكتوك</option><option value="moto">موتوسيكل</option></select><input id="pl" placeholder="رقم اللوحة"></div><button class="b" onclick="completeProf()">تمام</button><div id="am" class="warn"></div></div>`);
 $('#auth').style.display='none';$('#auth').innerHTML='';$('#main').style.display='flex';$('#hdu').textContent=ME.name;initMap();VIEW='home';nav();
 clearInterval(timer);timer=setInterval(tick,3500);tick();if(ME.role==='driver'&&ME.online)startWatch()}
@@ -173,18 +173,25 @@ let REF=null;
 const refCode=()=>{const id=String((ME&&(ME.id||ME.phone))||'x');let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return 'K'+h.toString(36).toUpperCase().slice(0,5).padStart(5,'0')};
 const refLink=()=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('ref',(REF&&REF.code)||refCode());return u.toString()};
 async function loadRef(){if(REF)return REF;
- const d={code:null,referred:0,points:0,needC:10,valC:30,needD:10,valD:30,commFixed:2,commOn:false};
- try{const r=await sb.from('ride_settings').select('*').limit(1);const row=r&&r.data&&r.data[0];
-  if(row){const n=(v,k)=>v==null?k:+v;
-   d.needC=n(row.customer_referrals_required,d.needC);d.valC=n(row.customer_discount_value,d.valC);
-   d.needD=n(row.driver_referrals_required,d.needD);d.valD=n(row.driver_bonus_value,d.valD);
-   d.commFixed=n(row.commission_fixed,d.commFixed);d.commOn=!!row.commission_enabled}}catch(e){}
- const uid=(ME&&ME.id)||null;
- if(uid){
-  try{const r=await sb.from('ride_referrals').select('code').eq('user_id',uid).limit(1);if(r&&r.data&&r.data[0]&&r.data[0].code)d.code=r.data[0].code}catch(e){}
-  if(!d.code){try{const r=await sb.rpc('rd_ref_code');const c=r&&r.data;d.code=typeof c==='string'?c:(c&&c.code)||null}catch(e){}}
-  try{const c=await sb.from('ride_referrals').select('id',{count:'exact',head:true}).eq('referred_by',uid);if(c&&c.count!=null)d.referred=c.count}catch(e){}
-  try{const p=await sb.from('ride_points').select('balance').eq('user_id',uid).limit(1);if(p&&p.data&&p.data[0])d.points=+p.data[0].balance||0}catch(e){}
+ const d={code:null,referred:0,points:0,needC:10,valC:30,needD:10,valD:30,commFixed:2,commOn:false,discount:false};
+ let got=false;
+ try{const r=await sb.rpc('rd_ref_me');const x=r&&r.data;if(x&&!r.error){got=true;
+   d.code=x.code||null;d.referred=+(x.referred||0);d.points=+(x.points||0);d.discount=!!x.discount_available;
+   if(x.need!=null)d.needC=+x.need;if(x.value!=null)d.valC=+x.value;
+   if(x.driver_need!=null)d.needD=+x.driver_need;if(x.driver_value!=null)d.valD=+x.driver_value;
+   if(x.commission_fixed!=null)d.commFixed=+x.commission_fixed;if(x.commission_enabled!=null)d.commOn=!!x.commission_enabled;}}catch(e){}
+ if(!got){
+  try{const r=await sb.from('ride_settings').select('*').limit(1);const row=r&&r.data&&r.data[0];
+   if(row){const n=(v,k)=>v==null?k:+v;
+    d.needC=n(row.customer_referrals_required,d.needC);d.valC=n(row.customer_discount_value,d.valC);
+    d.needD=n(row.driver_referrals_required,d.needD);d.valD=n(row.driver_bonus_value,d.valD);
+    d.commFixed=n(row.commission_fixed,d.commFixed);d.commOn=!!row.commission_enabled}}catch(e){}
+  const uid=(ME&&ME.id)||null;
+  if(uid){
+   try{const r=await sb.from('ride_referrals').select('code').eq('user_id',uid).limit(1);if(r&&r.data&&r.data[0]&&r.data[0].code)d.code=r.data[0].code}catch(e){}
+   try{const c=await sb.from('ride_referrals').select('id',{count:'exact',head:true}).eq('referred_by',uid);if(c&&c.count!=null)d.referred=c.count}catch(e){}
+   try{const p=await sb.from('ride_points').select('balance').eq('user_id',uid).limit(1);if(p&&p.data&&p.data[0])d.points=+p.data[0].balance||0}catch(e){}
+  }
  }
  if(!d.code)d.code=refCode();
  REF=d;return d}
@@ -197,7 +204,7 @@ function refCard(){const c=(REF&&REF.code)||refCode();return `<div class="card r
 <div class="muted" id="rnote" style="text-align:center;font-size:11.5px"></div></div>`}
 async function fillRef(){try{const d=await loadRef();const a=document.getElementById('rref'),b=document.getElementById('rpts'),n=document.getElementById('rnote');
  if(a)a.textContent=d.referred;if(b)b.textContent=d.points;
- if(n){const need=(ME&&ME.role==='driver')?d.needD:d.needC;const reached=need>0&&d.referred>=need;
+ if(n){const need=(ME&&ME.role==='driver')?d.needD:d.needC;const reached=d.discount||(need>0&&d.referred>=need);
   n.textContent=reached?'مبروك، كسبت مكافأة على حسابك':(need>0?'لسه فاضل '+Math.max(0,need-d.referred)+' لحد ما تكسب مكافأة':'')}}catch(e){}}
 
 function accountView(){sheet(`<h3>👤 ${esc(ME.name)}</h3><div class="card">📱 ${esc(ME.phone)}<br>${ME.role==='driver'?'سواق · '+VN[ME.vehicle]+' · لوحة '+esc(ME.plate||''):'راكب'}${ME.rating?'<br>⭐ '+ME.rating+' ('+ME.rating_n+' تقييم)':''}</div>
