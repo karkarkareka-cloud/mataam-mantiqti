@@ -78,7 +78,8 @@ ${free?'':`<div class="card pad"><div class="row"><span>المجموع</span><b>
 <button onclick="toCheckout()">متابعة للطلب</button> <button class="sec" onclick="clearCart()">إفراغ السلة</button>`}
 function cq(k,d){const l=cart.lines[k];l.qty+=d;if(l.qty<=0)delete cart.lines[k];if(!count())cart.rid=null;save();go('cart')}
 function clearCart(){cart={rid:null,rname:'',fee:0,min:0,lines:{}};save();go('cart')}
-function toCheckout(){if(!cart.lines.free&&cart.min&&sub()<cart.min){alert('أقل طلب '+cart.min+' ج');return}go('checkout')}
+function toCheckout(){if(!window.__auth){needLogin();return}if(!cart.lines.free&&cart.min&&sub()<cart.min){alert('أقل طلب '+cart.min+' ج');return}go('checkout')}
+function needLogin(){try{alert('محتاج تسجل حسابك الأول عشان تكمل الطلب.')}catch(e){}localStorage.role='customer';custHome()}
 async function applyPromo(){const c=$('#pc').value.trim(),ph=normPhone($('#ph').value.trim())||$('#ph').value.trim();if(!c)return;if(!ph){$('#pm').textContent='اكتب رقم موبايلك الأول عشان نتأكد إن الكود ينفع.';return}
 const {data,error}=await sb.rpc('promo_check',{p_code:c,p_phone:ph});if(error||data!=='ok'){$('#pm').innerHTML='<span class="warn">'+esc(error?'حصلت مشكلة، جرّب تاني.':data)+'</span>';return}
 const nm=$('#nm').value,ad=$('#ad').value;cart.promo=c;save();checkout();$('#ph').value=ph;$('#nm').value=nm;$('#ad').value=ad}
@@ -183,19 +184,18 @@ function wPhone(){$('#wf').innerHTML=`<input id="wn" placeholder="اسمك" valu
 function wSave(){const n=$('#wn').value.trim();let p=$('#wp').value.trim();if(!n||!p){alert('اكتب اسمك ورقم موبايلك');return}p=normPhone(p);if(!p){alert('رقم الموبايل مش صحيح');return}localStorage.nm=n;localStorage.ph=p;wClose()}
 async function wGoogle(){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname.replace(/[^/]*$/,'')}});if(error)alert('مقدرناش نفتح تسجيل جوجل، جرّب تاني أو كمّل برقم موبايلك')}
 function gUser(u){if(!u||!u.email||(u.app_metadata&&u.app_metadata.provider!=='google'))return;const m=u.user_metadata||{};if(!localStorage.nm)localStorage.nm=m.full_name||m.name||u.email.split('@')[0];localStorage.em=u.email;if(!localStorage.welcomed){wClose()}}
-sb.auth.getSession().then(({data})=>{if(data&&data.session)gUser(data.session.user)});sb.auth.onAuthStateChange((ev,ss)=>{if(ss)gUser(ss.user)});
+sb.auth.getSession().then(({data})=>{window.__auth=!!(data&&data.session);if(data&&data.session)gUser(data.session.user)});sb.auth.onAuthStateChange((ev,ss)=>{window.__auth=!!ss;if(ss)gUser(ss.user)});
 function wClose(){localStorage.welcomed='1';clearInterval(window.__wt);const e=$('#wl');if(e)e.remove();if(!localStorage.role)localStorage.role='customer'}
 function roleChooser(){const o0=$('#wl');if(o0)o0.remove();const d=document.createElement('div');d.id='wl';
 d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" style="background-image:url('${u}')"></div>`).join('')}</div><div class="wsh"></div>
 <div class="wc"><div class="wlogo">🍽️</div><h1>أهلا بيك</h1><p>اختار دورك وكمّل. تقدر تغيّره بعدين من زرار "الدور" فوق.</p>
 <button class="wb" onclick="setRole('customer')">🛍️ عميل<br><small>اطلب أكل لحد بيتك</small></button>
-<div style="margin:10px 0 4px;font-size:13.5px;opacity:.95;text-align:center">مش عايز تسجل دلوقتي؟ <b style="text-decoration:underline;cursor:pointer" onclick="wClose()">تصفّح كضيف</b></div>
 <button class="wb" style="background:#0f766e" onclick="setRole('driver')">🛵 مندوب توصيل<br><small>سجّل بياناتك وصورة البطاقة واشتغل معانا</small></button>
 <button class="wb" style="background:#7c2d12" onclick="setRole('restaurant')">🍴 مطعم<br><small>ادخل على لوحة المطعم</small></button></div>`;document.body.appendChild(d);wSlides()}
 function setRole(r){if(r==='driver'){localStorage.role=r;location.href='driver.html';return}if(r==='restaurant'){localStorage.role=r;location.href='restaurant.html';return}localStorage.role='customer';custGate()}
 function custGate(){sb.auth.getSession().then(function(res){var ss=res&&res.data&&res.data.session;if(ss){wClose();return}custHome()}).catch(function(){custHome()})}
 function custHome(){var d=$('#wl');if(!d){d=document.createElement('div');d.id='wl';document.body.appendChild(d)}
-d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">🛍️</div><h1>حساب العميل</h1><p>سجّل مرة واحدة برقم موبايلك، وبعد كده أي دخول بالرقم والباسورد.</p><button class="wb" onclick="custForm(1)">حساب جديد</button><button class="wb ghost" onclick="custForm(0)">عندي حساب — دخول</button><div style="margin-top:12px;font-size:13px;opacity:.92;text-align:center"><b style="text-decoration:underline;cursor:pointer" onclick="wClose()">تصفّح كضيف</b></div></div>';wSlides()}
+d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">🛍️</div><h1>حساب العميل</h1><p>سجّل مرة واحدة برقم موبايلك، وبعد كده أي دخول بالرقم والباسورد.</p><button class="wb" onclick="custForm(1)">حساب جديد</button><button class="wb ghost" onclick="custForm(0)">عندي حساب — دخول</button></div>';wSlides()}
 function custForm(isNew){var d=$('#wl');if(!d)return;
 d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">'+(isNew?'📝':'🔑')+'</div><h1>'+(isNew?'حساب جديد':'تسجيل الدخول')+'</h1>'+
 (isNew?'<input id="cn" placeholder="اسمك" value="'+esc(localStorage.nm||'')+'">':'')+
