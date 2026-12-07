@@ -87,6 +87,7 @@
     if(ios) stepsHtml='<ol style="padding-inline-start:20px;margin:6px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>افتح اللينك في <b>سفاري</b>.</li><li>دوس زرار <b>المشاركة</b> (المربع اللي فيه سهم لفوق).</li><li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li></ol>';
     else if(inapp) stepsHtml='<ol style="padding-inline-start:20px;margin:6px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>دوس <b>⋮</b> فوق يمين.</li><li>اختار <b>«فتح في كروم»</b>.</li><li>دوس <b>«ثبّت التطبيق»</b>.</li></ol>';
     else stepsHtml='<ol style="padding-inline-start:20px;margin:6px 0 0;color:#44403c;font-size:13.5px;line-height:1.8"><li>دوس <b>⋮</b> فوق يمين (أو أيقونة التثبيت في شريط العنوان).</li><li>اختار <b>«تثبيت التطبيق»</b>.</li><li>دوس <b>«تثبيت»</b>.</li></ol>';
+    var pic='<div style="margin:14px 0 2px;padding:12px;background:#fff7ed;border:1px dashed #fdba74;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:14px"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><rect x="4" y="6" width="44" height="40" rx="7" fill="#fff" stroke="#c2410c" stroke-width="2.5"/><circle cx="40" cy="15" r="2.2" fill="#c2410c"/><circle cx="40" cy="22" r="2.2" fill="#c2410c"/><circle cx="40" cy="29" r="2.2" fill="#c2410c"/></svg><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 13h14M13 8l6 5-6 5" fill="none" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="14" width="32" height="26" rx="5" fill="#c2410c"/><rect x="14" y="4" width="16" height="12" rx="3" fill="#ea580c"/></svg></div>';
     var d=document.createElement('div');
     d.id='instbig';
     d.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(28,25,23,.55);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;font-family:system-ui,sans-serif';
@@ -94,7 +95,7 @@
       +'<div style="width:72px;height:72px;margin:0 auto 10px;border-radius:18px;overflow:hidden;background:#fff7ed;display:flex;align-items:center;justify-content:center"><img src="icon.svg" width="72" height="72" alt="" style="display:block;width:72px;height:72px"></div>'
       +'<h2 style="margin:0 0 14px;font-size:20px;color:#1c1917">'+name+'</h2>'
       +'<button id="instbiggo" style="width:100%;background:#c2410c;color:#fff;border:0;border-radius:14px;padding:15px;font:800 16px system-ui;cursor:pointer">ثبّت التطبيق</button>'
-      +'<div id="instbigsteps" style="display:none;text-align:right">'+stepsHtml+'</div>'
+      +'<div id="instbigsteps" style="display:none;text-align:right">'+pic+stepsHtml+'</div>'
       +'<button id="instbigx" style="margin-top:14px;background:transparent;border:0;color:#a8a29e;font:600 13px system-ui;cursor:pointer">متابعة من غير تثبيت</button>'
       +'</div>';
     document.body.appendChild(d);
@@ -102,15 +103,16 @@
     document.getElementById('instbiggo').onclick=function(){
       var st=document.getElementById('instbigsteps');
       var pr=window.__bip;
+      if(!pr&&st){ st.style.display='block' }
       if(pr){ try{ pr.prompt(); }catch(e){} try{ pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} } }).catch(function(){}); }catch(e){} }
       if(st){ st.style.display='block' }
     };
-    document.getElementById('instbigx').onclick=function(){ s2('rideInstSeen2',String(Date.now())); d.remove(); };
+    document.getElementById('instbigx').onclick=function(){ try{ sessionStorage.setItem('rideInstSkip','1') }catch(e){} d.remove(); };
     window.addEventListener('appinstalled',function(){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} });
   }
   window.__bigInstallScreen=bigScreen;
-  var seenBig=+(g2('rideInstSeen2')||0);
-  if (!(seenBig && (Date.now()-seenBig) < 1*864e5) && !/[?&]instskip=1/.test(location.search)){
+  var skipBig=false; try{ skipBig = sessionStorage.getItem('rideInstSkip')==='1' }catch(e){}
+  if (!skipBig && !/[?&]instskip=1/.test(location.search)){
     window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip=e; });
     setTimeout(bigScreen, 700);
   }
