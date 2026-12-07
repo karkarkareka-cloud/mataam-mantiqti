@@ -70,6 +70,7 @@
     try{
       var mf=document.querySelector('link[rel="manifest"]');
       var h=mf?(mf.getAttribute('href')||''):'';
+      if(/mashawer|surge\.sh|netlify\.app/.test(location.hostname)) return 'مشاوير منطقتي';
       if(/restaurant/.test(h)) return 'لوحة المطعم';
       if(/ride/.test(h)||/\/ride\//.test(location.pathname)) return 'مشاوير منطقتي';
       if(/driver/.test(h)) return 'لوحة المندوب';
