@@ -1,5 +1,5 @@
 // Service worker للمشاوير: فتح تاني فوري + تحديث آمن + أوفلاين
-const VER = 'ride-sw-2026-12-07-11';
+const VER = 'ride-sw-2026-12-07-14';
 const META = 'ride-meta', SHELL = 'ride-shell', STATIC = 'ride-static';
 const CORE = ['./','./index.html','./style.css?v=24','./ride.js?v=36','./mapgl.js?v=5','./ads.js?v=3','./install.js?v=5','./config.js','./manifest.json','./icon.svg'];
 
