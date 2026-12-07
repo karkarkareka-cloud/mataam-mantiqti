@@ -1,5 +1,24 @@
 (function(){
-  try{ if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.getRegistration().then(function(r){ if(!r) navigator.serviceWorker.register('sw.js').catch(function(){}) }).catch(function(){}) }); } }catch(e){}
+  try{
+    if('serviceWorker' in navigator){
+      var swHadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function(){
+        if(!swHadController) return;
+        try{ if(sessionStorage.getItem('swReload')==='1') return; sessionStorage.setItem('swReload','1'); }catch(e){}
+        setTimeout(function(){ try{ sessionStorage.removeItem('swReload') }catch(e){} }, 15000);
+        location.reload();
+      });
+      window.addEventListener('load', function(){
+        navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(function(reg){
+          function check(){ try{ reg.update() }catch(e){} }
+          check();
+          setTimeout(check, 4000);
+          document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible') check(); });
+          setInterval(check, 60*60*1000);
+        }).catch(function(){});
+      });
+    }
+  }catch(e){}
 
   function isInApp(ua){
     ua = ua || navigator.userAgent || '';
