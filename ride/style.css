@@ -159,3 +159,21 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px
 .bot .cta .b{margin:0;padding:13px 10px;font-size:15px;white-space:nowrap}
 .stop{margin:6px 0}
 .veh{margin:8px 0}
+
+.stop2{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #f1f3f6;border-radius:16px;padding:8px 10px;margin:4px 0 6px}
+.stop2 .lns{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:10px}
+.stop2 .dot{width:8px;height:8px;border-radius:50%;background:#111827}
+.stop2 .dot.o{background:#fff;border:2.5px solid var(--brand);border-radius:2px}
+.stop2 .ln{width:2px;height:14px;background:repeating-linear-gradient(#d5d9e0 0 3px,transparent 3px 6px)}
+.stop2 .txt{flex:1;min-width:0}
+.stop2 .txt b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop2 .txt span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.stop2 .mini{flex:none;border:0;background:#f4f6f8;color:var(--ink2);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer}
+.pax2{display:flex;align-items:center;gap:5px;background:#f7f8fa;border-radius:12px;padding:4px 5px;flex:none}
+.pax2 button{width:26px;height:26px;border:0;border-radius:50%;background:#fff;font-size:15px;font-weight:700;box-shadow:0 1px 4px rgba(16,24,40,.12);cursor:pointer}
+.pax2 b{font-size:14px;min-width:12px;text-align:center}
+.bot{gap:8px}
+.bot .cta{flex:1 1 auto;min-width:0}
+.bot .cta .b{width:100%;overflow:hidden;text-overflow:ellipsis}
+.veh div{gap:6px}
+.veh .muted{font-size:11.5px}
