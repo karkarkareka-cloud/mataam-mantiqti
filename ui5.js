@@ -20,7 +20,7 @@
       ${cart.fee&&PROMO_ON?`<div class="t5card t5promo">
         <div class="t5prow"><input id="pc" placeholder="كود خصم (اختياري)" value="${esc(cart.promo||'')}" ${cart.promo?'disabled':''}>${cart.promo?'<button class="t5sec" onclick="cart.promo=null;save();checkout()">شيل الكود</button>':'<button class="t5sec" onclick="applyPromo()">تطبيق</button>'}</div>
         <div id="pm" class="t5muted">${cart.promo?'✅ كود الخصم متفعّل: توصيل مجاني':''}</div>
-      </div>`:''}`}
+      </div>`:''}<div class="t5card"><h3>طلب خاص</h3><textarea id="sp" rows="2" placeholder="اكتب أي حاجة عايزها ومش في المنيو (اختياري)"></textarea></div>`}
       <div id="ckmsg" class="t5msg" style="display:none"></div>
       <div class="t5card">
         <h3>بيانات التوصيل</h3>
