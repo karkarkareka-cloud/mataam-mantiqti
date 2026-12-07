@@ -210,6 +210,8 @@ d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+
 '<div id="cerr" class="t5msg" style="display:none"></div>'+
 '<button class="wb" onclick="custEnter()">ابدأ الطلب</button>'+
 '<button class="wb ghost" onclick="custPwForm(1)">عندي باسورد — دخول</button></div>';wSlides()}
+function custExists(){var d=$('#wl');if(!d){d=document.createElement('div');d.id='wl';document.body.appendChild(d)}
+d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">🔒</div><h1>الرقم ده عليه حساب</h1><p>الرقم ده متسجل قبل كده على جهاز تاني. لو ده جهازك، دخّل بالباسورد اللي حطيته. ولو مش فاكره، اضغط «مش قادر أدخل».</p><button class="wb" onclick="custPwForm(1)">عندي باسورد</button><button class="wb ghost" onclick="cantEnter()">مش قادر أدخل</button><button class="wb ghost" onclick="custForm(1)">رجوع للبيانات</button></div>';wSlides()}
 function custPwForm(isLogin){var d=$('#wl');if(!d){d=document.createElement('div');d.id='wl';document.body.appendChild(d)}
 d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">🔑</div><h1>دخول بالباسورد</h1><p>ده الباسورد اللي انت حطيته لحسابك.</p>'+
 '<input id="cp" type="tel" inputmode="tel" placeholder="رقم موبايلك" value="'+esc(localStorage.ph||'')+'">'+
@@ -232,9 +234,9 @@ async function custEnter(){
  if(!r.error){localStorage.nm=n;localStorage.ph=p;localStorage.ad=ad;var u=r.data&&r.data.user;if(u&&u.user_metadata&&u.user_metadata.address)localStorage.ad=u.user_metadata.address;wClose();return}
  var sg=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n,phone:p,address:ad}}});
  if(sg.error){
-  if(/registered|already/i.test(sg.error.message||'')){cErr('الرقم ده عليه حساب مسجل قبل كده من جهاز تاني. لو ده جهازك، اضغط «مش قادر أدخل» تحت عشان تعرف الحل. ولو انت اللي حاطط باسورد، ادخل بيه من «عندي باسورد».');return}
+  if(/registered|already/i.test(sg.error.message||'')){custExists();return}
   cErr('مش قادرين نعملك حساب دلوقتي. جرّب تاني.');return}
- if(!sg.data.session){var r2=await sb.auth.signInWithPassword({email:em,password:pw});if(r2.error){cErr('الرقم ده عليه حساب قبل كده. لو ده جهازك، اضغط «مش قادر أدخل» تحت. ولو انت حاطط باسورد، ادخل بيه من «عندي باسورد».');return}}
+ if(!sg.data.session){var r2=await sb.auth.signInWithPassword({email:em,password:pw});if(r2.error){custExists();return}}
  localStorage.nm=n;localStorage.ph=p;localStorage.ad=ad;wClose();
 }
 async function custPwLogin(){
