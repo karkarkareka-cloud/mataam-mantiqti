@@ -20,7 +20,7 @@ const pic=(u,e)=>u?`<img src="${esc(u)}" loading="lazy" alt="">`:e;
 let RR={};const rate=r=>RR[r.id]?'⭐ '+RR[r.id].avg_stars+' ('+RR[r.id].n+')':'';
 async function loadAll(){return await Promise.all([sb.from('restaurants').select('*').order('name'),sb.from('offers').select('*').eq('active',true).order('created_at',{ascending:false}),sb.rpc('rest_ratings'),sb.from('menu_items').select('restaurant_id,name')])}
 async function init(){let a,b,c,d,hit=false;try{const k=JSON.parse(sessionStorage.mkCache||'null');if(k&&Date.now()-k.t<60000){[a,b,c,d]=k.v;hit=true}}catch(e){}if(!hit){[a,b,c,d]=await loadAll();if(a.error){await new Promise(r=>setTimeout(r,1500));[a,b,c,d]=await loadAll()}if(!a.error){try{sessionStorage.mkCache=JSON.stringify({t:Date.now(),v:[a,b,c,d]})}catch(e){}}}IT={};((d&&d.data)||[]).forEach(x=>{(IT[x.restaurant_id]=IT[x.restaurant_id]||[]).push(x.name)});RR={};((c&&c.data)||[]).forEach(x=>RR[x.restaurant_id]=x);
-if(a.error){$('#app').innerHTML='حصلت مشكلة في التحميل، جرّب تاني.';return}rests=a.data;offers=(b.data||[]).sort((x,y)=>(x.sort_order||0)-(y.sort_order||0));try{const pe=await sb.rpc('promo_active');PROMO_ON=((pe&&pe.data)||0)>0}catch(x){PROMO_ON=false}if(!PROMO_ON&&cart.promo){cart.promo=null;save()}go('home');{const rp=new URLSearchParams(location.search).get('r');if(rp&&rests.find(x=>x.id===rp))openR(rp)}}
+if(a.error){$('#app').innerHTML='حصلت مشكلة في التحميل، جرّب تاني.';return}rests=a.data;offers=(b.data||[]).filter(o=>o.active!==false&&o.approved!==false&&(!o.starts_at||new Date(o.starts_at)<=new Date())&&(!o.ends_at||new Date(o.ends_at+'T23:59:59')>=new Date())).sort((x,y)=>((x.owner_email?1:0)-(y.owner_email?1:0))||((x.sort_order||0)-(y.sort_order||0)));try{const pe=await sb.rpc('promo_active');PROMO_ON=((pe&&pe.data)||0)>0}catch(x){PROMO_ON=false}if(!PROMO_ON&&cart.promo){cart.promo=null;save()}go('home');{const rp=new URLSearchParams(location.search).get('r');if(rp&&rests.find(x=>x.id===rp))openR(rp)}}
 function go(v){if(window.__tk){clearInterval(window.__tk);window.__tk=null}view=v;window.__view=v;({home,rest:menu,cart:cartV,checkout,orders,help:helpV})[v]();nav();bar();window.scrollTo(0,0)}
 function nav(){$('#nav').innerHTML=[['home','🏠','الرئيسية'],['orders','🧾','طلباتي'],['help','☎️','خدمة العملاء'],['cart','🛒','السلة'+(count()?' ('+count()+')':'')]].map(([k,i,t])=>`<button class="${view===k||(k==='home'&&view==='rest')||(k==='cart'&&view==='checkout')?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('')}
 function bar(){$('#bar').innerHTML=count()&&view==='rest'?`<div class="cartbar" onclick="go('cart')"><span>🛒 أكمل الطلب (${count()})</span><b>${cart.lines.free?'طلب مكتوب':sub()+' ج'}</b></div>`:''}
@@ -45,7 +45,7 @@ function setFl(k){if(k==='near'){if(FL.near){FL.near=false;home();return}if(!nav
 function filt(){const qq=(q||'').trim();const out=rests.filter(r=>(!area||r.area===area)&&(!FL.open||!isClosed(r))&&(!FL.free||feeFor(r,area)===0)&&(!FL.fav||isFav(r.id))&&(qq?(r.name+' '+(r.kind||'')+' '+(IT[r.id]||[]).join(' ')).includes(qq):inSec(r)&&(!cat||kinds(r).includes(cat))));if(FL.near&&NEAR)out.sort((a,b)=>distOf(a)-distOf(b));else if(FL.top)out.sort((a,b)=>((RR[b.id]?+RR[b.id].avg_stars:0)-(RR[a.id]?+RR[a.id].avg_stars:0)));return out}
 function home(){const as=Object.entries(AREAS);const inArea=rests.filter(r=>inSec(r)&&(!area||r.area===area));const cc={};inArea.forEach(r=>kinds(r).forEach(k=>cc[k]=(cc[k]||0)+1));const cs=Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x[0]);
 let lo=null;try{lo=JSON.parse(localStorage.lastOrd||'null')}catch(e){}if(lo&&!rests.find(x=>x.id===lo.rid))lo=null;
-$('#app').innerHTML=`${lo?`<div class="card pad row"><span>🔁 آخر طلب: <b>${esc(lo.rname)}</b></span><button onclick='reorder(${JSON.stringify(lo.rid)},${JSON.stringify(JSON.stringify(lo.items))})'>اطلب تاني</button></div>`:''}${offers.length?`<div class="offers" id="ofs">${offers.map(o=>`<div class="offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.65),rgba(0,0,0,.1)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.restaurant_id?`openR('${o.restaurant_id}','${o.id}')`:''}"><b>${esc(o.title)}</b>${esc(o.subtitle||'')}${o.restaurant_id?'<span class="ofgo">اطلب العرض ←</span>':''}</div>`).join('')}</div><div class="dots" id="dts">${offers.map(()=>'<i></i>').join('')}</div>`:''}
+$('#app').innerHTML=`${lo?`<div class="card pad row"><span>🔁 آخر طلب: <b>${esc(lo.rname)}</b></span><button onclick='reorder(${JSON.stringify(lo.rid)},${JSON.stringify(JSON.stringify(lo.items))})'>اطلب تاني</button></div>`:''}${offers.length?`<div class="offers" id="ofs">${offers.map(o=>`<div class="offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.65),rgba(0,0,0,.1)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.restaurant_id?`offerTap('${o.id}')`:''}"><b>${esc(o.title)}</b>${esc(o.subtitle||'')}${o.restaurant_id?'<span class="ofgo">اطلب العرض ←</span>':''}</div>`).join('')}</div><div class="dots" id="dts">${offers.map(()=>'<i></i>').join('')}</div>`:''}
 <div class="secsw"><button class="${mkS==='food'?'on':''}" onclick="setSec('food')">🍽️ مطاعم</button><button class="${mkS==='market'?'on':''}" onclick="setSec('market')">🛒 ماركت</button></div><div class="chips"><button class="chip ${!area?'on':''}" onclick="setArea('')">كل المناطق</button>${as.map(([k,v])=>`<button class="chip ${area===k?'on':''}" onclick="setArea('${k}')">${v}</button>`).join('')}</div>
 <form role="search" class="srch" action="javascript:void(0)" onsubmit="return searchGo(event)"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 ابحث عن مطعم _ ماركت _ منتج" value="${esc(q)}" oninput="q=this.value;window.list()"></form>
 <div class="fchips">${[['open','🟢 مفتوح دلوقتي'],...(rests.some(r=>feeFor(r,area)===0)?[['free','🚚 توصيل مجاني']]:[]),['near','📍 الأقرب ليك'],['top','⭐ الأعلى تقييم'],['fav','❤️ المفضلة']].map(([k,t])=>`<button class="chip ${FL[k]?'on':''}" onclick="setFl('${k}')">${t}</button>`).join('')}</div>
@@ -58,13 +58,28 @@ function setArea(a){area=a;cat='';localStorage.area=a;home()}
 function setCat(k){cat=cat===k?'':k;home()}
 let curOffer=null;
 async function openR(id,oid){curOffer=oid?offers.find(o=>o.id===oid)||null:null;cur=rests.find(r=>r.id===id);if(!cur)return;const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',id).order('name');items=data||[];sec='';go('rest')}
+function offerTap(oid){const o=offers.find(x=>x.id===oid);if(!o)return;offerOrder(o)}
+async function offerOrder(o){
+ if(!o||!o.restaurant_id){notify('العرض ده مش مربوط بمطعم لسه');return}
+ const r=rests.find(x=>x.id===o.restaurant_id);
+ if(!r){notify('المطعم مش متاح دلوقتي');return}
+ const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',o.restaurant_id);
+ const list=data||[];const it=o.item_id?list.find(i=>i.id===o.item_id):null;
+ if(!it||!it.available||isClosed(r)){openR(o.restaurant_id,o.id);notify(it&&!it.available?'العرض ده خلص دلوقتي — دي منيو المطعم':'العرض ده مش متاح دلوقتي — دي منيو المطعم');return}
+ cur=r;items=list;sec='';
+ cart={rid:r.id,rname:r.name,fee:feeFor(r,area)||0,min:num(r.min_order)||0,lines:{}};
+ const k=it.id+'|-1';
+ cart.lines[k]={id:it.id,vi:-1,name:it.name,price:(o.price!=null?Number(o.price):Number(it.price)),qty:1,sample:it.is_sample};
+ save();nav();bar();
+ if(window.__auth){go('checkout')}else{go('cart');notify('العرض في سلتك — كمّل الطلب عشان يتبعت')}
+}
 function menu(){const r=cur;const groups={};items.forEach(i=>{(groups[i.section||'الأصناف']=groups[i.section||'الأصناف']||[]).push(i)});const names=Object.keys(groups).sort((a,b)=>(/^إضافات/.test(a)?1:0)-(/^إضافات/.test(b)?1:0));
 const qtyOf=(id,vi)=>cart.rid===r.id?(cart.lines[id+'|'+vi]?.qty||0):0;
 const closed=isClosed(r);const ctl=(i,vi)=>closed?'':`<div class="qty"><button class="sec" onclick="add('${i.id}',${vi},-1)">−</button><b>${qtyOf(i.id,vi)}</b><button onclick="add('${i.id}',${vi},1)">+</button></div>`;
 $('#app').innerHTML=`<div class="hero">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}<button class="back sec" onclick="go('home')">رجوع →</button></div>
 <div class="row" style="margin-top:10px"><div class="logo">${pic(r.logo_url,'🍴')}</div><div style="flex:1"><h2 style="margin:0">${esc(r.name)}</h2><div class="muted">${esc(r.kind||'')} · ${AREAS[r.area]||''}</div></div></div>
 <div class="meta" style="font-size:13px">${info(r)}</div>
-${curOffer&&curOffer.restaurant_id===r.id?`<div class="offer" style="margin:8px 0;cursor:default;min-height:0"><b>🎁 ${esc(curOffer.title)}</b>${esc(curOffer.subtitle||'')}</div>`:''}
+${curOffer&&curOffer.restaurant_id===r.id?`<div class="offer" style="margin:8px 0;cursor:pointer;min-height:0" onclick="offerTap('${curOffer.id}')"><b>🎁 ${esc(curOffer.title)}</b>${esc(curOffer.subtitle||'')}</div>`:''}
 ${closed?`<div class="warn" style="background:#fee2e2;color:#991b1b">🔴 المطعم مقفول دلوقتي ومش بيستقبل طلبات.${r.is_open!==false&&r.open_time?' بيفتح الساعة '+t12(r.open_time)+'.':' جرّب بعدين.'}</div>`:''}${infoSet(r)?'':'<div class="warn">بيانات التوصيل لسه ما اتحددتش لمطعم ده. اتأكد من المطعم بالتليفون قبل الطلب.</div>'}<div style="margin:8px 0">${(r.phones||[]).map(p=>`<a class="btn sec" href="tel:${p}">📞 ${p}</a>`).join(' ')}</div>
 ${items.length?`<div class="secbar chips">${names.map((n,k)=>`<button class="chip" onclick="document.getElementById('s${k}').scrollIntoView({behavior:'smooth',block:'start'})">${esc(n)}</button>`).join('')}</div>
 ${names.map((n,k)=>`<h3 id="s${k}" style="margin:14px 4px 4px;scroll-margin-top:100px">${esc(n)}</h3><div class="card">${groups[n].map(i=>{const v=Array.isArray(i.variants)&&i.variants.length?i.variants:null;return `<div class="item" style="${v?'align-items:flex-start':''}"><div style="flex:1"><b>${esc(i.name)}</b> ${i.is_sample?'<span class="tag">عينة</span>':''}<div class="muted">${esc(i.description||'')}</div>${v?v.map((x,vi)=>`<div class="row" style="margin-top:6px"><span>${esc(x.n)} · <b>${x.p} ج</b></span>${ctl(i,vi)}</div>`).join(''):`<div class="row" style="margin-top:6px"><b>${i.price} ج</b>${ctl(i,-1)}</div>`}</div>${i.image_url?`<img src="${esc(i.image_url)}" loading="lazy" alt="">`:''}</div>`}).join('')}</div>`).join('')}`
@@ -266,8 +281,14 @@ welcome();
 
 init();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 
-function startAd(){clearInterval(adT);const el=$('#ofs');if(!el||offers.length<2){dot();return}const dot2=()=>{const w=el.firstElementChild.offsetWidth;const i=Math.round(Math.abs(el.scrollLeft)/w);document.querySelectorAll('#dts i').forEach((d,k)=>d.className=k===i?'on':'')};el.addEventListener('scroll',dot2);dot2();
-adT=setInterval(()=>{if(view!=='home'||!document.body.contains(el)){clearInterval(adT);return}const w=el.firstElementChild.offsetWidth;const max=el.scrollWidth-el.clientWidth;const cur=Math.abs(el.scrollLeft);const dir=document.dir==='rtl'||getComputedStyle(el).direction==='rtl'?-1:1;el.scrollTo({left:dir*(cur+w>max+4?0:cur+w),behavior:'smooth'})},6000)}
+function startAd(){clearInterval(adT);const el=$('#ofs');if(!el)return;
+const dot2=()=>{const f=el.firstElementChild;if(!f)return;const w=f.offsetWidth;if(!w)return;const i=Math.round(Math.abs(el.scrollLeft)/w);document.querySelectorAll('#dts i').forEach((d,k)=>d.className=k===i?'on':'')};
+el.addEventListener('scroll',dot2);dot2();
+let paused=false,resumeT=null;
+const pause=()=>{paused=true;clearTimeout(resumeT);resumeT=setTimeout(()=>{paused=false},5000)};
+['touchstart','touchmove','pointerdown','wheel'].forEach(ev=>el.addEventListener(ev,pause,{passive:true}));
+const next=()=>{if(paused)return;if(offers.length<2)return;if(view!=='home'||!document.body.contains(el)){clearInterval(adT);return}const f=el.firstElementChild;if(!f)return;const w=f.offsetWidth;const max=el.scrollWidth-el.clientWidth;const cur=Math.abs(el.scrollLeft);const dir=document.dir==='rtl'||getComputedStyle(el).direction==='rtl'?-1:1;el.scrollTo({left:dir*(cur+w>max+4?0:cur+w),behavior:'smooth'})};
+adT=setInterval(next,5000)}
 function dot(){const d=document.querySelector('#dts i');if(d)d.className='on'}
 
 (function(){const h=document.querySelector('header');if(h&&!$('#rb')&&localStorage.role){const b=document.createElement('button');b.id='rb';b.textContent='👤 حسابي';b.style.cssText='margin-inline-start:auto;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;font-size:13px';b.onclick=()=>{if(localStorage.role==='customer')account();else{localStorage.removeItem('role');roleChooser()}};h.appendChild(b)}if(localStorage.welcomed&&!localStorage.role)roleChooser()})();
