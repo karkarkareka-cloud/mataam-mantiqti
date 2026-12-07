@@ -263,3 +263,9 @@ body,#main{background:#f6f1ea}
 .veh div{min-height:46px}
 .veh{margin:6px 0 4px}
 #sheet{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+
+/* ---------- v23: ممنوع أي سكرول على مستوى الصفحة ---------- */
+html,body{height:100%;width:100%;overflow:hidden;position:fixed;inset:0;overscroll-behavior:none}
+#main{height:100dvh;overflow:hidden;overscroll-behavior:none}
+#sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#auth{height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
