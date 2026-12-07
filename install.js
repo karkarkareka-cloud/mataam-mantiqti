@@ -107,7 +107,7 @@
   }
   window.__bigInstallScreen=bigScreen;
   var seenBig=+(g2('instBigSeen')||0);
-  if (g2(LS_OK2)!=='1' && !(seenBig && (Date.now()-seenBig) < 3*864e5) && !/[?&]instskip=1/.test(location.search)){
+  if (!(seenBig && (Date.now()-seenBig) < 3*864e5) && !/[?&]instskip=1/.test(location.search)){
     window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip=e; });
     setTimeout(bigScreen, 700);
   }
