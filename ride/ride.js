@@ -131,8 +131,8 @@ sh.style.bottom=base+'px';
 const vh=innerHeight||700;const sheetTop=vh-(base+sh.offsetHeight);
 const mb=mp?mp.getBoundingClientRect().bottom:0;
 if(ad){ad.classList.toggle('show',!!ADS_ON);if(ADS_ON){const h=ad.offsetHeight||92;let t=mb+Math.max(6,(sheetTop-mb-h)/2);if(t+h>sheetTop-6)t=sheetTop-h-6;if(t<mb+2)t=mb+2;ad.style.top=Math.round(t)+'px';}}
-if(ch)ch.style.bottom=Math.round(vh-mb+10)+'px';
-if(fb)fb.style.bottom=Math.round(vh-mb+56)+'px';}
+if(ch)ch.style.bottom=Math.round(vh-mb+34)+'px';
+if(fb)fb.style.bottom=Math.round(vh-mb+74)+'px';}
 function mountAds(){const box=document.getElementById('ads');if(!box||!window.ADS||!window.ADS.length)return;
  box.innerHTML=window.ADS.map((a,i)=>`<div class="ad${i===0?' on':''}" style="background:linear-gradient(135deg,${a.from},${a.to})"><div class="ic">${a.icon}</div><div class="tx"><b>${esc(a.title)}</b><span>${esc(a.sub)}</span></div>${a.btn?`<button class="go" type="button" data-go="${a.go||''}" style="color:${a.from}">${esc(a.btn)}</button>`:''}<div class="bar"><i></i></div></div>`).join('');
  box.onclick=function(e){const b=e.target.closest('.go');if(!b)return;const g=b.getAttribute('data-go');if(g==='driver'){location.href='driver.html';return}const dq=document.getElementById('dq');if(dq)dq.focus()};
