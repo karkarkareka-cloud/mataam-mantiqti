@@ -174,7 +174,7 @@ let REF=null;
 const refCode=()=>{const id=String((ME&&(ME.id||ME.phone))||'x');let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return 'K'+h.toString(36).toUpperCase().slice(0,5).padStart(5,'0')};
 const refLink=()=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('ref',(REF&&REF.code)||refCode());return u.toString()};
 async function loadRef(){if(REF)return REF;
- const d={code:null,referred:0,points:0,needC:10,valC:30,needD:10,valD:30,commFixed:2,commOn:false,discount:false};
+ const d={code:null,referred:0,points:0,needC:10,valC:30,needD:10,valD:30,commFixed:2,commOn:false,discount:false,rewardOn:false,bonusOn:false};
  let got=false;
  try{const r=await sb.rpc('rd_ref_me');const x=r&&r.data;if(x&&!r.error){got=true;
    d.code=x.code||null;d.points=+(x.points||0);d.referred=d.points;d.joined=!!x.referred;d.discount=!!x.discount_available;
@@ -194,20 +194,21 @@ async function loadRef(){if(REF)return REF;
    try{const p=await sb.from('ride_points').select('balance').eq('user_id',uid).limit(1);if(p&&p.data&&p.data[0])d.points=+p.data[0].balance||0}catch(e){}
   }
  }
+ try{const s2=await sb.from('ride_settings').select('reward_enabled,driver_bonus_enabled').limit(1);const row2=s2&&s2.data&&s2.data[0];if(row2){d.rewardOn=!!row2.reward_enabled;d.bonusOn=!!row2.driver_bonus_enabled}}catch(e){}
  if(!d.code)d.code=refCode();
  REF=d;return d}
 async function copyRef(){const t=refLink();try{await navigator.clipboard.writeText(t);toast('اتنسخ اللينك ✅')}catch(e){try{const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();toast('اتنسخ اللينك ✅')}catch(x){toast('مقدرتش أنسخ، اختار اللينك بإيدك')}}}
 function shareRef(e){if(e)e.preventDefault();const t='جرّب مشاوير منطقتي — توكتوك وموتوسيكل في دقايق. سجّل بكودي '+((REF&&REF.code)||refCode())+':\n'+refLink();window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank')}
-function refCard(){const c=(REF&&REF.code)||refCode();return `<div class="card ref"><div class="row sp"><b>🎁 كود الإحالة</b><span class="muted">اجيب أصحابك واكسب نقاط</span></div>
+function refCard(){const c=(REF&&REF.code)||refCode();return `<div class="card ref"><div class="row sp"><b>🎁 كود الإحالة</b><span class="muted" id="rsub">اجيب أصحابك واكسب نقاط</span></div>
 <div class="refcode"><b id="rcode">${esc(c)}</b><button class="mini" onclick="copyRef()">نسخ اللينك</button></div>
 <div class="refstats"><div><b id="rref">—</b><span>جالك من كودك</span></div><div><b id="rpts">—</b><span>لحد المكافأة</span></div></div>
 <button class="b" onclick="shareRef()">📤 شارك على واتساب</button>
 <div class="muted" id="rnote" style="text-align:center;font-size:11.5px"></div></div>`}
 async function fillRef(){try{const d=await loadRef();const a=document.getElementById('rref'),b=document.getElementById('rpts'),n=document.getElementById('rnote');
- const need=(ME&&ME.role==='driver')?d.needD:d.needC;const reached=d.discount||(need>0&&d.referred>=need);
+ const isDrv=!!(ME&&ME.role==='driver');const on=isDrv?d.bonusOn:d.rewardOn;const need=isDrv?d.needD:d.needC;const reached=on&&(d.discount||(need>0&&d.referred>=need));
  const cd=document.getElementById('rcode');if(cd&&d.code)cd.textContent=d.code;
  if(a)a.textContent=d.referred;if(b)b.textContent=need>0?Math.max(0,need-d.referred):'—';
- if(n){n.textContent=reached?'مبروك، كسبت مكافأة على حسابك 🎉':(need>0?'لسه فاضل '+Math.max(0,need-d.referred)+' لحد ما تكسب مكافأة':'')}}catch(e){}}
+ const sub=document.getElementById('rsub');if(sub)sub.textContent=on?'اجيب أصحابك واكسب نقاط':'اجيب أصحابك وسجّل إحالاتك';if(n){n.textContent=!on?(need>0?'العدّاد شغّال: '+d.referred+' من '+need+' — المكافأة متوقفة حاليًا':'المكافأة متوقفة حاليًا'):(reached?'مبروك، كسبت مكافأة على حسابك 🎉':(need>0?'لسه فاضل '+Math.max(0,need-d.referred)+' لحد ما تكسب مكافأة':''))}}catch(e){}}
 
 function accountView(){sheet(`<div class="acct">
 <div class="sect"><h4>بياناتي</h4><div class="card me"><div class="me-av">${esc((ME.name||'?').trim().charAt(0))}</div><div class="me-t"><b>${esc(ME.name)}</b><span>📱 ${esc(ME.phone)}</span><div class="me-tags"><span class="tag">${ME.role==='driver'?'سواق · '+VN[ME.vehicle]:'راكب'}</span>${ME.rating?`<span class="tag">⭐ ${ME.rating} · ${ME.rating_n} تقييم</span>`:'<span class="tag">عضو جديد</span>'}</div></div></div></div>
