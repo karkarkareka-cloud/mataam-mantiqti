@@ -234,7 +234,7 @@ async function custEnter(){
  if(sg.error){
   if(/registered|already/i.test(sg.error.message||'')){cErr('الرقم ده عليه حساب مسجل قبل كده من جهاز تاني. لو ده جهازك، اضغط «مش قادر أدخل» تحت عشان تعرف الحل. ولو انت اللي حاطط باسورد، ادخل بيه من «عندي باسورد».');return}
   cErr('مش قادرين نعملك حساب دلوقتي. جرّب تاني.');return}
- if(!sg.data.session){var r2=await sb.auth.signInWithPassword({email:em,password:pw});if(r2.error){cErr('الحساب اتعمل بس محتاج تفعيل. كلّم خدمة العملاء.');return}}
+ if(!sg.data.session){var r2=await sb.auth.signInWithPassword({email:em,password:pw});if(r2.error){cErr('الرقم ده عليه حساب قبل كده. لو ده جهازك، اضغط «مش قادر أدخل» تحت. ولو انت حاطط باسورد، ادخل بيه من «عندي باسورد».');return}}
  localStorage.nm=n;localStorage.ph=p;localStorage.ad=ad;wClose();
 }
 async function custPwLogin(){
