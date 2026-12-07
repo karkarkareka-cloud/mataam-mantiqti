@@ -26,7 +26,7 @@ header{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;rig
 header h1{font-size:15px;margin:0;font-weight:800}
 header a{color:var(--ink2);font-size:12px;text-decoration:none;background:#f3f4f6;padding:6px 11px;border-radius:999px;font-weight:600}
 
-#sheet{position:absolute;left:0;right:0;bottom:0;max-height:68dvh;overflow:auto;z-index:5;
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:72dvh;overflow:auto;z-index:5;
   background:var(--card);border-radius:26px 26px 0 0;padding:8px 14px calc(98px + env(safe-area-inset-bottom));
   box-shadow:0 -14px 44px rgba(16,24,40,.18);scrollbar-width:none;overscroll-behavior:contain}
 #sheet::-webkit-scrollbar{display:none}
