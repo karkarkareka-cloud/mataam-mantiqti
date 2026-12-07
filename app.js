@@ -145,7 +145,7 @@ function keyBox(){const el=$('#keybox');if(!el)return;el.innerHTML=`<b>🔑 كو
 function showKey(){const t=getTok();$('#kshow').innerHTML=`<div dir="ltr" style="font:700 17px monospace;letter-spacing:1px;text-align:center;padding:10px;background:#f5f5f4;border-radius:10px;user-select:all">${fmtTok(t)}</div><button class="sec" onclick="navigator.clipboard&&navigator.clipboard.writeText('${t}').then(()=>alert('اتنسخ'))">نسخ الكود</button>`}
 const OSTEP=[['new','اتعمل'],['accepted','المطعم قبل'],['preparing','بيتحضر'],['ready','جاهز'],['assigned','مع المندوب'],['on_way','في الطريق'],['delivered','اتسلم']];
 function statusBar(st){if(st==='rejected'||st==='cancelled')return '';const i=OSTEP.findIndex(x=>x[0]===st);if(i<0)return '';return '<div style="display:flex;gap:4px;margin:8px 0;direction:rtl">'+OSTEP.map((x,k)=>'<div style="flex:1;text-align:center;font-size:10px;color:'+(k<=i?'#c2410c':'#a8a29e')+'"><div style="height:5px;border-radius:3px;background:'+(k<=i?'#c2410c':'#e7e5e4')+';margin-bottom:3px"></div>'+x[1]+'</div>').join('')+'</div>'}
-async function loadOrders(){const {data,error}=await sb.rpc('my_orders',{p_token:getTok()});window.ORD=data||[];
+async function loadOrders(){const {data,error}=await sb.rpc('my_orders',{p_token:getTok()});window.ORD=data||[];if((data||[]).length&&localStorage.hasPw!=='1')pwHint();
 $('#ol').innerHTML=error?'<div class="warn">حصلت مشكلة، جرّب تاني.</div>':(data||[]).length?data.map(o=>`<div class="card pad"><div class="row"><b>${esc(o.restaurant_name)}</b><span class="tag">${ST[o.status]||o.status}</span></div><div class="muted">${new Date(o.created_at).toLocaleString('ar-EG-u-nu-latn')}</div>${statusBar(o.status)}
 <div class="muted">${(o.items||[]).map(i=>i.free?esc(i.free):esc(i.name)+' × '+i.qty).join('، ')}</div>${o.status==='delivered'&&!o.rest_stars&&o.cust_confirm!=='not_received'?rateBox(o.id):o.rest_stars?`<div>⭐ تقييمك: ${o.rest_stars}/5</div>`:''}${o.status==='delivered'?(o.cust_confirm==='received'?'<div><b style="color:#15803d">✅ أكدت إنك استلمت الطلب</b></div>':o.cust_confirm==='not_received'?'<div class="warn">❌ بلّغت إنك ماستلمتش. الإدارة هتتواصل معاك.</div>':`<div class="row"><span>استلمت طلبك؟</span><button onclick="cconf(${o.id},'received')">✅ استلمت</button><button class="sec" onclick="cconf(${o.id},'not_received')">❌ ماستلمتش</button></div>`):''}${o.status==='new'||o.status==='ready'?`<div class="row"><span class="muted">لسه ماحدش استلم الطلب</span><button class="red" onclick="cancelOrd(${o.id})">❌ إلغاء الطلب</button></div>`:''}${['new','ready','assigned','on_way'].includes(o.status)?`<div class="row"><button class="sec" onclick="track(${o.id})">🗺️ تتبع الطلب</button></div>`:''}<div class="row"><button class="sec" onclick="waStat(${o.id})">📲 ابعتلي حالة الطلب واتساب</button></div>${(()=>{const rr=rests.find(r=>r.id===o.restaurant_id);const ph=rr&&rr.phones&&rr.phones[0];return ph?`<div class="row"><a class="sec" style="display:inline-block;padding:8px 12px;border-radius:10px;background:#f5f5f4;color:#44403c;text-decoration:none" href="tel:${esc(ph)}">📞 اتصل بالمطعم (${esc(ph)})</a></div>`:""})()}<div class="row"><b>${o.total} ج</b>${o.items&&o.items[0]&&!o.items[0].free?`<button onclick='reorder(${JSON.stringify(o.restaurant_id)},${JSON.stringify(JSON.stringify(o.items))})'>اطلب تاني</button>`:''}</div></div>`).join(''):'<div class="card pad muted">لسه مفيش طلبات على الجهاز ده. لو طلبت من جهاز تاني، دخّل كود حسابك تحت.</div>'}
 const stars=id=>`<select id="${id}">${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}${'☆'.repeat(5-n)}</option>`).join('')}</select>`;
@@ -193,41 +193,64 @@ d.innerHTML=`<div class="wbg">${WIMGS.map((u,i)=>`<div class="ws ${i?'':'on'}" s
 <button class="wb" style="background:#0f766e" onclick="setRole('driver')">🛵 مندوب توصيل<br><small>سجّل بياناتك وصورة البطاقة واشتغل معانا</small></button>
 <button class="wb" style="background:#7c2d12" onclick="setRole('restaurant')">🍴 مطعم<br><small>ادخل على لوحة المطعم</small></button></div>`;document.body.appendChild(d);wSlides()}
 function setRole(r){if(r==='driver'){localStorage.role=r;location.href='driver.html';return}if(r==='restaurant'){localStorage.role=r;location.href='restaurant.html';return}localStorage.role='customer';custGate()}
-function custGate(){sb.auth.getSession().then(function(res){var ss=res&&res.data&&res.data.session;if(ss){wClose();return}custHome()}).catch(function(){custHome()})}
+function custGate(){sb.auth.getSession().then(function(res){var ss=res&&res.data&&res.data.session;if(ss){wClose();return}custForm(1)}).catch(function(){custForm(1)})}
 function custHome(){var d=$('#wl');if(!d){d=document.createElement('div');d.id='wl';document.body.appendChild(d)}
 d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">🛍️</div><h1>حساب العميل</h1><p>سجّل مرة واحدة برقم موبايلك، وبعد كده أي دخول بالرقم والباسورد.</p><button class="wb" onclick="custForm(1)">حساب جديد</button><button class="wb ghost" onclick="custForm(0)">عندي حساب — دخول</button></div>';wSlides()}
-function custForm(isNew){var d=$('#wl');if(!d)return;
-d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">'+(isNew?'📝':'🔑')+'</div><h1>'+(isNew?'حساب جديد':'تسجيل الدخول')+'</h1>'+
-(isNew?'<input id="cn" placeholder="اسمك" value="'+esc(localStorage.nm||'')+'">':'')+
+function custForm(isNew){var d=$('#wl');if(!d){d=document.createElement('div');d.id='wl';document.body.appendChild(d)}
+d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">🛍️</div><h1>بياناتك</h1><p>مرة واحدة بس — بعد كده التطبيق بيفضل فاتح على حسابك.</p>'+
+'<input id="cn" placeholder="اسمك" value="'+esc(localStorage.nm||'')+'">'+
 '<input id="cp" type="tel" inputmode="tel" placeholder="رقم موبايلك" value="'+esc(localStorage.ph||'')+'">'+
-'<input id="cpw" type="password" placeholder="الباسورد'+(isNew?' (6 حروف أو أرقام على الأقل)':'')+'">'+
-(isNew?'<textarea id="cad" rows="2" placeholder="عنوانك بالتفصيل (الشارع، رقم العمارة، علامة مميزة)">'+esc(localStorage.ad||'')+'</textarea>':'')+
+'<textarea id="cad" rows="2" placeholder="عنوانك بالتفصيل (الشارع، رقم العمارة، علامة مميزة)">'+esc(localStorage.ad||'')+'</textarea>'+
 '<div id="cerr" class="t5msg" style="display:none"></div>'+
-'<button class="wb" onclick="'+(isNew?'custSignup()':'custLogin()')+'">'+(isNew?'اعمل حسابي وابدأ':'دخول')+'</button>'+
-'<button class="wb ghost" onclick="custHome()">رجوع</button></div>';wSlides()}
+'<button class="wb" onclick="custEnter()">ابدأ الطلب</button>'+
+'<button class="wb ghost" onclick="custPwForm(1)">عندي باسورد — دخول</button></div>';wSlides()}
+function custPwForm(isLogin){var d=$('#wl');if(!d){d=document.createElement('div');d.id='wl';document.body.appendChild(d)}
+d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">🔑</div><h1>دخول بالباسورد</h1><p>ده الباسورد اللي انت حطيته لحسابك.</p>'+
+'<input id="cp" type="tel" inputmode="tel" placeholder="رقم موبايلك" value="'+esc(localStorage.ph||'')+'">'+
+'<input id="cpw" type="password" placeholder="الباسورد">'+
+'<div id="cerr" class="t5msg" style="display:none"></div>'+
+'<button class="wb" onclick="custPwLogin()">دخول</button>'+
+'<button class="wb ghost" onclick="custForm(1)">رجوع</button>'+
+'<div style="margin-top:10px;font-size:13px;opacity:.92;text-align:center"><b style="text-decoration:underline;cursor:pointer" onclick="cantEnter()">مش قادر أدخل</b></div></div>';wSlides()}
 function cErr(t){var e=$('#cerr');if(e){e.textContent=t;e.style.display='block'}else alert(t)}
 function custPhoneEmail(p){return p+'@phone.mataam.local'}
-async function custSignup(){
- var n=($('#cn')||{}).value?$('#cn').value.trim():'', p=normPhone((($('#cp')||{}).value||'').trim()), pw=(($('#cpw')||{}).value||''), ad=(($('#cad')||{}).value||'').trim();
+function devPw(p){return 'mm'+p+'q7'}
+async function custEnter(){
+ var n=(($('#cn')||{}).value||'').trim(), p=normPhone((($('#cp')||{}).value||'').trim()), ad=(($('#cad')||{}).value||'').trim();
  if(!n)return cErr('اكتب اسمك');
  if(!p)return cErr('رقم الموبايل مش صح — اكتب 11 رقم يبدأ بـ 01');
- if(!pw||pw.length<6)return cErr('الباسورد لازم 6 حروف أو أرقام على الأقل');
  if(!ad)return cErr('اكتب عنوانك عشان الطلبات توصلك');
- var r=await sb.auth.signUp({email:custPhoneEmail(p),password:pw,options:{data:{name:n,phone:p,address:ad}}});
- if(r.error){cErr(/registered|already/i.test(r.error.message||'')?'الرقم ده متسجل قبل كده. اضغط «عندي حساب» وادخل بالباسورد.':'مش قادرين نعمل الحساب دلوقتي. جرّب تاني.');return}
- if(!r.data.session){var r2=await sb.auth.signInWithPassword({email:custPhoneEmail(p),password:pw});if(r2.error){cErr('الحساب اتعمل بس محتاج تفعيل. كلّم خدمة العملاء.');return}}
+ var em=custPhoneEmail(p), pw=devPw(p);
+ var r=await sb.auth.signInWithPassword({email:em,password:pw});
+ if(!r.error){localStorage.nm=n;localStorage.ph=p;localStorage.ad=ad;var u=r.data&&r.data.user;if(u&&u.user_metadata&&u.user_metadata.address)localStorage.ad=u.user_metadata.address;wClose();return}
+ var sg=await sb.auth.signUp({email:em,password:pw,options:{data:{name:n,phone:p,address:ad}}});
+ if(sg.error){cErr(/registered|already/i.test(sg.error.message||'')?'الرقم ده عليه حساب محمي بباسورد. اضغط «عندي باسورد».':'مش قادرين نعملك حساب دلوقتي. جرّب تاني.');return}
+ if(!sg.data.session){var r2=await sb.auth.signInWithPassword({email:em,password:pw});if(r2.error){cErr('الحساب اتعمل بس محتاج تفعيل. كلّم خدمة العملاء.');return}}
  localStorage.nm=n;localStorage.ph=p;localStorage.ad=ad;wClose();
 }
-async function custLogin(){
+async function custPwLogin(){
  var p=normPhone((($('#cp')||{}).value||'').trim()), pw=(($('#cpw')||{}).value||'');
  if(!p)return cErr('اكتب رقم موبايلك');
  if(!pw)return cErr('اكتب الباسورد');
  var r=await sb.auth.signInWithPassword({email:custPhoneEmail(p),password:pw});
- if(r.error){cErr(/invalid/i.test(r.error.message||'')?'الرقم أو الباسورد غلط. جرّب تاني.':'مش قادرين ندخلك دلوقتي. جرّب تاني.');return}
- localStorage.ph=p;var u=r.data&&r.data.user;if(u&&u.user_metadata&&u.user_metadata.name&&!localStorage.nm)localStorage.nm=u.user_metadata.name;
- if(u&&u.user_metadata&&u.user_metadata.address&&!localStorage.ad)localStorage.ad=u.user_metadata.address;
- wClose();
+ if(r.error){cErr('الرقم أو الباسورد غلط. لو نسيت الباسورد اضغط «مش قادر أدخل».');return}
+ localStorage.ph=p;var u=r.data&&r.data.user;
+ if(u&&u.user_metadata){if(u.user_metadata.name&&!localStorage.nm)localStorage.nm=u.user_metadata.name;if(u.user_metadata.address&&!localStorage.ad)localStorage.ad=u.user_metadata.address}
+ localStorage.hasPw='1';wClose();
 }
+function cantEnter(){alert('مفيش باسورد على حسابك، ومفيش رسايل SMS.\n\nالحل: سجّل تاني بنفس رقمك وعنوانك (هيفتحلك نفس الحساب)، وبعد كده حط باسورد من «حسابي» عشان تقدر تدخل من أي موبايل.\n\nولو حابب، كلّم خدمة العملاء من صفحة «خدمة العملاء».')}
+async function setPw(){var v=(($('#npw')||{}).value||'');if(v.length<6){alert('الباسورد لازم 6 حروف أو أرقام على الأقل');return}
+ var r=await sb.auth.updateUser({password:v});if(r.error){alert('مش قادرين نحفظ الباسورد دلوقتي. جرّب تاني.');return}
+ localStorage.hasPw='1';alert('تم ✅ بعد كده تدخل برقمك والباسورد.');account()}
+function account(){var em=localStorage.ph?custPhoneEmail(localStorage.ph):'';
+ $('#app').innerHTML='<h2>👤 حسابي</h2><div class="card pad"><div class="row"><span class="muted">الاسم</span><b>'+esc(localStorage.nm||'—')+'</b></div><div class="row"><span class="muted">الموبايل</span><b dir="ltr">'+esc(localStorage.ph||'—')+'</b></div><div class="row"><span class="muted">العنوان</span><b style="font-size:13px">'+esc(localStorage.ad||'—')+'</b></div></div>'+
+ (localStorage.hasPw==='1'?'<div class="card pad"><b>🔐 حسابك محمي بباسورد</b><div class="muted">بتدخل برقمك والباسورد من أي موبايل.</div><button class="sec" style="margin-top:8px" onclick="pwBox()">تغيير الباسورد</button></div>':'<div class="card pad"><b>🔐 حط باسورد لحسابك</b><div class="muted" style="margin:6px 0">لو مسحت التطبيق أو غيّرت الموبايل، الباسورد هو اللي هيرجّعك لحسابك. من غيره هتسجل بنفس رقمك وعنوانك من جديد.</div><button onclick="pwBox()">حط باسورد</button></div>')+
+ '<div class="card pad"><button class="sec" onclick="cantEnter()">مش قادر أدخل</button> <button class="sec" onclick="logoutC()">تسجيل خروج</button></div><div id="pwb"></div>';
+ nav()}
+function pwBox(){var b=$('#pwb');if(!b)return;b.innerHTML='<div class="card pad"><b>الباسورد الجديد</b><input id="npw" type="password" placeholder="6 حروف أو أرقام على الأقل"><button onclick="setPw()">حفظ</button></div>'}
+async function logoutC(){try{await sb.auth.signOut()}catch(e){}localStorage.removeItem('role');location.href=location.pathname}
+function pwHint(){try{if(localStorage.hasPw==='1'||localStorage.pwAsked==='1')return;localStorage.pwAsked='1';setTimeout(function(){if(confirm('تحب تحط باسورد يحمي حسابك؟ (اختياري) لو مسحت التطبيق هيرجّعك لحسابك.')){account()}},1500)}catch(e){}}
+
 welcome();
 
 init();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
@@ -236,4 +259,4 @@ function startAd(){clearInterval(adT);const el=$('#ofs');if(!el||offers.length<2
 adT=setInterval(()=>{if(view!=='home'||!document.body.contains(el)){clearInterval(adT);return}const w=el.firstElementChild.offsetWidth;const max=el.scrollWidth-el.clientWidth;const cur=Math.abs(el.scrollLeft);const dir=document.dir==='rtl'||getComputedStyle(el).direction==='rtl'?-1:1;el.scrollTo({left:dir*(cur+w>max+4?0:cur+w),behavior:'smooth'})},6000)}
 function dot(){const d=document.querySelector('#dts i');if(d)d.className='on'}
 
-(function(){const h=document.querySelector('header');if(h&&!$('#rb')&&localStorage.role){const b=document.createElement('button');b.id='rb';b.textContent='🔀 الدور';b.style.cssText='margin-inline-start:auto;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;font-size:13px';b.onclick=()=>{localStorage.removeItem('role');roleChooser()};h.appendChild(b)}if(localStorage.welcomed&&!localStorage.role)roleChooser()})();
+(function(){const h=document.querySelector('header');if(h&&!$('#rb')&&localStorage.role){const b=document.createElement('button');b.id='rb';b.textContent='👤 حسابي';b.style.cssText='margin-inline-start:auto;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;font-size:13px';b.onclick=()=>{if(localStorage.role==='customer')account();else{localStorage.removeItem('role');roleChooser()}};h.appendChild(b)}if(localStorage.welcomed&&!localStorage.role)roleChooser()})();
