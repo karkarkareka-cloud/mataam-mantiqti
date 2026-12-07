@@ -81,7 +81,8 @@ function setView(v){VIEW=v;sig='';nav();tick(true)}
 function initMap(){if(map)return;map=L.map('map',{zoomControl:false,minZoom:11});const AB=areasBounds();map.fitBounds(AB,{padding:[24,24],maxZoom:13});map.setMaxBounds(AB.pad(0.35));AREAS.forEach(a=>{L.marker([a.lat,a.lng],{interactive:false,icon:L.divIcon({className:'',html:'<div class="alab">'+a.name+'</div>',iconSize:[70,16],iconAnchor:[35,8]})}).addTo(map)});map.on('click',e=>{if(typeof onMapTap==='function')onMapTap(e.latlng)})}
 function mk(key,lat,lng,emoji,drag){if(lat==null||lng==null){clearMk(key);return}const ic=L.divIcon({className:'',html:`<div class="mk k-${key}">${emoji}</div>`,iconSize:[34,34],iconAnchor:[17,17]});if(layers[key])layers[key].setLatLng([lat,lng]).setIcon(ic);else{layers[key]=L.marker([lat,lng],{icon:ic,draggable:!!drag}).addTo(map);if(drag)layers[key].on('dragend',()=>onPinDrag(key,layers[key].getLatLng()))}}
 function clearMk(k){if(layers[k]){map.removeLayer(layers[k]);delete layers[k]}}
-function clearAll(){Object.keys(layers).forEach(clearMk)}
+let ADS_ON=false,ADS_I=0,ADS_T=null,ADS_STOP=false;
+function clearAll(){ADS_ON=false;Object.keys(layers).forEach(clearMk)}
 function line(a,b){clearMk('line');if(a&&b)layers.line=L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:'#c2410c',weight:4,dashArray:'8 8'}).addTo(map)}
 function fit(pts){pts=pts.filter(p=>p&&p.lat!=null);if(pts.length>1)map.fitBounds(pts.map(p=>[p.lat,p.lng]),{padding:[40,40],maxZoom:17});else if(pts.length)map.setView([pts[0].lat,pts[0].lng],16)}
 /* ---------- location / geocode ---------- */
@@ -124,7 +125,22 @@ async function applyDocs(){
 
 /* ---------- tick ---------- */
 let busy=false;async function tick(force){if(busy||!ME)return;busy=true;try{if(ME.role==='driver')await driverTick(force);else await riderTick(force)}catch(e){console.log(e)}busy=false}
-function syncChrome(){const sh=document.getElementById('sheet'),nv=document.getElementById('nav'),ch=document.getElementById('chips'),fb=document.getElementById('fab');if(!sh||!nv)return;const nb=parseInt(getComputedStyle(nv).bottom)||10;const base=nv.offsetHeight+nb+4;sh.style.bottom=base+'px';const top=base+sh.offsetHeight;if(ch)ch.style.bottom=(top+10)+'px';if(fb)fb.style.bottom=(top+14)+'px';}
+function syncChrome(){const sh=document.getElementById('sheet'),nv=document.getElementById('nav'),ch=document.getElementById('chips'),fb=document.getElementById('fab'),mp=document.getElementById('map'),ad=document.getElementById('ads');
+if(!sh||!nv)return;const nb=parseInt(getComputedStyle(nv).bottom)||10;const base=nv.offsetHeight+nb+4;
+sh.style.bottom=base+'px';
+const vh=innerHeight||700;const sheetTop=vh-(base+sh.offsetHeight);
+const mb=mp?mp.getBoundingClientRect().bottom:0;
+if(ad){ad.classList.toggle('show',!!ADS_ON);if(ADS_ON){const h=ad.offsetHeight||92;let t=mb+Math.max(6,(sheetTop-mb-h)/2);if(t+h>sheetTop-6)t=sheetTop-h-6;if(t<mb+2)t=mb+2;ad.style.top=Math.round(t)+'px';}}
+if(ch)ch.style.bottom=Math.round(vh-mb+10)+'px';
+if(fb)fb.style.bottom=Math.round(vh-mb+56)+'px';}
+function mountAds(){const box=document.getElementById('ads');if(!box||!window.ADS||!window.ADS.length)return;
+ box.innerHTML=window.ADS.map((a,i)=>`<div class="ad${i===0?' on':''}" style="background:linear-gradient(135deg,${a.from},${a.to})"><div class="ic">${a.icon}</div><div class="tx"><b>${esc(a.title)}</b><span>${esc(a.sub)}</span></div>${a.btn?`<button class="go" type="button" data-go="${a.go||''}" style="color:${a.from}">${esc(a.btn)}</button>`:''}<div class="bar"><i></i></div></div>`).join('');
+ box.onclick=function(e){const b=e.target.closest('.go');if(!b)return;const g=b.getAttribute('data-go');if(g==='driver'){location.href='driver.html';return}const dq=document.getElementById('dq');if(dq)dq.focus()};
+ box.addEventListener('pointerdown',function(){ADS_STOP=true;clearInterval(ADS_T)},{once:true});
+ clearInterval(ADS_T);ADS_I=0;
+ ADS_T=setInterval(function(){if(ADS_STOP)return;ADS_I=(ADS_I+1)%window.ADS.length;const cs=box.querySelectorAll('.ad');for(let k=0;k<cs.length;k++)cs[k].classList.toggle('on',k===ADS_I)},4600);
+}
+
 const sheet=(h,keep)=>{const e=$('#sheet'),t=e.scrollTop;e.innerHTML=h;e.scrollTop=keep?t:0;requestAnimationFrame(syncChrome)};
 window.addEventListener('resize',()=>{syncChrome();if(typeof map!=='undefined'&&map)fit([D.p,D.d].filter(Boolean))});
 function accountView(){sheet(`<h3>👤 ${esc(ME.name)}</h3><div class="card">📱 ${esc(ME.phone)}<br>${ME.role==='driver'?'سواق · '+VN[ME.vehicle]+' · لوحة '+esc(ME.plate||''):'راكب'}${ME.rating?'<br>⭐ '+ME.rating+' ('+ME.rating_n+' تقييم)':''}</div>
@@ -156,7 +172,7 @@ async function onPinDrag(key,ll){const a=areaOf(ll.lat,ll.lng);if(!a){toast('ا�
 function goArea(i){const a=AREAS[i];map.fitBounds(abounds(a))}
 function draftView(){clearAll();onMapTap=async ll=>{const a=areaOf(ll.lat,ll.lng);if(!a)return toast('المكان ده برة مناطق الخدمة. المتاح: '+AREAS_TXT());const o={lat:ll.lat,lng:ll.lng,text:'...'};if(D.mode==='pick'){D.p=o;D.mode='drop';D.acc=null;clearMk('acc')}else{D.d=o;}D.offer=null;draftMarks();o.text=fullText(a,await rev(ll.lat,ll.lng));draftView2()};draftView2();$('#sheet').scrollTop=0;if(!D.p)useGps();else draftMarks()}
 async function useGps(){toast('بنحدد موقعك بدقة... ثواني');const l=await getLoc();if(!l){toast('مقدرتش أحدد موقعك. اضغط على الخريطة واختار نقطة الركوب');D.mode='pick';return}const a=areaOf(l.lat,l.lng);if(!a){D.mode='pick';toast('موقعك الحالي برة مناطق الخدمة ('+AREAS_TXT()+'). اختار نقطة الركوب من الخريطة');return}D.p={lat:l.lat,lng:l.lng,text:'...'};D.mode='drop';D.acc=l.acc;D.offer=null;clearMk('acc');layers.acc=L.circle([l.lat,l.lng],{radius:Math.min(l.acc,500),color:'#2563eb',weight:1,fillOpacity:.1,interactive:false}).addTo(map);draftMarks();if(l.acc>100)toast('دقة الموقع ضعيفة (±'+l.acc+' م). اسحب دبوس 📍 لمكانك بالظبط');D.p.text=fullText(a,await rev(l.lat,l.lng));if(VIEW==='home'&&sig==='draft')draftView2()}
-function draftView2(){const k=distOf(),e=D.p&&D.d?estOf(D.veh,k):null;D.pax=1;if(e&&(D.offer==null||D.offerFor!==D.veh+':'+k+':'+D.pax)){D.offer=sugOf(D.veh,k,D.pax);D.offerFor=D.veh+':'+k+':'+D.pax}
+function draftView2(){ADS_ON=true;const k=distOf(),e=D.p&&D.d?estOf(D.veh,k):null;D.pax=1;if(e&&(D.offer==null||D.offerFor!==D.veh+':'+k+':'+D.pax)){D.offer=sugOf(D.veh,k,D.pax);D.offerFor=D.veh+':'+k+':'+D.pax}
  const ok=D.p&&D.d&&D.p.text!=='...'&&D.d.text!=='...'&&k>=0.3;
  const rc=(!D.d&&!D.q?RECENT():[]);
  const pick=`<div class="card pk"><div class="row sp"><div class="pkT"><span class="muted">من</span><b>${D.p?esc(D.p.text):'حدد مكانك'}</b></div><button class="b sm sec" style="flex:0" onclick="D.mode='pick';toast('اضغط على الخريطة لتحديد مكان الركوب')">تحديد</button><button class="b sm sec" style="flex:0" onclick="useGps()">📍 موقعي</button></div>${D.p?`<div class="muted hint">${D.acc?'دقة الموقع ±'+D.acc+' م · ':''}اسحب دبوس 📍 على الخريطة لو المكان مش مظبوط</div>`:''}</div>`;
@@ -166,6 +182,7 @@ function draftView2(){const k=distOf(),e=D.p&&D.d?estOf(D.veh,k):null;D.pax=1;if
  sheet((e?'':pick)+sbar+rec+dest,true);renderChips();
  if(e)setTimeout(()=>{if(D.p&&D.d)fit([D.p,D.d])},420);
 }
+try{mountAds()}catch(e){}
 function renderChips(){const c=document.getElementById('chips');if(!c)return;c.innerHTML=(D.d?'':AREAS.map((a,i)=>`<span class="chip" onclick="goArea(${i})">${esc(a.name)}</span>`).join(''))}
 function offerAdj(n){D.offer=Math.max(10,D.offer+n);draftView2()}
 function paxAdj(n){D.pax=Math.min(MAXPAX(D.veh),Math.max(1,D.pax+n));D.offer=null;draftView2()}
