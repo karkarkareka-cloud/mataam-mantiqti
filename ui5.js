@@ -31,6 +31,10 @@
         <input id="nt" placeholder="ملاحظات (اختياري)" value="${esc(window.__nt||'')}">
       </div>
       <div class="t5card">
+        <h3>⏱️ وقت الوصول المتوقع</h3>
+        <div class="t5muted">حوالي ${typeof estEta==='function'?estEta(cart.rid,area):35} دقيقة من لحظة قبول المطعم (تحضير + الطريق)</div>
+      </div>
+      <div class="t5card">
         <h3>⏰ وقت التوصيل</h3>
         <select id="sch" onchange="schChg(this.value)"><option value="0">دلوقتي (أسرع وقت)</option><option value="30">بعد نص ساعة</option><option value="60">بعد ساعة</option><option value="120">بعد ساعتين</option><option value="custom">وقت محدد…</option></select>
         <div id="schx"></div>
