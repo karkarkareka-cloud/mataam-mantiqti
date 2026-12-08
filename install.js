@@ -80,8 +80,8 @@
     var bar=document.createElement('div');
     bar.id='insthint';
     bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:100000;background:#fff7ed;border-bottom:2px solid #fdba74;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:8px 10px;display:flex;align-items:center;gap:8px;direction:rtl;font:13px/1.45 system-ui,sans-serif;color:#1c1917';
-    bar.innerHTML='<div style="width:26px;height:26px;flex:0 0 auto;border-radius:7px;overflow:hidden;background:#fff"><img src="icon.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px"></div>'
-      +'<div style="flex:1;min-width:0"><b>ثبّت التطبيق على موبايلك</b><div style="color:#57534e;font-size:12px;line-height:1.35;margin-top:2px">'+txt+'</div></div>'
+    bar.innerHTML='<div style="width:26px;height:26px;flex:0 0 auto;border-radius:7px;overflow:hidden;background:#fff"><img src="icon-192.png" alt="" width="26" height="26" style="display:block;width:26px;height:26px"></div>'
+      +'<div style="flex:1;min-width:0"><b>ثبّت التطبيق على موبايلك</b><div id="insthinttxt" style="color:#57534e;font-size:12px;line-height:1.35;margin-top:2px">'+txt+'</div></div>'
       +'<button id="insthintok" type="button" style="flex:0 0 auto;background:#c2410c;color:#fff;border:0;border-radius:9px;padding:8px 14px;font:700 13px system-ui,sans-serif;cursor:pointer">تمام</button>';
     function reserve(){
       try{
@@ -103,7 +103,26 @@
     mount();
     window.addEventListener('load',reserve); window.addEventListener('resize',reserve);
     var ok=document.getElementById('insthintok');
-    if(ok) ok.onclick=function(){ try{ localStorage.setItem(LS_HINT,'1'); }catch(e){} try{ bar.remove(); }catch(e){} unreserve(); };
+    var tx=document.getElementById('insthinttxt');
+    function canPrompt(){ return !!window.__bip; }
+    function sync(){
+      if(!ok) return;
+      if(canPrompt()){
+        ok.textContent='ثبّت';
+        if(tx) tx.innerHTML='دوس <b>ثبّت</b> وهتلاقي التطبيق على شاشة موبايلك.';
+        ok.onclick=function(){
+          var pr=window.__bip;
+          try{ pr.prompt(); }catch(e){}
+          try{ pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ try{ localStorage.setItem(LS_HINT,'1'); }catch(e){} try{ bar.remove(); }catch(e){} unreserve(); } }).catch(function(){}); }catch(e){}
+        };
+      }else{
+        ok.textContent='تمام';
+        ok.onclick=function(){ try{ localStorage.setItem(LS_HINT,'1'); }catch(e){} try{ bar.remove(); }catch(e){} unreserve(); };
+      }
+    }
+    sync();
+    window.addEventListener('bipready',sync);
+    window.addEventListener('beforeinstallprompt',function(){ setTimeout(sync,0); });
   }
   try{ installHint(); }catch(e){}
 
@@ -135,7 +154,7 @@
     d.id='instbig';
     d.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(28,25,23,.55);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;font-family:system-ui,sans-serif';
     d.innerHTML='<div style="background:#fff;border-radius:20px;max-width:420px;width:100%;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);max-height:88vh;overflow:auto">'
-      +'<div style="width:72px;height:72px;margin:0 auto 10px;border-radius:18px;overflow:hidden;background:#fff7ed;display:flex;align-items:center;justify-content:center"><img src="icon.svg" width="72" height="72" alt="" style="display:block;width:72px;height:72px"></div>'
+      +'<div style="width:72px;height:72px;margin:0 auto 10px;border-radius:18px;overflow:hidden;background:#fff7ed;display:flex;align-items:center;justify-content:center"><img src="icon-192.png" width="72" height="72" alt="" style="display:block;width:72px;height:72px"></div>'
       +'<h2 style="margin:0 0 14px;font-size:20px;color:#1c1917">'+name+'</h2>'
       +'<button id="instbiggo" style="width:100%;background:#c2410c;color:#fff;border:0;border-radius:14px;padding:15px;font:800 16px system-ui;cursor:pointer">ثبّت التطبيق</button>'
       +'<div id="instbigsteps" style="display:none;text-align:right">'+stepsHtml+'</div>'
@@ -145,12 +164,22 @@
     try{ var _b=document.getElementById('instbar'); if(_b) _b.remove(); var _bb=document.getElementById('instbtn'); if(_bb) _bb.remove(); }catch(e){}
     var _ia=false; try{ _ia=isInApp(navigator.userAgent||''); }catch(e){}
     if(_ia){ var _gb=document.getElementById('instbiggo'); if(_gb) _gb.textContent = ios ? 'إزاي أفتحه في سفاري؟' : 'إزاي أفتحه في كروم؟'; }
-    document.getElementById('instbiggo').onclick=function(){
-      var st=document.getElementById('instbigsteps');
+    var go=document.getElementById('instbiggo');
+    var st=document.getElementById('instbigsteps');
+    function canP(){ return !!window.__bip && !_ia; }
+    function syncBig(){ if(!go) return; if(canP() && st) st.style.display='none'; }
+    go.onclick=function(){
       var pr=window.__bip;
-      if(pr && !_ia){ try{ pr.prompt(); }catch(e){} try{ pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} } }).catch(function(){}); }catch(e){} }
+      if(canP()){
+        try{ pr.prompt(); }catch(e){}
+        try{ pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} } }).catch(function(){}); }catch(e){}
+        return;
+      }
       if(st){ st.style.display='block'; try{ st.scrollIntoView({behavior:'smooth',block:'nearest'}) }catch(e){} }
     };
+    syncBig();
+    window.addEventListener('bipready',syncBig);
+    window.addEventListener('beforeinstallprompt',function(){ setTimeout(syncBig,0); });
     document.getElementById('instbigx').onclick=function(){ s2('instBigSeen',String(Date.now())); d.remove(); };
     d.onclick=function(e){ if(e&&e.target===d){ try{ d.remove() }catch(_){} } };
     try{ var _wi=setInterval(function(){ if(!document.getElementById('instbig')){ clearInterval(_wi); return; } if(window.__view==='cart'||window.__view==='checkout'||window.__view==='track'){ clearInterval(_wi); try{ d.remove() }catch(_){} } },400); }catch(_){}
