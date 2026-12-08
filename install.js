@@ -66,9 +66,17 @@
     try{ if(localStorage.getItem(LS_HINT)==='1') return; }catch(e){}
     var ua=navigator.userAgent||'';
     var ios=/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-    var txt = ios
-      ? 'من <b>سفاري</b>: زرار المشاركة، ثم <b>\u00ABإضافة إلى الشاشة الرئيسية\u00BB</b>'
-      : 'من <b>كروم</b>: النقط الثلاث فوق يمين، ثم <b>إضافة إلى الشاشة الرئيسية</b>';
+    var inapp=false; try{ inapp=isInApp(ua); }catch(e){}
+    var txt;
+    if(inapp){
+      txt = ios
+        ? 'انت فاتح اللينك من جوه تطبيق تاني. دوس <b>المشاركة</b> فوق، واختار <b>\u00ABفتح في سفاري\u00BB</b> \u2014 التثبيت بيتم من سفاري بس.'
+        : 'انت فاتح اللينك من جوه واتساب أو فيسبوك. دوس <b>\u22EE</b> فوق يمين، واختار <b>\u00ABفتح في كروم\u00BB</b> \u2014 وبعدها ثبّت التطبيق من كروم.';
+    } else {
+      txt = ios
+        ? 'من <b>سفاري</b>: زرار المشاركة، ثم <b>\u00ABإضافة إلى الشاشة الرئيسية\u00BB</b>'
+        : 'من <b>كروم</b>: النقط الثلاث فوق يمين، ثم <b>إضافة إلى الشاشة الرئيسية</b>';
+    }
     var bar=document.createElement('div');
     bar.id='insthint';
     bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:100000;background:#fff7ed;border-bottom:2px solid #fdba74;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:8px 10px;display:flex;align-items:center;gap:8px;direction:rtl;font:13px/1.45 system-ui,sans-serif;color:#1c1917';
@@ -118,10 +126,12 @@
       +'</div>';
     document.body.appendChild(d);
     try{ var _b=document.getElementById('instbar'); if(_b) _b.remove(); var _bb=document.getElementById('instbtn'); if(_bb) _bb.remove(); }catch(e){}
+    var _ia=false; try{ _ia=isInApp(navigator.userAgent||''); }catch(e){}
+    if(_ia){ var _gb=document.getElementById('instbiggo'); if(_gb) _gb.textContent = ios ? 'إزاي أفتحه في سفاري؟' : 'إزاي أفتحه في كروم؟'; }
     document.getElementById('instbiggo').onclick=function(){
       var st=document.getElementById('instbigsteps');
       var pr=window.__bip;
-      if(pr){ try{ pr.prompt(); }catch(e){} try{ pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} } }).catch(function(){}); }catch(e){} }
+      if(pr && !_ia){ try{ pr.prompt(); }catch(e){} try{ pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} } }).catch(function(){}); }catch(e){} }
       if(st){ st.style.display='block'; try{ st.scrollIntoView({behavior:'smooth',block:'nearest'}) }catch(e){} }
     };
     document.getElementById('instbigx').onclick=function(){ s2('instBigSeen',String(Date.now())); d.remove(); };
