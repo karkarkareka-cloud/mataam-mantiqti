@@ -22,7 +22,7 @@
       </div>
       ${free?'':`<div class="t4sum">
         <div class="t4row"><span>المجموع</span><b>${sub()} ج</b></div>
-        ${cart.fee?`<div class="t4row"><span>التوصيل</span><b>${cart.fee} ج</b></div>`:'<div class="t4row"><span>التوصيل</span><b class="t4muted">بيتحدد عند التأكيد</b></div>'}
+        ${cart.fee?`<div class="t4row"><span>التوصيل</span><b>${feeIsDef((rests.find(x=>x.id===cart.rid)||{}),area)?'يبدأ من '+cart.fee+' ج':cart.fee+' ج'}</b></div>`:'<div class="t4row"><span>التوصيل</span><b class="t4muted">بيتحدد عند التأكيد</b></div>'}
         <div class="t4row t4tot"><span>الإجمالي</span><b>${cart.fee?total:sub()} ج</b></div>
       </div>`}
       ${short?`<div class="t4warn">أقل طلب ${cart.min} ج — ناقص ${short} ج.</div>`:''}

@@ -2,7 +2,7 @@
 (function(){
   function money(v){ return (v==null||v==='')?'':Number(v)+' ج'; }
   function rateOf(r){ const x=RR[r.id]; return x?('⭐ '+Number(x.avg_stars).toFixed(1)+' ('+x.n+')'):''; }
-  function feeTxt(r){ const f=feeFor(r,area); return (f===0?'توصيل مجاني':(f?('توصيل '+f+' ج'):'توصيل حسب المنطقة')); }
+  function feeTxt(r){ const f=feeFor(r,area); return feeIsDef(r,area)?('يبدأ من '+DEF_FEE+' ج'):(f===0?'توصيل مجاني':('توصيل '+f+' ج')); }
   function liveOffers(){ return (offers||[]).filter(function(o){ return o.restaurant_id && (rests||[]).some(function(r){ return r.id===o.restaurant_id; }); }); }
   function openTxt(r){ return isClosed(r)?'<span class="t2closed">مقفول دلوقتي</span>':'<span class="t2open">مفتوح</span>'; }
 

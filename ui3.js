@@ -16,7 +16,7 @@
     const fee=feeFor(r,area);
     const pills=[];
     if(r.delivery_time) pills.push('⏱ '+dtx(r.delivery_time));
-    pills.push(fee==null?'🛵 التوصيل: غير محدد':(fee>0?'🛵 توصيل '+fee+' ج':'🚚 توصيل مجاني'));
+    pills.push(feeIsDef(r,area)?('🛵 يبدأ من '+DEF_FEE+' ج'):(fee>0?'🛵 توصيل '+fee+' ج':'🚚 توصيل مجاني'));
     if(num(r.min_order)) pills.push('🧾 أقل طلب '+r.min_order+' ج');
     if(r.hours) pills.push('🕒 '+esc(r.hours));
     const rt=RR[r.id]?'⭐ '+Number(RR[r.id].avg_stars).toFixed(1)+' ('+RR[r.id].n+')':'';

@@ -14,7 +14,7 @@
       ${free?`<div class="t5card"><textarea id="ft" rows="3" placeholder="اكتب طلبك هنا"></textarea></div>`:`
       <div class="t5card">
         ${rows}
-        <div class="t5row t5fee" id="feeRow"><span>التوصيل</span><b>${cart.promo?'<s>'+cart.fee+'</s> مجاني 🎁':(cart.fee?cart.fee+' ج':'بيتحدد عند التأكيد')}</b></div>
+        <div class="t5row t5fee" id="feeRow"><span>التوصيل</span><b>${cart.promo?'<s>'+cart.fee+'</s> مجاني 🎁':(cart.fee?(feeIsDef((rests.find(x=>x.id===cart.rid)||{}),area)?'يبدأ من '+cart.fee+' ج':cart.fee+' ج'):'بيتحدد عند التأكيد')}</b></div>
         <div class="t5row t5tot"><span>الإجمالي</span><b id="totRow">${tot} ج</b></div>
       </div>
       ${cart.fee&&PROMO_ON?`<div class="t5card t5promo">
