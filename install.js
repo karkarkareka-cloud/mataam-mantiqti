@@ -83,10 +83,27 @@
     bar.innerHTML='<div style="width:26px;height:26px;flex:0 0 auto;border-radius:7px;overflow:hidden;background:#fff"><img src="icon.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px"></div>'
       +'<div style="flex:1;min-width:0"><b>ثبّت التطبيق على موبايلك</b><div style="color:#57534e;font-size:12px;line-height:1.35;margin-top:2px">'+txt+'</div></div>'
       +'<button id="insthintok" type="button" style="flex:0 0 auto;background:#c2410c;color:#fff;border:0;border-radius:9px;padding:8px 14px;font:700 13px system-ui,sans-serif;cursor:pointer">تمام</button>';
-    function mount(){ if(document.body) document.body.appendChild(bar); else document.addEventListener('DOMContentLoaded',mount); }
+    function reserve(){
+      try{
+        var h=Math.round(bar.getBoundingClientRect().height);
+        if(!h) return;
+        document.documentElement.style.setProperty('--ih',h+'px');
+        if(!document.getElementById('insthintfix')){
+          var st=document.createElement('style'); st.id='insthintfix';
+          st.textContent='body{padding-top:var(--ih,0px)}header{top:var(--ih,0px)}.secbar{top:calc(48px + var(--ih,0px))}';
+          (document.head||document.documentElement).appendChild(st);
+        }
+      }catch(e){}
+    }
+    function unreserve(){
+      try{ var st=document.getElementById('insthintfix'); if(st) st.remove(); }catch(e){}
+      try{ document.documentElement.style.removeProperty('--ih'); }catch(e){}
+    }
+    function mount(){ if(document.body){ document.body.appendChild(bar); reserve(); } else document.addEventListener('DOMContentLoaded',mount); }
     mount();
+    window.addEventListener('load',reserve); window.addEventListener('resize',reserve);
     var ok=document.getElementById('insthintok');
-    if(ok) ok.onclick=function(){ try{ localStorage.setItem(LS_HINT,'1'); }catch(e){} try{ bar.remove(); }catch(e){} };
+    if(ok) ok.onclick=function(){ try{ localStorage.setItem(LS_HINT,'1'); }catch(e){} try{ bar.remove(); }catch(e){} unreserve(); };
   }
   try{ installHint(); }catch(e){}
 
