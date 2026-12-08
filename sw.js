@@ -1,6 +1,6 @@
 // Service worker: web push for the driver page + safe version updates.
 // No fetch caching on purpose: the network always wins, so a new deploy is never shadowed by a stale copy.
-const VER = 'mataam-sw-2026-12-08-7';
+const VER = 'mataam-sw-2026-12-08-8';
 const META = 'mataam-meta';
 
 self.addEventListener('install', e => { self.skipWaiting(); });
