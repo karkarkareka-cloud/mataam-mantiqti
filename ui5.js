@@ -57,7 +57,7 @@
     el.textContent=t; el.style.display='block';
     try{ el.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){}
   };
-  window.notify=window.ckMsg;
+  window.notify=function(t){ if(document.getElementById('ckmsg')){ window.ckMsg(t); return; } if(typeof toast==='function'){ toast(t); return; } window.ckMsg(t); };
 
   window.ckLoc=function(){
     var st=document.getElementById('ms');
