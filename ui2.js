@@ -69,7 +69,15 @@
       : '<div class="t2empty">مفيش نتائج للبحث ده. جرّب كلمة تانية أو غيّر المنطقة.</div>';
   };
 
-  window.home=function(){
+  let topT=null;
+window.startTop=function(){clearInterval(topT);const el=document.getElementById('trow');if(!el)return;const ds=document.querySelectorAll('#tds i');
+const dd=()=>{const f=el.firstElementChild;if(!f)return;const w=f.offsetWidth+10;if(!w)return;const i=Math.round(Math.abs(el.scrollLeft)/w);ds.forEach((x,k)=>x.className=k===i?'on':'')};
+el.addEventListener('scroll',dd,{passive:true});dd();
+let paused=false,rt=null;const pause=()=>{paused=true;clearTimeout(rt);rt=setTimeout(()=>{paused=false},5000)};
+['touchstart','touchmove','pointerdown','wheel'].forEach(ev=>el.addEventListener(ev,pause,{passive:true}));
+const next=()=>{if(paused)return;if(document.getElementById('trow')!==el){clearInterval(topT);return}const f=el.firstElementChild;if(!f)return;const w=f.offsetWidth+10;const max=el.scrollWidth-el.clientWidth;const cur=Math.abs(el.scrollLeft);const dir=getComputedStyle(el).direction==='rtl'?-1:1;el.scrollTo({left:dir*(cur+w>max+4?0:cur+w),behavior:'smooth'})};
+topT=setInterval(next,4000)};
+window.home=function(){
     const as=Object.entries(AREAS);
     const inArea=rests.filter(r=>inSec(r)&&(!area||r.area===area));
     const cc={}; inArea.forEach(r=>kinds(r).forEach(k=>cc[k]=(cc[k]||0)+1));
@@ -99,11 +107,12 @@
       </div>
       ${cs.length?`<div class="t2cats">${cs.map(k=>`<div class="t2cat ${cat===k?'on':''}" onclick="setCat('${k}')"><i>${EM[k]||'🍽️'}</i><span>${esc(k)}</span></div>`).join('')}</div>`:''}
       ${near.length?`<div class="t2sechead">📍 قريب منك</div><div class="t2row">${near.map(r=>`<div class="t2mini" onclick="openR('${r.id}')"><div class="t2minicv">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}</div><b>${esc(r.name)}</b><span>${distOf(r).toFixed(1)} كم · ${feeTxt(r)}</span></div>`).join('')}</div>`:''}
-      ${top.length?`<div class="t2sechead">⭐ الأعلى تقييم</div><div class="t2row">${top.map(r=>`<div class="t2mini" onclick="openR('${r.id}')"><div class="t2minicv">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}</div><b>${esc(r.name)}</b><span>${rateOf(r)||feeTxt(r)}</span></div>`).join('')}</div>`:''}
+      ${top.length?`<div class="t2sechead">⭐ الأعلى تقييم</div><div class="t2row" id="trow">${top.map(r=>`<div class="t2mini" onclick="openR('${r.id}')"><div class="t2minicv">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}</div><b>${esc(r.name)}</b><span>${rateOf(r)||feeTxt(r)}</span></div>`).join('')}</div>`:''}
+      <div class="dots" id="tds">${top.map(()=>'<i></i>').join('')}</div>
       <div class="t2sechead">${mkS==='market'?'🛒 ماركت في منطقتك':'🍽️ مطاعم في منطقتك'}</div>
       <div id="l"></div>
       <div class="t2note">الدفع كاش عند الاستلام أو محفظة/إنستاباي (لو متاحة). بيانات المطاعم من الإنترنت وممكن تتغير، واللي مكتوب عليه "عينة" تجريبي.</div>`;
-    window.list(); try{ startAd(); }catch(e){}
+    window.list(); try{ startAd(); }catch(e){} try{ startTop(); }catch(e){}
   };
 
   window.nav=function(){
