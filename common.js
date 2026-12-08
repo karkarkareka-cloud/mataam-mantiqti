@@ -3,6 +3,8 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const ST={new:'جديد',accepted:'اتقبل',preparing:'بيتحضر',ready:'جاهز للاستلام',assigned:'مندوب اتحدد',on_way:'في الطريق للعميل',delivered:'اتسلم',rejected:'اترفض',cancelled:'اتلغى',confirmed:'اتأكد'};
 let ADMIN_PH='';async function loadAdminPh(){try{const {data}=await sb.from('app_settings').select('value').eq('key','admin_phone').maybeSingle();ADMIN_PH=(data&&data.value)||''}catch(e){}}
 const adminTxt=()=>ADMIN_PH?' على '+ADMIN_PH:'';
+const supportPh=()=>ADMIN_PH||((window.CFG&&CFG.tel)||'');
+const supportLine=()=>{const p=supportPh();return p?'<div class="muted">☎️ خدمة العملاء: <a href="tel:'+esc(p)+'">'+esc(p)+'</a></div>':''};
 const adminLink=()=>ADMIN_PH?' على <a href="tel:'+esc(ADMIN_PH)+'">'+esc(ADMIN_PH)+'</a>':'';
 const PHDOM='@phone.mataam.local';
 const normPhone=p=>{p=String(p||'').replace(/\D/g,'');if(p.indexOf('0020')===0)p=p.slice(4);else if(p.indexOf('20')===0&&p.length>11)p=p.slice(2);if(p.length===10&&p.indexOf('1')===0)p='0'+p;return /^01\d{9}$/.test(p)?p:null};
