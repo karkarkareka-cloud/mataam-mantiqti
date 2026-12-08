@@ -103,6 +103,8 @@
       if(st){ st.style.display='block'; try{ st.scrollIntoView({behavior:'smooth',block:'nearest'}) }catch(e){} }
     };
     document.getElementById('instbigx').onclick=function(){ s2('instBigSeen',String(Date.now())); d.remove(); };
+    d.onclick=function(e){ if(e&&e.target===d){ try{ d.remove() }catch(_){} } };
+    try{ var _wi=setInterval(function(){ if(!document.getElementById('instbig')){ clearInterval(_wi); return; } if(window.__view==='cart'||window.__view==='checkout'||window.__view==='track'){ clearInterval(_wi); try{ d.remove() }catch(_){} } },400); }catch(_){}
     window.addEventListener('appinstalled',function(){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} });
   }
   window.__bigInstallScreen=bigScreen;
