@@ -88,6 +88,7 @@
 .t3ir{flex:0 0 84px}
 .t3img{width:84px;height:84px;border-radius:12px;overflow:hidden;background:#f6f3ee;display:flex;align-items:center;justify-content:center;font-size:30px}
 .t3img img{width:100%;height:100%;object-fit:cover}
+.t3img .e{font-size:40px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .t3add{background:#c2410c;color:#fff;border:0;border-radius:10px;width:32px;height:32px;font-size:18px;font-weight:800;line-height:1}
 .t3qty{display:flex;align-items:center;gap:8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:999px;padding:3px 6px}
 .t3qty button{background:#c2410c;color:#fff;border:0;border-radius:999px;width:26px;height:26px;font-size:15px;font-weight:800;line-height:1}
