@@ -289,7 +289,7 @@ welcome();
 init();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 
 let topT=null;
-function topRated(){const l=rests.filter(r=>inSec(r)&&(!area||r.area===area)&&RR[r.id]&&+RR[r.id].avg_stars>0);l.sort((a,b)=>(+RR[b.id].avg_stars-+RR[a.id].avg_stars)||((+RR[b.id].n||0)-(+RR[a.id].n||0)));return l.slice(0,8)}
+function topRated(){const srt=l=>l.sort((a,b)=>(+RR[b.id].avg_stars-+RR[a.id].avg_stars)||((+RR[b.id].n||0)-(+RR[a.id].n||0))).slice(0,8);let l=rests.filter(r=>inSec(r)&&(!area||r.area===area)&&RR[r.id]&&+RR[r.id].avg_stars>0);if(l.length<2)l=rests.filter(r=>inSec(r)&&RR[r.id]&&+RR[r.id].avg_stars>0);return srt(l)}
 function startTop(){clearInterval(topT);const el=$('#tcs');if(!el)return;const ds=document.querySelectorAll('#tds i');
 const dot3=()=>{const f=el.firstElementChild;if(!f)return;const w=f.offsetWidth;if(!w)return;const i=Math.round(Math.abs(el.scrollLeft)/w);ds.forEach((d,k)=>d.className=k===i?'on':'')};
 el.addEventListener('scroll',dot3,{passive:true});dot3();
