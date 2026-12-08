@@ -49,11 +49,13 @@ function filt(){const qq=(q||'').trim();const out=rests.filter(r=>(!area||r.area
 function home(){const as=Object.entries(AREAS);const inArea=rests.filter(r=>inSec(r)&&(!area||r.area===area));const cc={};inArea.forEach(r=>kinds(r).forEach(k=>cc[k]=(cc[k]||0)+1));const cs=Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x[0]);
 let lo=null;try{lo=JSON.parse(localStorage.lastOrd||'null')}catch(e){}if(lo&&!rests.find(x=>x.id===lo.rid))lo=null;
 $('#app').innerHTML=`${lo?`<div class="card pad row"><span>🔁 آخر طلب: <b>${esc(lo.rname)}</b></span><button onclick='reorder(${JSON.stringify(lo.rid)},${JSON.stringify(JSON.stringify(lo.items))})'>اطلب تاني</button></div>`:''}${offers.length?`<div class="offers" id="ofs">${offers.map(o=>`<div class="offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.65),rgba(0,0,0,.1)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.restaurant_id?`offerTap('${o.id}')`:''}"><b>${esc(o.title)}</b>${esc(o.subtitle||'')}${o.restaurant_id?'<span class="ofgo">اطلب العرض ←</span>':''}</div>`).join('')}</div><div class="dots" id="dts">${offers.map(()=>'<i></i>').join('')}</div>`:''}
+${(()=>{const T=topRated();return T.length>1?`<div class="tsec"><div class="thd">⭐ الأعلى تقييماً</div><div class="offers tcar" id="tcs">${T.map(r=>`<div class="tcard" onclick="openR('${r.id}')"><div class="tcv">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}${isClosed(r)?'<span class="tcls">مقفول</span>':''}</div><div class="tcb"><b>${esc(r.name)}</b><span class="tcm">${rate(r)}${r.area?' · '+(AREAS[r.area]||''):''}</span></div></div>`).join('')}</div><div class="dots" id="tds">${T.map(()=>'<i></i>').join('')}</div></div>`:''})()}
+
 <div class="secsw"><button class="${mkS==='food'?'on':''}" onclick="setSec('food')">🍽️ مطاعم</button><button class="${mkS==='market'?'on':''}" onclick="setSec('market')">🛒 ماركت</button></div><div class="chips"><button class="chip ${!area?'on':''}" onclick="setArea('')">كل المناطق</button>${as.map(([k,v])=>`<button class="chip ${area===k?'on':''}" onclick="setArea('${k}')">${v}</button>`).join('')}</div>
 <form role="search" class="srch" action="javascript:void(0)" onsubmit="return searchGo(event)"><input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 ابحث عن مطعم _ ماركت _ منتج" value="${esc(q)}" oninput="q=this.value;window.list()"></form>
 <div class="fchips">${[['open','🟢 مفتوح دلوقتي'],...(rests.some(r=>feeFor(r,area)===0)?[['free','🚚 توصيل مجاني']]:[]),['near','📍 الأقرب ليك'],['top','⭐ الأعلى تقييم'],['fav','❤️ المفضلة']].map(([k,t])=>`<button class="chip ${FL[k]?'on':''}" onclick="setFl('${k}')">${t}</button>`).join('')}</div>
 <div class="cats">${cs.map(k=>`<div class="cat ${cat===k?'on':''}" onclick="setCat('${k}')"><i>${EM[k]||'🍽️'}</i>${esc(k)}</div>`).join('')}</div><div id="l"></div>
-<div class="warn">الدفع كاش عند الاستلام أو محفظة/إنستاباي (لو متاحة). بيانات المطاعم من الإنترنت وممكن تتغير، واللي مكتوب عليه "عينة" تجريبي.</div>`;list();startAd()}
+<div class="warn">الدفع كاش عند الاستلام أو محفظة/إنستاباي (لو متاحة). بيانات المطاعم من الإنترنت وممكن تتغير، واللي مكتوب عليه "عينة" تجريبي.</div>`;list();startAd();startTop()}
 function searchGo(e){if(e&&e.preventDefault)e.preventDefault();const el=document.getElementById('sq');q=((el&&el.value)||'').trim();list();if(el&&el.blur)el.blur();return false}
 function list(){const l=filt();$('#l').innerHTML=l.length?l.map(r=>`<div class="card rc" onclick="openR('${r.id}')"><div class="cv">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}<button class="fav" onclick="event.stopPropagation();togFav('${r.id}')">${isFav(r.id)?'❤️':'🤍'}</button></div><div class="in"><div class="logo">${pic(r.logo_url,'🍴')}</div><div><h3>${esc(r.name)}</h3><div class="muted">${esc(r.kind||'')} · ${AREAS[r.area]||''}${distOf(r)<1e8?' · 📍 '+distOf(r).toFixed(1)+' كم':''}${rate(r)?' · '+rate(r):''}</div>${isClosed(r)?'<div><b style="color:#b91c1c">🔴 مقفول دلوقتي</b></div>':''}
 <div class="meta">${infoC(r)}</div></div></div></div>`).join(''):'<div class="card pad muted">مفيش مطاعم مطابقة. جرّب منطقة أو قسم تاني.</div>'}
@@ -286,6 +288,19 @@ welcome();
 
 init();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 
+let topT=null;
+function topRated(){const l=rests.filter(r=>inSec(r)&&(!area||r.area===area)&&RR[r.id]&&+RR[r.id].avg_stars>0);l.sort((a,b)=>(+RR[b.id].avg_stars-+RR[a.id].avg_stars)||((+RR[b.id].n||0)-(+RR[a.id].n||0)));return l.slice(0,8)}
+function startTop(){clearInterval(topT);const el=$('#tcs');if(!el)return;const ds=document.querySelectorAll('#tds i');
+const dot3=()=>{const f=el.firstElementChild;if(!f)return;const w=f.offsetWidth;if(!w)return;const i=Math.round(Math.abs(el.scrollLeft)/w);ds.forEach((d,k)=>d.className=k===i?'on':'')};
+el.addEventListener('scroll',dot3,{passive:true});dot3();
+let paused=false,rt=null;const pause=()=>{paused=true;clearTimeout(rt);rt=setTimeout(()=>{paused=false},5000)};
+['touchstart','touchmove','pointerdown','wheel'].forEach(ev=>el.addEventListener(ev,pause,{passive:true}));
+let drag=false,sx=0,sl=0;
+el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){drag=true;sx=e.clientX;sl=el.scrollLeft;el.style.scrollSnapType='none'}});
+window.addEventListener('pointermove',e=>{if(drag)el.scrollLeft=sl-(e.clientX-sx)});
+window.addEventListener('pointerup',()=>{if(drag){drag=false;el.style.scrollSnapType=''}});
+const next=()=>{if(paused||drag)return;const n=ds.length;if(n<2)return;if(view!=='home'||!document.body.contains(el)){clearInterval(topT);return}const f=el.firstElementChild;if(!f)return;const w=f.offsetWidth;const max=el.scrollWidth-el.clientWidth;const cur=Math.abs(el.scrollLeft);const dir=getComputedStyle(el).direction==='rtl'?-1:1;el.scrollTo({left:dir*(cur+w>max+4?0:cur+w),behavior:'smooth'})};
+topT=setInterval(next,4000)}
 function startAd(){clearInterval(adT);const el=$('#ofs');if(!el)return;
 const dot2=()=>{const f=el.firstElementChild;if(!f)return;const w=f.offsetWidth;if(!w)return;const i=Math.round(Math.abs(el.scrollLeft)/w);document.querySelectorAll('#dts i').forEach((d,k)=>d.className=k===i?'on':'')};
 el.addEventListener('scroll',dot2);dot2();
