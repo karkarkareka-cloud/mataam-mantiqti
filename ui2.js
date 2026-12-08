@@ -89,7 +89,7 @@
         </div>
       </div>
       ${lo?`<div class="t2last"><span>🔁 آخر طلب: <b>${esc(lo.rname)}</b></span><button onclick='reorder(${JSON.stringify(lo.rid)},${JSON.stringify(JSON.stringify(lo.items))})'>اطلب تاني</button></div>`:''}
-      ${liveOffers().length?`<div class="t2offers" id="t2of">${liveOffers().map(o=>`<div class="t2offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.15)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.restaurant_id?`openR('${o.restaurant_id}','${o.id}')`:''}"><b>${esc(o.title)}</b><span>${esc(o.subtitle||'')}</span></div>`).join('')}</div>`:''}
+      ${liveOffers().length?`<div class="t2offers" id="t2of">${liveOffers().map(o=>`<div class="t2offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.15)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.restaurant_id?`offerTap('${o.id}')`:''}"><b>${esc(o.title)}</b><span>${esc(o.subtitle||'')}</span></div>`).join('')}</div>`:''}
       <div class="t2chips">
         <button class="t2chip ${!area?'on':''}" onclick="setArea('')">كل المناطق</button>
         ${as.map(([k,v])=>`<button class="t2chip ${area===k?'on':''}" onclick="setArea('${k}')">${v}</button>`).join('')}
