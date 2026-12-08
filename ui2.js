@@ -61,7 +61,7 @@
           <div class="t2cardlogo">${pic(r.logo_url,'🍴')}</div>
           <div class="t2cardi">
             <div class="t2name">${esc(r.name)}</div>
-            <div class="t2meta">${rateOf(r)?rateOf(r)+' · ':''}${esc(kinds(r)[0]||'')}${r.area?' · '+esc(AREAS[r.area]||''):''}</div>
+            <div class="t2meta">${[rateOf(r),kinds(r)[0]?esc(kinds(r)[0]):'',r.area?esc(AREAS[r.area]||''):''].filter(Boolean).join(' · ')}</div>
             <div class="t2meta2">${feeTxt(r)} · ${openTxt(r)}${distOf(r)<1e8?' · 📍 '+distOf(r).toFixed(1)+' كم':''}</div>
           </div>
         </div>

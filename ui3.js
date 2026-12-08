@@ -1,5 +1,69 @@
 /* Talabat-style restaurant page: overrides menu(). Logic stays in app.js. */
 (function(){
+
+  // per-item icon: name keywords -> section keywords -> restaurant kind
+  const IEM=[
+    [/بيتزا/,'🍕'],
+    [/كريب/,'🥞'],
+    [/فطير|فطائر|فطيره/,'🥞'],
+    [/حواوشي|حواوشى/,'🥙'],
+    [/برجر|برجير/,'🍔'],
+    [/شاورما|شاورمه/,'🌯'],
+    [/سوري|سندوتش|ساندوتش|صاج|تورتيلا/,'🌯'],
+    [/شيش|كباب|كفته|كفتة|مشوي|مشويات|ريش|طرب|ستيك/,'🍖'],
+    [/فراخ|دجاج|بانيه|تشيكن|زنجر|ستربس|طيور/,'🍗'],
+    [/جمبري|جمبرى|روبيان/,'🦐'],
+    [/سمك|فسيخ|رنجه|بلطي|بوري|سي فود/,'🐟'],
+    [/كبده|كبدة|سجق|مخ|ممبار|موزه/,'🥘'],
+    [/محشي|ورق عنب|ورق لحوم/,'🍃'],
+    [/فتة|فتت/,'🍲'],
+    [/مكرون|مكرونه|بشاميل|اسباجتي|باستا|نودلز|قلم/,'🍝'],
+    [/طاجن|طواجن|صيني|صواني|مقلوبه|مقلوبة/,'🍲'],
+    [/كشري|كشرى/,'🍚'],
+    [/ملوخي|باميه|بامية|سبانخ|خضار/,'🥬'],
+    [/سلطه|سلطة|سلطات|تبوله|تبولة/,'🥗'],
+    [/شورب/,'🍜'],
+    [/بطاطس|فرايز|شيبسي/,'🍟'],
+    [/طعمي|فلافل/,'🧆'],
+    [/حمص|طحينه|طحينة|بابا غنوج/,'🥣'],
+    [/بصل/,'🧅'],
+    [/مخلل|طرشي/,'🥒'],
+    [/زيتون/,'🫒'],
+    [/جبن|جبنه|موتزاريلا|شيدر|كيري|رومي/,'🧀'],
+    [/بيض|اومليت|أومليت/,'🥚'],
+    [/عيش|خبز|توست/,'🍞'],
+    [/كنافه|كنافة|بقلاوه|بقلاوة|بسبوسه|بسبوسة|نوتيلا|كيك|تورت|شوكولات|مهلبيه|مهلبية|بلبن|ام علي|أم علي/,'🍰'],
+    [/عصير|ليمون|مانجو|برتقال|كوكتيل|مشروب/,'🥤'],
+    [/مياه|ميه|ماء|زجاجه|زجاجة/,'💧'],
+    [/شاي|قهوه|قهوة|نسكافيه|كابتشينو/,'☕'],
+    [/ايس كريم|آيس كريم|ايسكريم/,'🍨'],
+    [/فاكه|فواكه/,'🍎'],
+    [/صوص|كاتشب|مايونيز|بهار|توابل|شطه|شطة|سمنه|سمنة/,'🧂'],
+    [/بوكس|وجبه|وجبة|كومبو|عرض/,'🍱']
+  ];
+  const SEM=[
+    [/اضافات|إضافات/,'🥣'],
+    [/مشروب/,'🥤'],
+    [/حلو/,'🍰'],
+    [/سلط|مقبلات/,'🥗'],
+    [/صواني|صوانى|طواجن/,'🍲'],
+    [/بوكس/,'🍱'],
+    [/عروض/,'🎁']
+  ];
+  function itemEm(i,sec,r){
+    const t=String(i.name||'');
+    for(let k=0;k<IEM.length;k++){ if(IEM[k][0].test(t)) return IEM[k][1]; }
+    const s=String(sec||'');
+    for(let k=0;k<SEM.length;k++){ if(SEM[k][0].test(s)) return SEM[k][1]; }
+    return EM[kinds(r)[0]]||'🍽️';
+  }
+  function itemPic(i,sec,r){
+    const generic=EM[kinds(r)[0]]||'🍽️';
+    const u=i.image_url;
+    const stored=u?String(u):'';
+    if(stored && !(stored.indexOf('emoji:')===0 && stored.slice(6)===generic)) return pic(stored,generic);
+    return pic('emoji:'+itemEm(i,sec,r),generic);
+  }
   function pill(t){return `<span class="t3pill">${t}</span>`}
   window.menu=function(){
     const r=cur; if(!r) return;
@@ -46,14 +110,14 @@
           <h3>${esc(n)}</h3>
           <div class="t3list">${groups[n].map(i=>{
             const v=Array.isArray(i.variants)&&i.variants.length?i.variants:null;
-            const em=EM[kinds(r)[0]]||'🍽️';
+
             return `<div class="t3item">
               <div class="t3ib">
                 <b>${esc(i.name)}</b>${i.is_sample?' <span class="t3tag">عينة</span>':''}
                 ${i.description?`<div class="t3desc">${esc(i.description)}</div>`:''}
                 ${v?v.map((x,vi)=>`<div class="t3var"><span>${esc(x.n)} · <b>${x.p} ج</b></span>${stepper(i,vi)}</div>`).join(''):`<div class="t3var"><b>${i.price} ج</b>${stepper(i,-1)}</div>`}
               </div>
-              <div class="t3ir"><div class="t3img">${pic(i.image_url,em)}</div></div>
+              <div class="t3ir"><div class="t3img">${itemPic(i,n,r)}</div></div>
             </div>`;
           }).join('')}</div>
         </div>`).join('')}
