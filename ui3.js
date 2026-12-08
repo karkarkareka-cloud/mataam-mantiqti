@@ -31,7 +31,7 @@
         <div class="t3logo">${pic(r.logo_url,'🍴')}</div>
         <div class="t3hn">
           <h2>${esc(r.name)}</h2>
-          <div class="t3hk">${esc(kinds(r).join(' · ')||'')}${r.area?' · '+esc(AREAS[r.area]||''):''}</div>
+          <div class="t3hk">${esc(kinds(r).join(' · ')||'')}${(r.address||AREAS[r.area])?' · '+esc(r.address||AREAS[r.area]):''}</div>
           <div class="t3hmeta">${rt?`<b class="t3rate">${rt}</b>`:''}</div>
         </div>
       </div>
