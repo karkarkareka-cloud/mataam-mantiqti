@@ -60,6 +60,28 @@
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   if (standalone) return;
 
+  // ---- small install hint bar (all pages) ----
+  function installHint(){
+    var LS_HINT='instHintDone';
+    try{ if(localStorage.getItem(LS_HINT)==='1') return; }catch(e){}
+    var ua=navigator.userAgent||'';
+    var ios=/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+    var txt = ios
+      ? 'من <b>سفاري</b>: دوس زرار المشاركة \u2190 <b>\u00ABإضافة إلى الشاشة الرئيسية\u00BB</b>'
+      : 'من <b>كروم</b> \u22EE اختار <b>إضافة إلى الشاشة الرئيسية</b>';
+    var bar=document.createElement('div');
+    bar.id='insthint';
+    bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:100000;background:#fff7ed;border-bottom:2px solid #fdba74;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:8px 10px;display:flex;align-items:center;gap:8px;direction:rtl;font:13px/1.45 system-ui,sans-serif;color:#1c1917';
+    bar.innerHTML='<div style="width:26px;height:26px;flex:0 0 auto;border-radius:7px;overflow:hidden;background:#fff"><img src="icon.svg" alt="" width="26" height="26" style="display:block;width:26px;height:26px"></div>'
+      +'<div style="flex:1;min-width:0"><b>ثبّت التطبيق على موبايلك</b><div style="color:#57534e;font-size:12px;line-height:1.35;margin-top:2px">'+txt+'</div></div>'
+      +'<button id="insthintok" type="button" style="flex:0 0 auto;background:#c2410c;color:#fff;border:0;border-radius:9px;padding:8px 14px;font:700 13px system-ui,sans-serif;cursor:pointer">تمام</button>';
+    function mount(){ if(document.body) document.body.appendChild(bar); else document.addEventListener('DOMContentLoaded',mount); }
+    mount();
+    var ok=document.getElementById('insthintok');
+    if(ok) ok.onclick=function(){ try{ localStorage.setItem(LS_HINT,'1'); }catch(e){} try{ bar.remove(); }catch(e){} };
+  }
+  try{ installHint(); }catch(e){}
+
   // ---- big install screen on first open (all pages) ----
   var LS_OK2='instInstalled';
   function g2(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
@@ -127,7 +149,7 @@
     window.__bigShown=1;
     setTimeout(bigScreen, 900);
   };
-  if (canShowBig && (localStorage.role || isCustomerPage)) { setTimeout(function(){ window.__bigInstallMaybe(); }, 700); }
+  if (canShowBig && /[?&]instbig=1/.test(location.search)) { setTimeout(function(){ window.__bigInstallMaybe(); }, 700); }
   return;
 
 
