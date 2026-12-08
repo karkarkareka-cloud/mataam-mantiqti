@@ -57,8 +57,11 @@
   window.__iosBanner = iosBrowserBanner;
 
 
-  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  if (standalone) return;
+  function isSA(){ try{ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true; }catch(e){ return false; } }
+  var standalone = isSA();
+  if (standalone) { try{ localStorage.setItem('instInstalled','1'); }catch(e){} return; }
+  // migration: old build set this flag on dismiss, so it lied for people who never installed
+  try{ if(localStorage.getItem('instInstalled')==='1') localStorage.removeItem('instInstalled'); }catch(e){}
 
   // ---- small install hint bar (all pages) ----
   function installHint(){
@@ -172,7 +175,7 @@
       var pr=window.__bip;
       if(canP()){
         try{ pr.prompt(); }catch(e){}
-        try{ pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} } }).catch(function(){}); }catch(e){}
+        try{ pr.userChoice.then(function(c){ if(c&&c.outcome==='accepted'){ try{ sessionStorage.setItem('instBigSession','1'); }catch(e){} try{ d.remove() }catch(e){} } }).catch(function(){}); }catch(e){}
         return;
       }
       if(st){ st.style.display='block'; try{ st.scrollIntoView({behavior:'smooth',block:'nearest'}) }catch(e){} }
@@ -180,15 +183,15 @@
     syncBig();
     window.addEventListener('bipready',syncBig);
     window.addEventListener('beforeinstallprompt',function(){ setTimeout(syncBig,0); });
-    document.getElementById('instbigx').onclick=function(){ s2('instBigSeen',String(Date.now())); d.remove(); };
-    d.onclick=function(e){ if(e&&e.target===d){ try{ d.remove() }catch(_){} } };
+    document.getElementById('instbigx').onclick=function(){ try{ sessionStorage.setItem('instBigSession','1'); }catch(e){} d.remove(); };
+    d.onclick=function(e){ if(e&&e.target===d){ try{ sessionStorage.setItem('instBigSession','1'); }catch(_){} try{ d.remove() }catch(_){} } };
     try{ var _wi=setInterval(function(){ if(!document.getElementById('instbig')){ clearInterval(_wi); return; } if(window.__view==='cart'||window.__view==='checkout'||window.__view==='track'){ clearInterval(_wi); try{ d.remove() }catch(_){} } },400); }catch(_){}
     window.addEventListener('appinstalled',function(){ s2(LS_OK2,'1'); try{ d.remove() }catch(e){} });
   }
   window.__bigInstallScreen=bigScreen;
-  var seenBig=+(g2('instBigSeen')||0);
   window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__bip=e; });
-  var canShowBig = !(seenBig && (Date.now()-seenBig) < 3*864e5) && !/[?&]instskip=1/.test(location.search);
+  var bigSess=false; try{ bigSess = sessionStorage.getItem('instBigSession')==='1'; }catch(e){}
+  var canShowBig = !isSA() && !bigSess && !/[?&]instskip=1/.test(location.search);
   var isCustomerPage = (function(){ try{ var mf=document.querySelector('link[rel="manifest"]'); return !!mf && /(^|\/)manifest\.json/.test(mf.getAttribute('href')||''); }catch(e){ return false; } })();
   var BLOCKVIEW={cart:1,checkout:1,track:1};
   window.__bigInstallMaybe=function(){
