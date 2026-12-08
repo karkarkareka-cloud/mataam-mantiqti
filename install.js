@@ -67,8 +67,8 @@
     var ua=navigator.userAgent||'';
     var ios=/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
     var txt = ios
-      ? 'من <b>سفاري</b>: دوس زرار المشاركة \u2190 <b>\u00ABإضافة إلى الشاشة الرئيسية\u00BB</b>'
-      : 'من <b>كروم</b> \u22EE اختار <b>إضافة إلى الشاشة الرئيسية</b>';
+      ? 'من <b>سفاري</b>: زرار المشاركة، ثم <b>\u00ABإضافة إلى الشاشة الرئيسية\u00BB</b>'
+      : 'من <b>كروم</b>: النقط الثلاث فوق يمين، ثم <b>إضافة إلى الشاشة الرئيسية</b>';
     var bar=document.createElement('div');
     bar.id='insthint';
     bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:100000;background:#fff7ed;border-bottom:2px solid #fdba74;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:8px 10px;display:flex;align-items:center;gap:8px;direction:rtl;font:13px/1.45 system-ui,sans-serif;color:#1c1917';
