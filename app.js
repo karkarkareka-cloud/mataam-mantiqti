@@ -65,7 +65,7 @@ async function offerOrder(o){
  if(!r){notify('المطعم مش متاح دلوقتي');return}
  const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',o.restaurant_id);
  const list=data||[];const it=o.item_id?list.find(i=>i.id===o.item_id):null;
- if(!it||!it.available||isClosed(r)){openR(o.restaurant_id,o.id);notify(it&&!it.available?'العرض ده خلص دلوقتي — دي منيو المطعم':'العرض ده مش متاح دلوقتي — دي منيو المطعم');return}
+ if(!it||!it.available||isClosed(r)){openR(o.restaurant_id,o.id);notify('العرض ده مش متاح دلوقتي — دي منيو المطعم');return}
  cur=r;items=list;sec='';
  cart={rid:r.id,rname:r.name,fee:feeFor(r,area)||0,min:num(r.min_order)||0,lines:{}};
  const k=it.id+'|-1';
