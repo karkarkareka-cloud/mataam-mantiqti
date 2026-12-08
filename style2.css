@@ -150,7 +150,7 @@
 .t5sec{background:#f6f3ee;color:#44403c;border:1px solid #efe7db;border-radius:12px;padding:12px 14px;font:700 13.5px system-ui;cursor:pointer;white-space:nowrap}
 .t5muted{color:#a8a29e;font:600 12.5px system-ui;margin-top:8px}
 .t5note{color:#78716c;font:600 12px system-ui;line-height:1.7;margin:2px 4px 12px}
-.t5bar{position:sticky;bottom:8px;margin-top:6px}
+.t5bar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));margin-top:6px;z-index:5}
 .t5go{width:100%;background:#c2410c;color:#fff;border:0;border-radius:16px;padding:16px;font:800 15.5px system-ui;cursor:pointer;box-shadow:0 10px 24px rgba(194,65,12,.28)}
 #map{height:170px;border-radius:14px;margin:0 0 8px}
 .t5msg{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:12px 14px;font:700 13.5px system-ui;margin-bottom:10px;line-height:1.6}
