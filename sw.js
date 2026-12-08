@@ -1,6 +1,6 @@
 // Service worker: web push for the driver page + safe version updates.
 // No fetch caching on purpose: the network always wins, so a new deploy is never shadowed by a stale copy.
-const VER = 'mataam-sw-2026-12-08-6';
+const VER = 'mataam-sw-2026-12-08-7';
 const META = 'mataam-meta';
 
 self.addEventListener('install', e => { self.skipWaiting(); });
@@ -20,16 +20,6 @@ self.addEventListener('activate', e => {
       await Promise.all(keys.filter(k => k !== META).map(k => caches.delete(k)));
     } catch (x) {}
     try { await self.clients.claim(); } catch (x) {}
-    if (isUpdate) {
-      try {
-        const cs = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-        for (const c of cs) {
-          try {
-            if (/mataam-mantiqti/.test(c.url) && /\/(index|restaurant|driver|admin)\.html/.test(c.url)) c.navigate(c.url);
-          } catch (x) {}
-        }
-      } catch (x) {}
-    }
   })());
 });
 
