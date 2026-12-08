@@ -36,7 +36,7 @@
         </div>
       </div>
       ${pills.length?`<div class="t3pills">${pills.map(pill).join('')}</div>`:''}
-      ${curOffer&&curOffer.restaurant_id===r.id?`<div class="t3offer"><b>🎁 ${esc(curOffer.title)}</b><span>${esc(curOffer.subtitle||'')}</span></div>`:''}
+      ${(()=>{const of=(curOffer&&curOffer.restaurant_id===r.id)?curOffer:(offers||[]).filter(function(o){return o.restaurant_id===r.id})[0];return of?`<div class="t3offer" style="cursor:pointer" onclick="offerTap('${of.id}')"><b>🎁 ${esc(of.title)}</b><span>${esc(of.subtitle||'')}</span></div>`:''})()}
       ${closed?`<div class="t3warn">🔴 المطعم مقفول دلوقتي ومش بيستقبل طلبات.${r.is_open!==false&&r.open_time?' بيفتح الساعة '+t12(r.open_time)+'.':' جرّب بعدين.'}</div>`:''}
       ${infoSet(r)?'':'<div class="t3warn">بيانات التوصيل لسه ما اتحددتش لمطعم ده. اتأكد من المطعم بالتليفون قبل الطلب.</div>'}
       ${(r.phones||[]).length?`<div class="t3phones">${(r.phones||[]).map(p=>`<a class="t3phone" href="tel:${p}">📞 ${p}</a>`).join('')}</div>`:''}
