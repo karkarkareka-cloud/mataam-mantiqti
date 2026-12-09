@@ -39,6 +39,7 @@ const DEF_FEE=10;
 function feeRaw(r,a){const af=r.area_fees||{};const v=a&&af[a]!==undefined&&af[a]!==null&&af[a]!==''?Number(af[a]):null;return v!=null&&!isNaN(v)?v:num(r.delivery_fee)}
 function feeIsDef(r,a){return feeRaw(r,a)==null}
 function feeFor(r,a){const v=feeRaw(r,a);return v==null?DEF_FEE:v}
+function cartFee(r){const afv=(r&&r.area_fees)||{};const v=(area&&afv[area]!==undefined&&afv[area]!==null&&afv[area]!=='')?Number(afv[area]):null;return (v!=null&&!isNaN(v))?v:0}
 function kinds(r){return (r.kind||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean)}
 let IT={};let mkS=localStorage.mkS==='market'?'market':'food';function inSec(r){return (r.section||'food')===mkS}function setSec(x){mkS=x;cat='';q='';localStorage.mkS=x;home()}
 let FL={open:false,free:false,fav:false,top:false};const FV=()=>{try{return JSON.parse(localStorage.favs||'[]')}catch(e){return[]}};const isFav=id=>FV().includes(id);
@@ -74,7 +75,7 @@ async function offerOrder(o){
  const list=data||[];const it=o.item_id?list.find(i=>i.id===o.item_id):null;
  if(!it||!it.available||isClosed(r)){openR(o.restaurant_id,o.id);notify('العرض ده مش متاح دلوقتي — دي منيو المطعم');return}
  cur=r;items=list;sec='';
- cart={rid:r.id,rname:r.name,fee:feeFor(r,area)||0,min:num(r.min_order)||0,lines:{}};
+ cart={rid:r.id,rname:r.name,fee:cartFee(r),min:num(r.min_order)||0,lines:{}};
  const k=it.id+'|-1';
  cart.lines[k]={id:it.id,vi:-1,name:it.name,price:(o.price!=null?Number(o.price):Number(it.price)),qty:1,sample:it.is_sample};
  save();nav();bar();
@@ -91,9 +92,9 @@ ${closed?`<div class="warn" style="background:#fee2e2;color:#991b1b">🔴 الم
 ${items.length?`<div class="secbar chips">${names.map((n,k)=>`<button class="chip" onclick="document.getElementById('s${k}').scrollIntoView({behavior:'smooth',block:'start'})">${esc(n)}</button>`).join('')}</div>
 ${names.map((n,k)=>`<h3 id="s${k}" style="margin:14px 4px 4px;scroll-margin-top:100px">${esc(n)}</h3><div class="card">${groups[n].map(i=>{const v=Array.isArray(i.variants)&&i.variants.length?i.variants:null;return `<div class="item" style="${v?'align-items:flex-start':''}"><div style="flex:1"><b>${esc(i.name)}</b><div class="muted">${esc(i.description||'')}</div>${v?v.map((x,vi)=>`<div class="row" style="margin-top:6px"><span>${esc(x.n)} · <b>${pd(x.p)} ج</b></span>${ctl(i,vi)}</div>`).join(''):`<div class="row" style="margin-top:6px"><b>${pd(i.price)} ج</b>${ctl(i,-1)}</div>`}</div>${pic(i.image_url,'')}</div>`}).join('')}</div>`).join('')}`
 :'<div class="warn">المنيو لسه مضافش على التطبيق. تقدر تتصل بالمطعم، أو تكتب طلبك بنفسك.</div><button onclick="freeOrder()">اكتب طلبك بنفسك</button>'}`}
-function add(id,vi,d){const r=cur;if(isClosed(r)){alert('المطعم مقفول دلوقتي');return}if(cart.rid!==r.id){if(d<0)return;if(count()&&!confirm('السلة فيها طلب من مطعم تاني. تفضيها؟'))return;cart={rid:r.id,rname:r.name,fee:feeFor(r,area)||0,min:num(r.min_order)||0,lines:{}}}
+function add(id,vi,d){const r=cur;if(isClosed(r)){alert('المطعم مقفول دلوقتي');return}if(cart.rid!==r.id){if(d<0)return;if(count()&&!confirm('السلة فيها طلب من مطعم تاني. تفضيها؟'))return;cart={rid:r.id,rname:r.name,fee:cartFee(r),min:num(r.min_order)||0,lines:{}}}
 const it=items.find(i=>i.id===id);const k=id+'|'+vi;const v=vi>=0?it.variants[vi]:null;const l=cart.lines[k]||{id,vi,name:it.name+(v?' - '+v.n:''),price:mkr(v?v.p:it.price),base:Number(v?v.p:it.price),qty:0,sample:it.is_sample};l.qty+=d;if(l.qty<=0)delete cart.lines[k];else cart.lines[k]=l;if(!count())cart.rid=null;save();menu();nav();bar()}
-function freeOrder(){cart={rid:cur.id,rname:cur.name,fee:feeFor(cur,area)||0,min:0,lines:{free:{name:'(طلب مكتوب بالنص)',price:0,qty:1}}};save();go('checkout')}
+function freeOrder(){cart={rid:cur.id,rname:cur.name,fee:cartFee(cur),min:0,lines:{free:{name:'(طلب مكتوب بالنص)',price:0,qty:1}}};save();go('checkout')}
 function cartV(){if(!count()){$('#app').innerHTML='<div class="card pad muted">السلة فاضية. اختار مطعم وضيف أصناف.</div>';return}
 const free=cart.lines.free;$('#app').innerHTML=`<h2>سلتك من ${esc(cart.rname)}</h2><div class="card">${Object.entries(cart.lines).map(([k,l])=>`<div class="item"><div style="flex:1">${esc(l.name)}<div class="muted">${l.price?l.price+' ج':''}</div></div>${k==='free'?'':`<div class="qty"><button class="sec" onclick="cq('${k}',-1)">−</button><b>${l.qty}</b><button onclick="cq('${k}',1)">+</button></div>`}</div>`).join('')}</div>
 ${free?'':`<div class="card pad"><div class="row"><span>المجموع</span><b>${sub()} ج</b></div>${cart.fee?`<div class="row"><span>التوصيل</span><b>${feeIsDef((rests.find(x=>x.id===cart.rid)||{}),area)?'يبدأ من '+cart.fee+' ج':cart.fee+' ج'}</b></div><div class="row"><span>الإجمالي</span><b>${sub()+cart.fee} ج</b></div>`:'<div class="muted">التوصيل بيتحدد عند التأكيد</div>'}${cart.min&&subBase()<cart.min?`<div class="warn">أقل طلب ${cart.min} ج، ضيف ${cart.min-subBase()} ج كمان.</div>`:''}</div>`}
@@ -105,7 +106,7 @@ function needLogin(){try{alert('محتاج تسجل حسابك الأول عشا
 async function applyPromo(){const c=$('#pc').value.trim(),ph=normPhone($('#ph').value.trim())||$('#ph').value.trim();if(!c)return;if(!ph){$('#pm').textContent='اكتب رقم موبايلك الأول عشان نتأكد إن الكود ينفع.';return}
 const {data,error}=await sb.rpc('promo_check',{p_code:c,p_phone:ph});if(error||data!=='ok'){$('#pm').innerHTML='<span class="warn">'+esc(error?'حصلت مشكلة، جرّب تاني.':data)+'</span>';return}
 const nm=$('#nm').value,ad=$('#ad').value;cart.promo=c;save();checkout();$('#ph').value=ph;$('#nm').value=nm;$('#ad').value=ad}
-function checkout(){if(!count()){go('cart');return}const free=cart.lines.free;{const rr=rests.find(x=>x.id===cart.rid);if(rr&&!free){const afv=(rr.area_fees||{})[area];cart.fee=(area&&afv!==undefined&&afv!==null&&afv!=='')?(Number(afv)||0):0}save()}
+function checkout(){if(!count()){go('cart');return}const free=cart.lines.free;{const rr=rests.find(x=>x.id===cart.rid);if(rr&&!free)cart.fee=cartFee(rr);save()}
 $('#app').innerHTML=`<h2>تأكيد الطلب من ${esc(cart.rname)}</h2>
 ${free?'<textarea id="ft" rows="3" placeholder="اكتب طلبك هنا"></textarea>':`<div class="card pad">${Object.values(cart.lines).map(l=>`<div class="row"><span>${esc(l.name)} × ${l.qty}</span><b>${l.price*l.qty} ج</b></div>`).join('')}${cart.fee?`<div class="row" id="feeRow"><span>التوصيل</span><b>${cart.promo?'<s>'+cart.fee+'</s> مجاني 🎁':cart.fee+' ج'}</b></div>`:''}<div class="row"><b>الإجمالي</b><b id="totRow">${sub()+(cart.promo?0:cart.fee)} ج</b></div></div>
 ${cart.fee&&PROMO_ON?`<div class="card pad"><div class="row"><input id="pc" placeholder="كود خصم (اختياري)" value="${esc(cart.promo||'')}" ${cart.promo?'disabled':''}>${cart.promo?'<button class="sec" onclick="cart.promo=null;save();checkout()">شيل الكود</button>':'<button onclick="applyPromo()">تطبيق</button>'}</div><div id="pm" class="muted">${cart.promo?'✅ كود الخصم متفعّل: توصيل مجاني':''}</div></div>`:''}`}
@@ -212,7 +213,7 @@ async function cancelOrd(id){if(!confirm('تلغي الطلب ده؟'))return;co
 async function cconf(id,v){if(v==='not_received'&&!confirm('متأكد إنك ماستلمتش الطلب ده؟'))return;const {error}=await sb.rpc('customer_confirm',{p_id:id,p_token:getTok(),p_val:v});if(error)alert('حصلت مشكلة، جرّب تاني.');loadOrders()}
 async function reorder(rid,js){const r=rests.find(x=>x.id===rid);if(!r){alert('المطعم ده مش متاح دلوقتي');return}const old=JSON.parse(js);const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',rid).eq('available',true);const lines={};
 for(const l of old){const it=(data||[]).find(i=>i.id===l.id);if(!it||!it.available)continue;const v=l.vi>=0&&it.variants?it.variants[l.vi]:null;if(l.vi>=0&&!v)continue;lines[l.id+'|'+l.vi]={...l,price:mkr(v?v.p:it.price),base:Number(v?v.p:it.price),sample:it.is_sample}}
-if(!Object.keys(lines).length){alert('الأصناف دي مش متاحة دلوقتي');return}cart={rid,rname:r.name,fee:feeFor(r,area)||0,min:num(r.min_order)||0,lines};save();go('cart')}
+if(!Object.keys(lines).length){alert('الأصناف دي مش متاحة دلوقتي');return}cart={rid,rname:r.name,fee:cartFee(r),min:num(r.min_order)||0,lines};save();go('cart')}
 // welcome screen
 const WIMGS=['Koshari.jpg','Pizza_15.jpg','Shawarma_at_Restaurante_S%C3%ADria%2C_S%C3%A3o_Paulo%2C_Brazil.jpg','Kafta_shish_kebab_and_grilled_vegetables_on_salad_-_Cambridge%2C_MA.jpg'].map(f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+f+'?width=900');
 function welcome(){if(sessionStorage.wseen)return;sessionStorage.wseen='1';if(localStorage.role)return;roleChooser()}

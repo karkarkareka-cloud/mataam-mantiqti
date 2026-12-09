@@ -3,7 +3,7 @@
   window.checkout=function(){
     if(!count()){go('cart');return}
     const free=cart.lines.free;
-    {const rr=rests.find(x=>x.id===cart.rid);if(rr&&!free)cart.fee=feeFor(rr,area||Object.keys(AREAS)[0])||0;save()}
+    {const rr=rests.find(x=>x.id===cart.rid);if(rr&&!free)cart.fee=cartFee(rr);save()}
     const rows=Object.values(cart.lines).map(l=>`<div class="t5row"><span>${esc(l.name)} <b class="t5q">× ${l.qty}</b></span><b>${l.price*l.qty} ج</b></div>`).join('');
     const tot=free?0:sub()+(cart.promo?0:cart.fee);
     $('#app').innerHTML=`
@@ -14,7 +14,7 @@
       ${free?`<div class="t5card"><textarea id="ft" rows="3" placeholder="اكتب طلبك هنا"></textarea></div>`:`
       <div class="t5card">
         ${rows}
-        <div class="t5row t5fee" id="feeRow"><span>التوصيل</span><b>${cart.promo?'<s>'+cart.fee+'</s> مجاني 🎁':(cart.fee?(feeIsDef((rests.find(x=>x.id===cart.rid)||{}),area)?'يبدأ من '+cart.fee+' ج':cart.fee+' ج'):'بيتحدد عند التأكيد')}</b></div>
+        <div class="t5row t5fee" id="feeRow"><span>التوصيل</span><b>${cart.promo?'<s>'+cart.fee+'</s> مجاني 🎁':(cart.fee?cart.fee+' ج':'بيتحدد عند التأكيد')}</b></div>
         <div class="t5row t5tot"><span>الإجمالي</span><b id="totRow">${tot} ج</b></div>
       </div>
       ${cart.fee&&PROMO_ON?`<div class="t5card t5promo">
