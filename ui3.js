@@ -77,10 +77,11 @@
       if(!n) return `<button class="t3add" onclick="add('${i.id}',${vi},1)">+</button>`;
       return `<div class="t3qty"><button onclick="add('${i.id}',${vi},-1)">−</button><b>${n}</b><button onclick="add('${i.id}',${vi},1)">+</button></div>`;
     };
-    const fee=feeFor(r,area);
+    const afv=(r.area_fees||{})[area];
+    const fee=(area&&afv!==undefined&&afv!==null&&afv!=='')?Number(afv):null;
     const pills=[];
     if(r.delivery_time) pills.push('⏱ '+dtx(r.delivery_time));
-    pills.push(feeIsDef(r,area)?('🛵 يبدأ من '+DEF_FEE+' ج'):(fee>0?'🛵 توصيل '+fee+' ج':'🚚 توصيل مجاني'));
+    pills.push(fee==null?'🛵 التوصيل حسب المنطقة':(fee>0?'🛵 توصيل '+fee+' ج':'🚚 توصيل مجاني'));
     if(num(r.min_order)) pills.push('🧾 أقل طلب '+r.min_order+' ج');
     if(r.hours) pills.push('🕒 '+esc(r.hours));
     const rt=RR[r.id]?'⭐ '+Number(RR[r.id].avg_stars).toFixed(1)+' ('+RR[r.id].n+')':'';
