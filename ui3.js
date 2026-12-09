@@ -115,7 +115,7 @@
               <div class="t3ib">
                 <b>${esc(i.name)}</b>
                 ${i.description?`<div class="t3desc">${esc(i.description)}</div>`:''}
-                ${v?v.map((x,vi)=>`<div class="t3var"><span>${esc(x.n)} · <b>${x.p} ج</b></span>${stepper(i,vi)}</div>`).join(''):`<div class="t3var"><b>${i.price} ج</b>${stepper(i,-1)}</div>`}
+                ${v?v.map((x,vi)=>`<div class="t3var"><span>${esc(x.n)} · <b>${pd(x.p)} ج</b></span>${stepper(i,vi)}</div>`).join(''):`<div class="t3var"><b>${pd(i.price)} ج</b>${stepper(i,-1)}</div>`}
               </div>
               <div class="t3ir"><div class="t3img">${itemPic(i,n,r)}</div></div>
             </div>`;

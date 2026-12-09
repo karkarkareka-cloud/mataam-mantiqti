@@ -108,11 +108,13 @@ function regUI(s){const em=dispEmail(s.user.email);const ph=/^01\d{9}$/.test(em)
 async function doReg(){const n=$('#rn').value.trim(),a=$('#ra').value,p=normPhone($('#rp').value);if(n.length<2){msg('اكتب اسم المطعم.');return}if(!a){msg('اختار المنطقة.');return}if(!p){msg('اكتب رقم موبايل مصري صح: 11 رقم ويبدأ بـ 01.');return}
 const {error}=await sb.rpc('register_restaurant',{p_name:n,p_section:$('#rs').value,p_area:a,p_phone:p});if(error){msg(/not allowed/i.test(error.message)?'مش مسموح. اطلع وادخل تاني.':error.message);return}init()}
 
-async function commFill(){const b=document.getElementById('comm');if(!b)return;const {data,error}=await sb.rpc('my_commission');if(error||!data)return;const d=x=>x?new Date(x).toLocaleDateString('ar-EG-u-nu-latn'):'';const n=Number(data.amount);
-let h='<b>💰 عمولة الإدارة المستحقة: '+n+' ج</b>';
-if(data.orders>0)h+='<div class="muted">'+data.orders+' أوردر اتسلم × '+data.per_order+' ج. الدورة بدأت '+d(data.cycle_start)+' وميعاد التحصيل '+d(data.due_at)+'.'+(data.due?' <b style="color:#b91c1c">جه ميعاد التحصيل، الإدارة هتتواصل معاك.</b>':'')+'</div>';else h+='<div class="muted">مفيش عمولة مستحقة دلوقتي. بتتحسب '+data.per_order+' ج على كل أوردر يتسلم للعميل، والأوردرات الملغية ما بتتحسبش.</div>';
-if(data.last_at)h+='<div class="muted">آخر تحصيل: '+data.last_amount+' ج يوم '+d(data.last_at)+'</div>';
-b.innerHTML='<div class="card pad" style="'+(data.due&&n>0?'border:2px solid #b91c1c':'')+'">'+h+'</div>'}
+async function commFill(){const b=document.getElementById('comm');if(!b)return;const {data,error}=await sb.rpc('my_statement');if(error||!data){b.innerHTML='';return}
+const n=x=>Number(x||0).toFixed(2).replace(/\.00$/,'');const d=x=>x?new Date(x).toLocaleDateString('ar-EG-u-nu-latn'):'';
+const rows=(data.orders||[]).map(o=>'<tr><td>#'+o.id+'</td><td>'+d(o.at)+'</td><td>'+n(o.base)+'</td><td><b>'+n(o.cut)+'</b></td></tr>').join('');
+let h='<b>💰 مستحقات الإدارة عليك: '+n(data.outstanding)+' ج</b><div class="muted">نسبة '+n(data.pct)+'% من سعر المطعم على كل أوردر اتسلم. الفترة من '+d(data.from)+' لحد '+d(data.to)+'.</div>';
+h+='<table style="width:100%;font-size:13px;margin-top:8px"><thead><tr><th align="right">أوردر</th><th>التاريخ</th><th>سعر المطعم</th><th>المستحق</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4" class="muted">مفيش أوردرات في الفترة</td></tr>')+'</tbody></table>';
+h+='<div class="row" style="margin-top:6px"><span>إجمالي مبيعاتك</span><b>'+n(data.base_total)+' ج</b></div><div class="row"><span>إجمالي نصيبك</span><b>'+n(data.rest_total)+' ج</b></div><div class="row"><span>اتحصّل</span><b>'+n(data.collected_total)+' ج</b></div><div class="row"><span><b>الباقي عليك</b></span><b>'+n(data.outstanding)+' ج</b></div>';
+b.innerHTML='<div class="card pad"'+(Number(data.outstanding)>0?' style="border:2px solid #b91c1c"':'')+'>'+h+'</div>'}
 
 // ---------- عروض المطعم ----------
 let OFS=[],OFE=null,ONEED=false,OFMI=[];

@@ -6,7 +6,7 @@
     const free=cart.lines.free;
     const lines=Object.entries(cart.lines);
     const total=sub()+(cart.fee||0);
-    const short=cart.min&&sub()<cart.min?cart.min-sub():0;
+    const short=cart.min&&subBase()<cart.min?cart.min-subBase():0;
     app.innerHTML=`
       <div class="t4head">
         <button class="t4back" onclick="go('home')">→</button>
