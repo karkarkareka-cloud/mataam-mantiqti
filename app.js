@@ -62,13 +62,13 @@ function list(){const l=filt();$('#l').innerHTML=l.length?l.map(r=>`<div class="
 function setArea(a){area=a;cat='';localStorage.area=a;home()}
 function setCat(k){cat=cat===k?'':k;home()}
 let curOffer=null;
-async function openR(id,oid){curOffer=oid?offers.find(o=>o.id===oid)||null:null;cur=rests.find(r=>r.id===id);if(!cur)return;const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',id).order('name');items=data||[];sec='';go('rest')}
+async function openR(id,oid){curOffer=oid?offers.find(o=>o.id===oid)||null:null;cur=rests.find(r=>r.id===id);if(!cur)return;const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',id).eq('available',true).order('name');items=data||[];sec='';go('rest')}
 function offerTap(oid){const o=offers.find(x=>x.id===oid);if(!o)return;offerOrder(o)}
 async function offerOrder(o){
  if(!o||!o.restaurant_id){notify('العرض ده مش مربوط بمطعم لسه');return}
  const r=rests.find(x=>x.id===o.restaurant_id);
  if(!r){notify('المطعم مش متاح دلوقتي');return}
- const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',o.restaurant_id);
+ const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',o.restaurant_id).eq('available',true);
  const list=data||[];const it=o.item_id?list.find(i=>i.id===o.item_id):null;
  if(!it||!it.available||isClosed(r)){openR(o.restaurant_id,o.id);notify('العرض ده مش متاح دلوقتي — دي منيو المطعم');return}
  cur=r;items=list;sec='';
@@ -200,7 +200,7 @@ function waStat(id){const o=(window.ORD||[]).find(x=>String(x.id)===String(id));
 async function rateIt(id){const {error}=await sb.rpc('rate_order',{p_id:id,p_token:getTok(),p_rest:+$('#rs'+id).value,p_driver:+$('#ds'+id).value,p_comment:$('#rc'+id).value});if(error)alert('حصلت مشكلة، جرّب تاني.');else alert('شكرًا على تقييمك 🌟');loadOrders()}
 async function cancelOrd(id){if(!confirm('تلغي الطلب ده؟'))return;const {error}=await sb.rpc('customer_cancel',{p_id:id,p_token:getTok()});if(error)alert('الطلب اتقبل أو المندوب استلمه ومينفعش يتلغي من هنا. كلّم خدمة العملاء.');else alert('اتلغى الطلب ✅');loadOrders()}
 async function cconf(id,v){if(v==='not_received'&&!confirm('متأكد إنك ماستلمتش الطلب ده؟'))return;const {error}=await sb.rpc('customer_confirm',{p_id:id,p_token:getTok(),p_val:v});if(error)alert('حصلت مشكلة، جرّب تاني.');loadOrders()}
-async function reorder(rid,js){const r=rests.find(x=>x.id===rid);if(!r){alert('المطعم ده مش متاح دلوقتي');return}const old=JSON.parse(js);const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',rid);const lines={};
+async function reorder(rid,js){const r=rests.find(x=>x.id===rid);if(!r){alert('المطعم ده مش متاح دلوقتي');return}const old=JSON.parse(js);const {data}=await sb.from('menu_items').select('*').eq('restaurant_id',rid).eq('available',true);const lines={};
 for(const l of old){const it=(data||[]).find(i=>i.id===l.id);if(!it||!it.available)continue;const v=l.vi>=0&&it.variants?it.variants[l.vi]:null;if(l.vi>=0&&!v)continue;lines[l.id+'|'+l.vi]={...l,price:Number(v?v.p:it.price),sample:it.is_sample}}
 if(!Object.keys(lines).length){alert('الأصناف دي مش متاحة دلوقتي');return}cart={rid,rname:r.name,fee:feeFor(r,area)||0,min:num(r.min_order)||0,lines};save();go('cart')}
 // welcome screen
