@@ -111,7 +111,7 @@ window.home=function(){
       <div class="dots" id="tds">${top.map(()=>'<i></i>').join('')}</div>
       <div class="t2sechead">${mkS==='market'?'🛒 ماركت في منطقتك':'🍽️ مطاعم في منطقتك'}</div>
       <div id="l"></div>
-      <div class="t2note">الدفع كاش عند الاستلام أو محفظة/إنستاباي (لو متاحة). بيانات المطاعم من الإنترنت وممكن تتغير، واللي مكتوب عليه "عينة" تجريبي.</div>`;
+      <div class="t2note">الدفع كاش عند الاستلام أو محفظة/إنستاباي (لو متاحة). بيانات المطاعم من الإنترنت وممكن تتغير.</div>`;
     window.list(); try{ startAd(); }catch(e){} try{ startTop(); }catch(e){}
   };
 

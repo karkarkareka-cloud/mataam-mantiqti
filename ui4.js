@@ -15,7 +15,7 @@
       </div>
       <div class="t4list">
         ${lines.map(([k,l])=>`<div class="t4item">
-          <div class="t4ib"><b>${esc(l.name)}</b>${l.sample?' <span class="t4tag">عينة</span>':''}<div class="t4p">${l.price?l.price+' ج':''}</div></div>
+          <div class="t4ib"><b>${esc(l.name)}</b><div class="t4p">${l.price?l.price+' ج':''}</div></div>
           ${k==='free'?'':`<div class="t4qty"><button onclick="cq('${k}',-1)">−</button><b>${l.qty}</b><button onclick="cq('${k}',1)">+</button></div>`}
           ${k==='free'?'':`<div class="t4lt">${(l.price*l.qty)||0} ج</div>`}
         </div>`).join('')}

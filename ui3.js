@@ -113,7 +113,7 @@
 
             return `<div class="t3item">
               <div class="t3ib">
-                <b>${esc(i.name)}</b>${i.is_sample?' <span class="t3tag">عينة</span>':''}
+                <b>${esc(i.name)}</b>
                 ${i.description?`<div class="t3desc">${esc(i.description)}</div>`:''}
                 ${v?v.map((x,vi)=>`<div class="t3var"><span>${esc(x.n)} · <b>${x.p} ج</b></span>${stepper(i,vi)}</div>`).join(''):`<div class="t3var"><b>${i.price} ج</b>${stepper(i,-1)}</div>`}
               </div>
@@ -121,7 +121,7 @@
             </div>`;
           }).join('')}</div>
         </div>`).join('')}
-        <div class="t3note">المنيو من الإنترنت وممكن يتغير. الأصناف اللي مكتوب عليها «عينة» بيانات تجريبية.</div>`
+        <div class="t3note">المنيو من الإنترنت وممكن يتغير.</div>`
       :`<div class="t3warn">المنيو لسه مضافش على التطبيق. تقدر تتصل بالمطعم، أو تكتب طلبك بنفسك.</div>
         <button class="t3free" onclick="freeOrder()">اكتب طلبك بنفسك</button>`}`;
     const hd=document.querySelector('header');
