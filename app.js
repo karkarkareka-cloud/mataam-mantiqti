@@ -171,8 +171,8 @@ $('#cr').innerHTML=`<div class="card pad">✔ اتسجلت شكوى رقم ${dat
 function notifyCard(){ if(!('Notification' in window)) return ''; if(Notification.permission!=='default') return ''; if(localStorage.nSkip==='1') return '';
  return '<div class="card pad" style="background:#eff6ff"><b>🔔 خليك عارف أول ما طلبك يتحرك</b><div class="muted" style="margin:6px 0">لو وافقت على الإشعارات هنبلغك على جهازك أول ما المطعم يقبل الطلب، وأول ما المندوب يطلعلك. مش بنبعت إشعارات تانية.</div><div class="row"><button onclick="nperm()">فعّل الإشعارات</button><button class="sec" onclick="localStorage.nSkip=\'1\';orders()">مش دلوقتي</button></div></div>'; }
 async function nperm(){ try{ const p=await Notification.requestPermission(); if(p==='granted'){ try{new Notification('تم تفعيل الإشعارات ✅',{body:'هنبلغك أول ما حالة طلبك تتغير.'})}catch(e){} } }catch(e){} orders(); }
-function pricingBox(o){if(!o||!['new','ready'].includes(o.status)||o.self_delivery)return '';return `<div id="pb_${o.id}" class="muted">بيتحدد سعر التوصيل…</div>`}
-async function fillPricing(list){for(const o of list){if(!['new','ready'].includes(o.status)||o.self_delivery)continue;const el=document.getElementById('pb_'+o.id);if(!el)continue;
+function pricingBox(o){if(!o||!['new','ready','assigned'].includes(o.status)||o.self_delivery)return '';return `<div id="pb_${o.id}" class="muted">بيتحدد سعر التوصيل…</div>`}
+async function fillPricing(list){for(const o of list){if(!['new','ready','assigned'].includes(o.status)||o.self_delivery)continue;const el=document.getElementById('pb_'+o.id);if(!el)continue;
  const {data}=await sb.rpc('order_pricing_state',{p_id:o.id,p_token:getTok()});
  if(!data||!data.ok){el.innerHTML='<div class="muted">مش قادرين نجيب سعر التوصيل دلوقتي.</div>';continue}
  const st={order_id:o.id,fee:data.locked||data.quoted?Number(data.fee):0,locked:data.locked,min:data.min,max:data.max,until:data.locked?null:data.pricing_until};
