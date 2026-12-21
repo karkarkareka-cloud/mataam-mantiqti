@@ -143,5 +143,5 @@ async function saveDefaultFee(id){const el=document.getElementById('fee_'+id);co
 if(!v){m.textContent='اكتب السعر الأول، وبعدها احفظه كسعرك الافتراضي';return}
 const {error}=await sb.rpc('set_driver_default_fee',{p_fee:v});if(error){m.textContent='مرفوض: '+error.message;return}
 const r=await sb.rpc('driver_set_fee',{p_id:id,p_fee:v});
-if(r.error){m.textContent='سعرك الافتراضي بقى '+v+' ج ✔ بس الأوردر ده ما اتحددش: '+r.error.message;return}
-window.__DPREF={default_fee:v};m.textContent='سعرك الافتراضي بقى '+v+' ج ✔ واتحدد للأوردر ده — مستني تأكيد العميل';}
+if(r.error){m.textContent='سعرك الافتراضي بقى '+v+' ج ✔ بس الأوردر ده ما اتحددش: '+r.error.message;try{alert('سعرك الافتراضي بقى '+v+' ج ✔\nبس الأوردر ده ما اتحددش: '+r.error.message)}catch(e){};return}
+window.__DPREF={default_fee:v};m.textContent='سعرك الافتراضي بقى '+v+' ج ✔ واتحدد للأوردر ده — مستني تأكيد العميل';try{alert('سعرك الافتراضي بقى '+v+' ج ✔\nواتحدد للأوردر #'+id+' — مستني تأكيد العميل')}catch(e){}}
