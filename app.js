@@ -24,7 +24,7 @@ let RR={};const rate=r=>RR[r.id]?'⭐ '+RR[r.id].avg_stars+' ('+RR[r.id].n+')':'
 async function loadAll(){try{return await Promise.all([sb.from('restaurants').select('*').order('name'),sb.from('offers').select('*').eq('active',true).order('created_at',{ascending:false}),sb.rpc('rest_ratings'),sb.from('menu_items').select('restaurant_id,name')])}catch(e){console.error('loadAll failed',e);return [{error:e},{data:[]},{data:[]},{data:[]}]}}
 async function init(){let a,b,c,d,hit=false;try{const k=JSON.parse(sessionStorage.mkCache||'null');if(k&&Date.now()-k.t<60000){[a,b,c,d]=k.v;hit=true}}catch(e){}if(!hit){[a,b,c,d]=await loadAll();if(a.error){await new Promise(r=>setTimeout(r,1500));[a,b,c,d]=await loadAll()}if(!a.error){try{sessionStorage.mkCache=JSON.stringify({t:Date.now(),v:[a,b,c,d]})}catch(e){}}}try{const mm=await sb.rpc('get_cuts');if(!mm.error&&mm.data){CUTS={c:Number(mm.data.customer)||0,r:Number(mm.data.restaurant)||0,d:Number(mm.data.driver)||0,rd:mm.data.round||'exact'};window.CUTS=CUTS}}catch(e){CUTS={c:0,r:0,d:0}}IT={};((d&&d.data)||[]).forEach(x=>{(IT[x.restaurant_id]=IT[x.restaurant_id]||[]).push(x.name)});RR={};((c&&c.data)||[]).forEach(x=>RR[x.restaurant_id]=x);
 if(a.error){$('#app').innerHTML='حصلت مشكلة في التحميل، جرّب تاني.';return}rests=(a.data||[]).filter(r=>r.active!==false);offers=(b.data||[]).filter(o=>o.active!==false&&o.approved!==false&&!!o.restaurant_id&&!!o.item_id&&(!o.starts_at||new Date(o.starts_at)<=new Date())&&(!o.ends_at||new Date(o.ends_at+'T23:59:59')>=new Date())).sort((x,y)=>((x.owner_email?1:0)-(y.owner_email?1:0))||((x.sort_order||0)-(y.sort_order||0)));try{const pe=await sb.rpc('promo_active');PROMO_ON=((pe&&pe.data)||0)>0}catch(x){PROMO_ON=false}if(!PROMO_ON&&cart.promo){cart.promo=null;save()}go('home');{const rp=new URLSearchParams(location.search).get('r');if(rp&&rests.find(x=>x.id===rp))openR(rp)}}
-function go(v){if(window.__tk){clearInterval(window.__tk);window.__tk=null}view=v;window.__view=v;({home,rest:menu,cart:cartV,checkout,orders,help:helpV})[v]();nav();bar();window.scrollTo(0,0)}
+function go(v){if(window.__tk){clearInterval(window.__tk);window.__tk=null}var _tv=document.getElementById('tv');if(_tv)_tv.remove();view=v;window.__view=v;({home,rest:menu,cart:cartV,checkout,orders,help:helpV})[v]();nav();bar();window.scrollTo(0,0)}
 function nav(){$('#nav').innerHTML=[['home','🏠','الرئيسية'],['orders','🧾','طلباتي'],['help','☎️','خدمة العملاء'],['cart','🛒','السلة'+(count()?' ('+count()+')':'')]].map(([k,i,t])=>`<button class="${view===k||(k==='home'&&view==='rest')||(k==='cart'&&view==='checkout')?'on':''}" onclick="go('${k}')"><i>${i}</i>${t}</button>`).join('')}
 function bar(){$('#bar').innerHTML=count()&&view==='rest'?`<div class="cartbar" onclick="go('cart')"><span>🛒 أكمل الطلب (${count()})</span><b>${cart.lines.free?'طلب مكتوب':sub()+' ج'}</b></div>`:''}
 function info(r){const u=t=>`<span style="opacity:.55">${t}</span>`;
@@ -179,7 +179,7 @@ async function fillPricing(list){for(const o of list){if(!['new','ready','assign
  el.innerHTML=feeBoxHtml(st);if(st.until)cdStart(o.id,st.until);
  const tr=document.getElementById('tot_'+o.id);
  if(tr){if(data.locked||data.quoted){tr.innerHTML=Number(data.total).toFixed(2).replace(/\.00$/,'')+' ج'}else{tr.innerHTML=Number(data.food).toFixed(2).replace(/\.00$/,'')+' ج <span class="muted" style="font-weight:400;font-size:13px">أكل — التوصيل بيتحدد</span>'}}}}
-async function orders(){$('#app').innerHTML=`<h2>طلباتي</h2>${notifyCard()}<div id="ol"><div class="muted">جاري التحميل...</div></div><div class="card pad" id="keybox"></div>`;keyBox();loadOrders()}
+async function orders(){var _tv=document.getElementById('tv');if(_tv)_tv.remove();$('#app').innerHTML=`<h2>طلباتي</h2>${notifyCard()}<div id="ol"><div class="muted">جاري التحميل...</div></div><div class="card pad" id="keybox"></div>`;keyBox();loadOrders()}
 function keyBox(){const el=$('#keybox');if(!el)return;el.innerHTML=`<b>🔑 كود حسابك</b><div class="muted" style="margin:4px 0">طلباتك مربوطة بالجهاز ده بكود سري، ومحدش يقدر يشوفها بمعرفة رقمك. لو غيّرت الموبايل أو مسحت بيانات المتصفح هتحتاج الكود ده. احفظه ومتبعتوش لحد.</div><div id="kshow"><button class="sec" onclick="showKey()">إظهار الكود</button></div><div class="muted" style="margin:10px 0 4px">عندك كود من جهاز تاني؟</div><input id="rk" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" dir="ltr" style="text-align:center"><button onclick="restoreTok()">استرجاع طلباتي</button>`}
 function showKey(){const t=getTok();$('#kshow').innerHTML=`<div dir="ltr" style="font:700 17px monospace;letter-spacing:1px;text-align:center;padding:10px;background:#f5f5f4;border-radius:10px;user-select:all">${fmtTok(t)}</div><button class="sec" onclick="navigator.clipboard&&navigator.clipboard.writeText('${t}').then(()=>alert('اتنسخ'))">نسخ الكود</button>`}
 const OSTEP=[['new','اتعمل'],['accepted','المطعم قبل'],['preparing','بيتحضر'],['ready','جاهز'],['assigned','مع المندوب'],['on_way','في الطريق'],['delivered','اتسلم']];
@@ -194,19 +194,40 @@ const rateBox=(id,self)=>`<div class="card pad" style="background:#fffbeb"><b>ق
 function routePts(from,to){return [from,to]}
 async function track(id){window.__view='track';if(window.__tk){clearInterval(window.__tk);window.__tk=null}
 window.__fitted=0;window.__tk2='';
-$('#app').innerHTML=`<h2>تتبع الطلب #${id}</h2><div id="tinfo" class="card pad"><div class="muted">جاري التحميل…</div></div><div id="tmap" style="height:300px;border-radius:14px;overflow:hidden;margin:10px 0;border:1px solid #e7e5e4"><div class="muted" style="padding:18px;text-align:center">بنحمّل الخريطة…</div></div><button class="sec" onclick="orders()">رجوع لطلباتي</button>`;
+var oldv=document.getElementById('tv');if(oldv)oldv.remove();
+var tv=document.createElement('div');tv.id='tv';
+tv.style.cssText='position:fixed;inset:0;z-index:900;background:#fff;overflow:hidden;direction:rtl';
+tv.innerHTML='<div id="tmap" style="position:absolute;inset:0;z-index:1"></div>'+
+'<button id="tback" style="position:absolute;top:12px;inset-inline-start:12px;z-index:500;border:0;background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 2px 10px rgba(0,0,0,.2);font:inherit;font-weight:700;cursor:pointer">‹ رجوع</button>'+
+'<div id="tsheet" style="position:absolute;left:0;right:0;bottom:0;z-index:400;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.16);padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:grid;gap:7px">'+
+'<div class="row" style="justify-content:space-between;align-items:center"><b id="trest" style="font-size:15px"></b><span id="tstat" class="tag"></span></div>'+
+'<div class="row" style="justify-content:space-between;align-items:baseline"><span style="font-size:15px">🛵 هيوصلك في</span><b id="tarrive" style="font-size:22px">—</b></div>'+
+'<div id="tdist" class="muted" style="font-size:13px"></div>'+
+'<div id="tdrv" style="font-size:14px"></div>'+
+'<div id="tbtns" class="row" style="gap:8px"></div>'+
+'<div id="tupd" class="muted" style="font-size:11px;text-align:center"></div>'+
+'</div>';
+document.body.appendChild(tv);
+document.getElementById('tback').onclick=function(){if(window.__tk){clearInterval(window.__tk);window.__tk=null}tv.remove();orders()};
  let mp=null,mkC=null,mkD=null,ln=null;
  const mapInit=()=>{const el=$('#tmap');if(!el||mp)return;if(!window.L){needLeaflet(()=>{mapInit();draw()});return}
-  el.innerHTML='';mp=L.map('tmap',{scrollWheelZoom:false}).setView([30.0444,31.2357],13);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mp);setTimeout(()=>{try{mp.invalidateSize()}catch(e){}},250)};
- const draw=async()=>{const {data}=await sb.rpc('order_track',{p_id:id,p_token:getTok()});const i=$('#tinfo');if(!i)return;
-  if(!data||!data.ok){i.innerHTML='<div class="warn">مش قادرين نجيب حالة الطلب دلوقتي. جرّب تاني.</div>';return}
-  if('Notification' in window&&Notification.permission==='granted'){var k='st'+id;if(window[k]&&window[k]!==data.status){try{new Notification('طلبك #'+id,{body:(ST[data.status]||data.status)})}catch(e){}}window[k]=data.status}
-  let eta='';if(data.dlat!=null&&data.lat!=null){const km=hav(+data.dlat,+data.dlng,+data.lat,+data.lng);const mn=Math.max(1,Math.round(km/18*60));eta=`<div class="row"><span>🛵 هيوصلك في</span><b>~${mn} دقيقة</b></div><div class="muted">المندوب بعيد عنك ${km.toFixed(1)} كم</div>`}
+  mp=L.map('tmap',{zoomControl:false,scrollWheelZoom:false,attributionControl:true}).setView([30.0444,31.2357],13);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mp);setTimeout(()=>{try{mp.invalidateSize()}catch(e){}},250)};
+ const draw=async()=>{const {data}=await sb.rpc('order_track',{p_id:id,p_token:getTok()});if(!document.getElementById('tmap'))return;
+  if(!data||!data.ok){document.getElementById('tarrive').textContent='—';document.getElementById('tdist').textContent='مش قادرين نجيب حالة الطلب دلوقتي. جرّب تاني.';return}
+  document.getElementById('trest').textContent=data.rest||'';
+  document.getElementById('tstat').textContent=(ST[data.status]||data.status);
+  var arrive='—',dist='';
+  if(data.dlat!=null&&data.lat!=null){const km=hav(+data.dlat,+data.dlng,+data.lat,+data.lng);const mn=Math.max(1,Math.round(km/18*60));arrive='~'+mn+' دقيقة';dist='المندوب بعيد عنك '+km.toFixed(1)+' كم'}
+  else if(data.status==='delivered'){arrive='اتسلّم'}
+  else{dist='المندوب لسه مابعتش موقعه — هيظهر أول ما يبعت.'}
+  document.getElementById('tarrive').textContent=arrive;
+  document.getElementById('tdist').textContent=dist;
   const dph=data.driver_phone?String(data.driver_phone):'';
   const dveh=data.driver_vehicle?String(data.driver_vehicle):'';
   const wa=dph?('https://wa.me/'+(dph.charAt(0)==='0'?'2'+dph:'20'+dph.replace(/^20/,''))):'';
-  const drvCard=data.driver?`<div class="card pad" style="margin-top:8px;border:1px solid #e7e5e4"><div class="row"><span><b>🛵 ${esc(data.driver)}</b>${dveh?' · '+esc(dveh):''}</span></div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${dph?`<a class="btn" href="tel:${esc(dph)}" style="flex:1;text-align:center">📞 اتصل بالمندوب</a>`:''}${wa?`<a class="btn sec" href="${wa}" target="_blank" style="flex:1;text-align:center">💬 واتساب</a>`:''}</div></div>`:'';
-  i.innerHTML=`<div class="row"><b>${esc(data.rest||'')}</b><span class="tag">${ST[data.status]||data.status}</span></div>${statusBar(data.status)}${typeof etaLine==='function'?etaLine(data):''}${lateLine(data)}<div class="row"><span class="muted">الإجمالي</span><b>${data.total} ج</b></div>${eta}${data.self&&!data.driver?'<div class="muted">🛵 المطعم بيوصّلك بنفسه'+(data.rest_phone?' · <a href="tel:'+esc(data.rest_phone)+'">📞 '+esc(data.rest_phone)+'</a>':'')+'</div>':''}${drvCard}${data.sched?'<div class="muted">⏰ وقت التوصيل: '+new Date(data.sched).toLocaleString('ar-EG-u-nu-latn')+'</div>':''}<div class="muted">${data.dlat!=null?'🟢 موقع المندوب اتحدث '+new Date(data.at).toLocaleTimeString('ar-EG-u-nu-latn')+' (بيتبعت كل دقيقة من موبايله)':'المندوب لسه مابعتش موقعه — بيتحدث تلقائي أول ما يبعت.'}</div><div class="muted" style="font-size:12px">الشاشة دي بتتحدث لوحدها كل 20 ثانية</div>${supRow()}`;
+  document.getElementById('tdrv').innerHTML=data.driver?('<b>🛵 '+esc(data.driver)+'</b>'+(dveh?' · '+esc(dveh):'')):(data.self?'🛵 المطعم بيوصّلك بنفسه':'');
+  document.getElementById('tbtns').innerHTML=(dph?'<a class="btn" href="tel:'+esc(dph)+'" style="flex:1;text-align:center;text-decoration:none">📞 اتصل بالمندوب</a>':'')+(wa?'<a class="btn sec" href="'+wa+'" target="_blank" style="flex:1;text-align:center;text-decoration:none">💬 واتساب</a>':'');
+  document.getElementById('tupd').textContent=data.dlat!=null?('موقع المندوب اتحدث '+new Date(data.at).toLocaleTimeString('ar-EG-u-nu-latn')+' · بيتحدث لوحده'):'الشاشة بتتحدث لوحدها كل 20 ثانية';
   mapInit();
   if(mp){if(data.lat!=null){if(!mkC)mkC=L.circleMarker([+data.lat,+data.lng],{radius:9,color:'#111',fillColor:'#111',fillOpacity:1}).bindPopup('عنوانك').addTo(mp);else mkC.setLatLng([+data.lat,+data.lng])}
    if(data.dlat!=null){if(!mkD)mkD=L.marker([+data.dlat,+data.dlng],{icon:L.divIcon({html:'<div style="font-size:26px;line-height:26px">🛵</div>',className:'',iconSize:[26,26],iconAnchor:[13,13]})}).bindPopup('المندوب').addTo(mp);else mkD.setLatLng([+data.dlat,+data.dlng])}
@@ -215,8 +236,9 @@ $('#app').innerHTML=`<h2>تتبع الطلب #${id}</h2><div id="tinfo" class="c
    if(line){if(!ln)ln=L.polyline(line,{color:'#c2410c',weight:3,dashArray:'6 8',opacity:.85}).addTo(mp);else ln.setLatLngs(line)}
    const fk=pts.map(p=>p[0].toFixed(4)+','+p[1].toFixed(4)).join(';');
    if(fk!==window.__tk2){window.__tk2=fk;
-    if(pts.length===2){const b=L.latLngBounds(pts);const span=b.getNorthEast().distanceTo(b.getSouthWest());mp.fitBounds(b,{padding:[56,56],maxZoom:span<600?17:16})}
-    else if(pts.length===1){mp.setView(pts[0],15)}}}
+    if(pts.length===2){const b=L.latLngBounds(pts);const span=b.getNorthEast().distanceTo(b.getSouthWest());const sh=(document.getElementById('tsheet')||{offsetHeight:210}).offsetHeight;mp.fitBounds(b,{paddingTopLeft:[48,74],paddingBottomRight:[48,sh+38],maxZoom:span<600?17:16})}
+    else if(pts.length===1){mp.setView(pts[0],15)}}
+  }
  };
  await draw();window.__tk=setInterval(draw,20000)}
 function waStat(id){const o=(window.ORD||[]).find(x=>String(x.id)===String(id));if(!o)return;
