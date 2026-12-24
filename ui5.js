@@ -24,6 +24,7 @@
         ${rows}
         <div class="t5row t5fee" id="feeRow"><span>التوصيل${window.__FEEQ&&window.__FEEQ.source==='restaurant'?' (سعر المطعم)':''}</span><b>${cart.promo?'<s>'+cart.fee+'</s> مجاني 🎁':(cart.fee?cart.fee+' ج':'بيتحدد عند التأكيد')}</b></div>
         <div class="t5row t5tot"><span>الإجمالي</span><b id="totRow">${tot} ج</b></div>
+        <div class="t5muted" style="margin-top:6px">💵 الدفع كاش عند الاستلام · الإجمالي النهائي (أكل + توصيل) والسعر بيتقفل بعد ما تأكد الطلب</div>
       </div>
       ${cart.fee&&PROMO_ON?`<div class="t5card t5promo">
         <div class="t5prow"><input id="pc" placeholder="كود خصم (اختياري)" value="${esc(cart.promo||'')}" ${cart.promo?'disabled':''}>${cart.promo?'<button class="t5sec" onclick="cart.promo=null;save();checkout()">شيل الكود</button>':'<button class="t5sec" onclick="applyPromo()">تطبيق</button>'}</div>
