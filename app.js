@@ -190,8 +190,10 @@ const ol=$('#ol');if(!ol)return;ol.innerHTML=error?'<div class="warn">حصلت �
 <div class="muted">${(o.items||[]).map(i=>i.free?esc(i.free):esc(i.name)+' × '+i.qty).join('، ')}</div>${o.status==='delivered'&&!o.rest_stars&&o.cust_confirm!=='not_received'?rateBox(o.id,o.self_delivery):o.rest_stars?`<div>⭐ تقييمك: ${o.rest_stars}/5</div>`:''}${o.status==='delivered'?(o.cust_confirm==='received'?'<div><b style="color:#15803d">✅ أكدت إنك استلمت الطلب</b></div>':o.cust_confirm==='not_received'?'<div class="warn">❌ بلّغت إنك ماستلمتش. الإدارة هتتواصل معاك.</div>':`<div class="row"><span>استلمت طلبك؟</span><button onclick="cconf(${o.id},'received')">✅ استلمت</button><button class="sec" onclick="cconf(${o.id},'not_received')">❌ ماستلمتش</button></div>`):''}${o.self_delivery?'<div class="muted">🛵 المطعم بيوصّلك بنفسه</div>':''}${o.status==='new'||o.status==='ready'?`<div class="row"><span class="muted">لسه ماحدش استلم الطلب</span><button class="red" onclick="cancelOrd(${o.id})">❌ إلغاء الطلب</button></div>`:''}${['new','ready','assigned','on_way'].includes(o.status)?`<div class="row"><button class="sec" onclick="track(${o.id})">🗺️ تتبع الطلب</button></div>`:''}<div class="row"><button class="sec" onclick="waStat(${o.id})">📲 ابعتلي حالة الطلب واتساب</button></div>${(()=>{const rr=rests.find(r=>r.id===o.restaurant_id);const ph=rr&&rr.phones&&rr.phones[0];return ph?`<div class="row"><a class="sec" style="display:inline-block;padding:8px 12px;border-radius:10px;background:#f5f5f4;color:#44403c;text-decoration:none" href="tel:${esc(ph)}">📞 اتصل بالمطعم (${esc(ph)})</a></div>`:""})()}<div class="row"><b id="tot_${o.id}">${['new','ready'].includes(o.status)?'…':o.total+' ج'}</b>${o.items&&o.items[0]&&!o.items[0].free?`<button onclick='reorder(${JSON.stringify(o.restaurant_id)},${JSON.stringify(JSON.stringify(o.items))})'>اطلب تاني</button>`:''}</div></div>`).join(''):'<div class="card pad muted">لسه مفيش طلبات على الجهاز ده. لو طلبت من جهاز تاني، دخّل كود حسابك تحت.</div>';fillPricing(data||[])}
 const stars=id=>`<select id="${id}">${[5,4,3,2,1].map(n=>`<option value="${n}">${'★'.repeat(n)}${'☆'.repeat(5-n)}</option>`).join('')}</select>`;
 const rateBox=(id,self)=>`<div class="card pad" style="background:#fffbeb"><b>قيّم طلبك</b><div class="row"><span>الأكل والمطعم</span>${stars('rs'+id)}</div>${self?'':'<div class="row"><span>المندوب</span>'+stars('ds'+id)+'</div>'}<input id="rc${id}" maxlength="300" placeholder="تعليق (اختياري)"><button onclick="rateIt(${id})">ابعت التقييم</button></div>`;
+// مسار المندوب للعميل: خط مستقيم دلوقتي. لو احتجنا توجيه على الشوارع بعدين، بنغيّر الدالة دي لوحدها (بترجع مصفوفة [lat,lng]).
+function routePts(from,to){return [from,to]}
 async function track(id){window.__view='track';if(window.__tk){clearInterval(window.__tk);window.__tk=null}
-window.__fitted=0;
+window.__fitted=0;window.__tk2='';
 $('#app').innerHTML=`<h2>تتبع الطلب #${id}</h2><div id="tinfo" class="card pad"><div class="muted">جاري التحميل…</div></div><div id="tmap" style="height:300px;border-radius:14px;overflow:hidden;margin:10px 0;border:1px solid #e7e5e4"><div class="muted" style="padding:18px;text-align:center">بنحمّل الخريطة…</div></div><button class="sec" onclick="orders()">رجوع لطلباتي</button>`;
  let mp=null,mkC=null,mkD=null,ln=null;
  const mapInit=()=>{const el=$('#tmap');if(!el||mp)return;if(!window.L){needLeaflet(()=>{mapInit();draw()});return}
@@ -209,9 +211,12 @@ $('#app').innerHTML=`<h2>تتبع الطلب #${id}</h2><div id="tinfo" class="c
   if(mp){if(data.lat!=null){if(!mkC)mkC=L.circleMarker([+data.lat,+data.lng],{radius:9,color:'#111',fillColor:'#111',fillOpacity:1}).bindPopup('عنوانك').addTo(mp);else mkC.setLatLng([+data.lat,+data.lng])}
    if(data.dlat!=null){if(!mkD)mkD=L.marker([+data.dlat,+data.dlng],{icon:L.divIcon({html:'<div style="font-size:26px;line-height:26px">🛵</div>',className:'',iconSize:[26,26],iconAnchor:[13,13]})}).bindPopup('المندوب').addTo(mp);else mkD.setLatLng([+data.dlat,+data.dlng])}
    const pts=[];if(data.lat!=null)pts.push([+data.lat,+data.lng]);if(data.dlat!=null)pts.push([+data.dlat,+data.dlng]);
-   if(pts.length===2){if(!ln)ln=L.polyline(pts,{color:'#c2410c',weight:3,dashArray:'6 8',opacity:.85}).addTo(mp);else ln.setLatLngs(pts)}
-   if(pts.length===2&&!window.__fitted){mp.fitBounds(pts,{padding:[40,40]});window.__fitted=1}
-   else if(pts.length===1&&!window.__fitted){mp.setView(pts[0],14);window.__fitted=1}}
+   const line=pts.length===2?routePts(pts[1],pts[0]):null;
+   if(line){if(!ln)ln=L.polyline(line,{color:'#c2410c',weight:3,dashArray:'6 8',opacity:.85}).addTo(mp);else ln.setLatLngs(line)}
+   const fk=pts.map(p=>p[0].toFixed(4)+','+p[1].toFixed(4)).join(';');
+   if(fk!==window.__tk2){window.__tk2=fk;
+    if(pts.length===2){const b=L.latLngBounds(pts);const span=b.getNorthEast().distanceTo(b.getSouthWest());mp.fitBounds(b,{padding:[56,56],maxZoom:span<600?17:16})}
+    else if(pts.length===1){mp.setView(pts[0],15)}}}
  };
  await draw();window.__tk=setInterval(draw,20000)}
 function waStat(id){const o=(window.ORD||[]).find(x=>String(x.id)===String(id));if(!o)return;
