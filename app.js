@@ -198,7 +198,7 @@ var oldv=document.getElementById('tv');if(oldv)oldv.remove();
 var tv=document.createElement('div');tv.id='tv';
 tv.style.cssText='position:fixed;inset:0;z-index:99998;background:#fff;overflow:hidden;direction:rtl';document.body.style.overflow='hidden';
 tv.innerHTML='<div id="tmap" style="position:absolute;inset:0;z-index:1"></div>'+
-'<button id="tback" style="position:absolute;bottom:215px;inset-inline-start:12px;z-index:500;border:0;background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 2px 10px rgba(0,0,0,.2);font:inherit;font-weight:700;cursor:pointer">‹ رجوع</button>'+
+'<button id="tback" style="position:absolute;bottom:215px;inset-inline-start:12px;z-index:500;border:0;background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 2px 10px rgba(0,0,0,.2);font:inherit;font-weight:700;cursor:pointer;color:#1c1917">‹ رجوع</button>'+
 '<div id="tsheet" style="position:absolute;left:0;right:0;bottom:0;z-index:400;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.16);padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:grid;gap:7px">'+
 '<div class="row" style="justify-content:space-between;align-items:center"><b id="trest" style="font-size:15px"></b><span id="tstat" class="tag"></span></div>'+
 '<div class="row" style="justify-content:space-between;align-items:baseline"><span style="font-size:15px">🛵 هيوصلك في</span><b id="tarrive" style="font-size:22px">—</b></div>'+
