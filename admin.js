@@ -176,7 +176,13 @@ function adminCtl(o){if(['delivered','cancelled','rejected'].includes(o.status))
  else if(o.status==='accepted')h=`<button class="sec" onclick="admSt(${o.id},'preparing')">بدأ التحضير</button> <button onclick="admSt(${o.id},'on_way')">🛵 خرج للتوصيل</button> <button onclick="admSt(${o.id},'delivered')">✅ تم التسليم</button>`;
  else if(o.status==='preparing'||o.status==='ready')h=`<button onclick="admSt(${o.id},'on_way')">🛵 خرج للتوصيل</button> <button class="sec" onclick="admSt(${o.id},'delivered')">✅ تم التسليم</button>`;
  else if(o.status==='on_way')h=`<button onclick="admSt(${o.id},'delivered')">✅ تم التسليم</button>`;
+ h+=` <button class="red" onclick="admCancel(${o.id})">❌ إلغاء الأوردر</button>`;
  return `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${h}</div><div class="muted" id="adm_${o.id}"></div>`}
+async function admCancel(id){const why=prompt('سبب الإلغاء (اختياري):');if(why===null)return;if(!confirm('نلغي الأوردر #'+id+'؟'))return;
+ const {error}=await sb.rpc('admin_order_status',{p_id:id,p_status:'cancelled',p_self:null});
+ if(error){alert('مرفوض: '+error.message);return}
+ if(why&&why.trim()){try{await sb.from('orders').update({reject_reason:why.trim()}).eq('id',id)}catch(e){}}
+ to()}
 async function admSt(id,s,self){const m=document.getElementById('adm_'+id);if(m)m.textContent='لحظة…';
  const {error}=await sb.rpc('admin_order_status',{p_id:id,p_status:s,p_self:(self===undefined?null:self)});
  if(error){if(m)m.textContent='مرفوض: '+error.message;return}
