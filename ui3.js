@@ -78,7 +78,7 @@
       return `<div class="t3qty"><button onclick="add('${i.id}',${vi},-1)">−</button><b>${n}</b><button onclick="add('${i.id}',${vi},1)">+</button></div>`;
     };
     const afv=(r.area_fees||{})[area];
-    const fee=(area&&afv!==undefined&&afv!==null&&afv!=='')?Number(afv):null;
+    const fee=(typeof ownFee==='function')?ownFee(r,area):((area&&afv!==undefined&&afv!==null&&afv!=='')?Number(afv):null);
     const pills=[];
     if(r.delivery_time) pills.push('⏱ '+dtx(r.delivery_time));
     pills.push(fee==null?'🛵 التوصيل حسب المنطقة':(fee>0?'🛵 توصيل '+fee+' ج':'🚚 توصيل مجاني'));
