@@ -29,7 +29,7 @@ function nav(){$('#nav').innerHTML=[['home','🏠','الرئيسية'],['orders'
 function bar(){$('#bar').innerHTML=count()&&view==='rest'?`<div class="cartbar" onclick="go('cart')"><span>🛒 أكمل الطلب (${count()})</span><b>${cart.lines.free?'طلب مكتوب':sub()+' ج'}</b></div>`:''}
 function info(r){const u=t=>`<span style="opacity:.55">${t}</span>`;
 const a=[];if(r.delivery_time)a.push('<span>⏱ '+dtx(r.delivery_time)+'</span>');a.push('<span>🛵 التوصيل حسب المنطقة</span>');if(num(r.min_order))a.push('<span>🧾 أقل طلب '+r.min_order+' ج</span>');if(r.hours)a.push('<span>🕒 '+esc(r.hours)+'</span>');return a.join('')}
-function infoC(r){const afv=(r.area_fees||{})[area];const fee=(area&&afv!==undefined&&afv!==null&&afv!=='')?Number(afv):null;const a=[];if(r.delivery_time)a.push('⏱ '+dtx(r.delivery_time));if(fee!=null)a.push(fee>0?'🛵 '+fee+' ج':'🚚 توصيل مجاني');if(num(r.min_order))a.push('🧾 أقل طلب '+r.min_order+' ج');if(r.hours)a.push('🕒 '+esc(r.hours));return a.length?a.join(' · '):'<span style="opacity:.55">التفاصيل لسه مش متاحة</span>'}
+function infoC(r){const fee=ownFee(r,area);const a=[];if(r.delivery_time)a.push('⏱ '+dtx(r.delivery_time));if(fee!=null)a.push(fee>0?'🛵 '+fee+' ج':'🚚 توصيل مجاني');if(num(r.min_order))a.push('🧾 أقل طلب '+r.min_order+' ج');if(r.hours)a.push('🕒 '+esc(r.hours));return a.length?a.join(' · '):'<span style="opacity:.55">التفاصيل لسه مش متاحة</span>'}
 function infoSet(r){return r.delivery_time||r.open_time||num(r.delivery_fee)!=null||num(r.min_order)||r.hours}
 const cairoMin=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());return (+p.find(x=>x.type==='hour').value%24)*60+ +p.find(x=>x.type==='minute').value};
 const tmin=t=>{const m=/^(\d\d):(\d\d)/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
@@ -37,10 +37,11 @@ function inHours(r){const o=tmin(r.open_time),c=tmin(r.close_time);if(o==null||c
 function isClosed(r){return r.is_open===false||!inHours(r)}
 const t12=t=>{const m=tmin(t);if(m==null)return'';let h=Math.floor(m/60),mi=m%60;const ap=h>=12?'م':'ص';h=h%12||12;return h+(mi?':'+String(mi).padStart(2,'0'):'')+' '+ap};
 const DEF_FEE=10;
-function feeRaw(r,a){const af=r.area_fees||{};const v=a&&af[a]!==undefined&&af[a]!==null&&af[a]!==''?Number(af[a]):null;return v!=null&&!isNaN(v)?v:num(r.delivery_fee)}
+function feeRaw(r,a){const v=ownFee(r,a);return v!=null?v:num(r.delivery_fee)}
 function feeIsDef(r,a){return feeRaw(r,a)==null}
 function feeFor(r,a){const v=feeRaw(r,a);return v==null?DEF_FEE:v}
-function cartFee(r){const afv=(r&&r.area_fees)||{};const v=(area&&afv[area]!==undefined&&afv[area]!==null&&afv[area]!=='')?Number(afv[area]):null;return (v!=null&&!isNaN(v))?v:0}
+function ownFee(r,a){const af=(r&&r.area_fees)||{};let v=(a&&af[a]!==undefined&&af[a]!==null&&af[a]!=='')?Number(af[a]):null;if(v==null&&r){if(a&&r.area&&a===r.area){v=r.fee_inside!=null?Number(r.fee_inside):null}else{v=r.fee_outside!=null?Number(r.fee_outside):null}}return (v!=null&&!isNaN(v))?v:null}
+function cartFee(r){const v=ownFee(r,area);return v!=null?v:0}
 function kinds(r){return (r.kind||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean)}
 let IT={};let mkS=localStorage.mkS==='market'?'market':'food';function inSec(r){return (r.section||'food')===mkS}function setSec(x){mkS=x;cat='';q='';localStorage.mkS=x;home()}
 let FL={open:false,free:false,fav:false,top:false};const FV=()=>{try{return JSON.parse(localStorage.favs||'[]')}catch(e){return[]}};const isFav=id=>FV().includes(id);
