@@ -130,7 +130,7 @@ function exTick(){document.querySelectorAll('[data-ex]').forEach(el=>{const u=el
  if(d>0){el.textContent=Math.floor(d/60000)+':'+String(Math.floor(d%60000/1000)).padStart(2,'0')}
  else if(el.dataset.done!=='1'){el.textContent='خلص';el.dataset.done='1';setTimeout(()=>{try{go(true)}catch(e){}},1200)}})}
 setInterval(exTick,1000);
-function feeCardHtml(o,b,pref){if(o.fee_locked)return `<div class="card pad" style="margin-top:8px"><b>🛵 سعر التوصيل للأوردر #${o.id}</b><div class="row" style="margin-top:6px"><span>السعر اللي العميل أكده</span><b>${o.delivery_fee} ج</b></div><div class="muted">السعر مقفول، مينفعش يتغير.</div></div>`;const mn=Number(b&&b.min||10),mx=Number(b&&b.max||25);const cur=o.fee_quoted?Number(o.delivery_fee):(pref&&pref.default_fee!=null?Number(pref.default_fee):'');
+function feeCardHtml(o,b,pref){if(o.fee_locked)return `<div class="card pad" style="margin-top:8px"><b>🛵 سعر التوصيل للأوردر #${o.id}</b><div class="row" style="margin-top:6px"><span>السعر اللي العميل أكده</span><b>${o.delivery_fee} ج</b></div><div class="muted">السعر مقفول، مينفعش يتغير.</div></div>`;const mn=Number(b&&b.min||10),mx=(o.delivery_fee?Math.max(mn,Number(o.delivery_fee)):Number(b&&b.max||25));const cur=o.fee_quoted?Number(o.delivery_fee):(pref&&pref.default_fee!=null?Number(pref.default_fee):'');
 return `<div class="card pad" style="margin-top:8px"><b>🛵 سعر التوصيل للأوردر #${o.id}</b>
 <div class="muted">حدد سعرك بين ${mn} و${mx} ج. السعر بيثبت بعد ما العميل يأكد.</div>
 <div class="row" style="margin-top:6px"><span>سعرك (جنيه)</span><input id="fee_${o.id}" type="number" inputmode="decimal" step="0.5" min="${mn}" max="${mx}" value="${cur}" style="width:96px"></div>

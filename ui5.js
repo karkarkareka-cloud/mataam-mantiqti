@@ -1,9 +1,17 @@
 /* Talabat-style checkout: overrides checkout(). All logic stays in app.js. */
 (function(){
-  window.checkout=function(){
+  window.checkout=async function(){
     if(!count()){go('cart');return}
     const free=cart.lines.free;
-    {const rr=rests.find(x=>x.id===cart.rid);if(rr&&!free)cart.fee=cartFee(rr);save()}
+    if(!free&&cart.rid){
+      const rr=rests.find(x=>x.id===cart.rid);
+      try{
+        const {data}=await sb.rpc('delivery_quote',{p_rest:cart.rid,p_area:area||null,p_lat:(typeof plat!=='undefined'?plat:null),p_lng:(typeof plng!=='undefined'?plng:null)});
+        if(data&&data.fee!=null){cart.fee=Number(data.fee);window.__FEEQ=data}
+        else if(rr){cart.fee=cartFee(rr);window.__FEEQ=null}
+      }catch(e){if(rr){cart.fee=cartFee(rr);window.__FEEQ=null}}
+      save()
+    }
     const rows=Object.values(cart.lines).map(l=>`<div class="t5row"><span>${esc(l.name)} <b class="t5q">× ${l.qty}</b></span><b>${l.price*l.qty} ج</b></div>`).join('');
     const tot=free?0:sub()+(cart.promo?0:cart.fee);
     $('#app').innerHTML=`
@@ -14,7 +22,7 @@
       ${free?`<div class="t5card"><textarea id="ft" rows="3" placeholder="اكتب طلبك هنا"></textarea></div>`:`
       <div class="t5card">
         ${rows}
-        <div class="t5row t5fee" id="feeRow"><span>التوصيل</span><b>${cart.promo?'<s>'+cart.fee+'</s> مجاني 🎁':(cart.fee?cart.fee+' ج':'بيتحدد عند التأكيد')}</b></div>
+        <div class="t5row t5fee" id="feeRow"><span>التوصيل${window.__FEEQ&&window.__FEEQ.source==='restaurant'?' (سعر المطعم)':''}</span><b>${cart.promo?'<s>'+cart.fee+'</s> مجاني 🎁':(cart.fee?cart.fee+' ج':'بيتحدد عند التأكيد')}</b></div>
         <div class="t5row t5tot"><span>الإجمالي</span><b id="totRow">${tot} ج</b></div>
       </div>
       ${cart.fee&&PROMO_ON?`<div class="t5card t5promo">
