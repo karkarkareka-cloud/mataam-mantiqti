@@ -254,7 +254,7 @@ for(const l of old){const it=(data||[]).find(i=>i.id===l.id);if(!it||!it.availab
 if(!Object.keys(lines).length){alert('الأصناف دي مش متاحة دلوقتي');return}cart={rid,rname:r.name,fee:cartFee(r),min:num(r.min_order)||0,lines};save();go('cart')}
 // welcome screen
 const WIMGS=['Koshari.jpg','Pizza_15.jpg','Shawarma_at_Restaurante_S%C3%ADria%2C_S%C3%A3o_Paulo%2C_Brazil.jpg','Kafta_shish_kebab_and_grilled_vegetables_on_salad_-_Cambridge%2C_MA.jpg'].map(f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+f+'?width=900');
-function welcome(){if(sessionStorage.wseen)return;sessionStorage.wseen='1';if(localStorage.role)return;roleChooser()}
+function welcome(){if(sessionStorage.wseen)return;sessionStorage.wseen='1';if(localStorage.role)return;localStorage.role='customer';custGate()}
 function wSlides(){let i=0;clearInterval(window.__wt);window.__wt=setInterval(()=>{const s=document.querySelectorAll('#wl .ws');if(!s.length){clearInterval(window.__wt);return}s[i].classList.remove('on');i=(i+1)%s.length;s[i].classList.add('on')},3500)}
 function wPhone(){$('#wf').innerHTML=`<input id="wn" placeholder="اسمك" value="${esc(localStorage.nm||'')}"><input id="wp" type="tel" placeholder="رقم موبايلك" value="${esc(localStorage.ph||'')}"><button class="wb" onclick="wSave()">دخول</button><button class="wb ghost" onclick="wClose()">تخطي</button>`}
 function wSave(){const n=$('#wn').value.trim();let p=$('#wp').value.trim();if(!n||!p){alert('اكتب اسمك ورقم موبايلك');return}p=normPhone(p);if(!p){alert('رقم الموبايل مش صحيح');return}localStorage.nm=n;localStorage.ph=p;wClose()}
@@ -280,7 +280,7 @@ d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+
 '<textarea id="cad" rows="2" placeholder="عنوانك بالتفصيل (الشارع، رقم العمارة، علامة مميزة)">'+esc(localStorage.ad||'')+'</textarea>'+
 '<div id="cerr" class="t5msg" style="display:none"></div>'+
 '<button class="wb" onclick="custEnter()">ابدأ الطلب</button>'+
-'<button class="wb ghost" onclick="custPwForm(1)">عندي باسورد — دخول</button></div>';wSlides()}
+'<button class="wb ghost" onclick="custPwForm(1)">عندي باسورد — دخول</button>'+'<div style="margin-top:12px;font-size:13px;opacity:.9;text-align:center"><b style="text-decoration:underline;cursor:pointer" onclick="roleChooser()">أنا مندوب أو صاحب مطعم</b></div></div>';wSlides()}
 function custExists(){var d=$('#wl');if(!d){d=document.createElement('div');d.id='wl';document.body.appendChild(d)}
 d.innerHTML='<div class="wbg">'+WIMGS.map(function(u,i){return '<div class="ws'+(i?'':' on')+'" style="background-image:url(\''+u+'\')"></div>'}).join('')+'</div><div class="wsh"></div><div class="wc"><div class="wlogo">🔒</div><h1>الرقم ده عليه حساب</h1><p>الرقم ده متسجل قبل كده على جهاز تاني. لو ده جهازك، دخّل بالباسورد اللي حطيته. ولو مش فاكره، اضغط «مش قادر أدخل».</p><button class="wb" onclick="custPwForm(1)">عندي باسورد</button><button class="wb ghost" onclick="cantEnter()">مش قادر أدخل</button><button class="wb ghost" onclick="custForm(1)">رجوع للبيانات</button></div>';wSlides()}
 function custPwForm(isLogin){var d=$('#wl');if(!d){d=document.createElement('div');d.id='wl';document.body.appendChild(d)}
@@ -376,4 +376,4 @@ const why=st.reason?`<div class="muted" style="margin-top:4px">ليه السعر
 if(st.locked)return `<div class="card pad"><div class="row"><span>التوصيل</span><b>${st.fee} ج</b></div>${why}<div class="muted">السعر اتأكد ومقفول، المندوب مش هيقدر يغيره.</div></div>`;
 if(st.fee)return `<div class="card pad"><div class="row"><span>التوصيل</span><b>${st.fee} ج</b></div>${why}<div class="muted">ده السعر النهائي اللي هتدفعه. لو وافقت، الطلب بيتأكد بالسعر ده وبيتقفل.</div><button onclick="confirmFee(${st.order_id})">أكد الطلب بـ ${st.fee} ج</button></div>`;
 return `<div class="card pad"><div class="row"><span>التوصيل</span><b class="muted">بيتحدد</b></div><div class="muted">بندور على مندوب يرجعلك بسعر بين ${mn} و${mx} ج. مش هتأكد الطلب غير لما تشوف السعر النهائي.</div>${st.until?`<div class="muted" style="margin-top:4px">⏳ فاضل <b id="cd_${st.order_id}">…</b> لحد ما مندوب يبعت سعره — مش هتتأكد على سعر من غير ما تشوفه.</div>`:''}</div>`}
-async function confirmFee(id){const {data,error}=await sb.rpc('lock_delivery_fee',{p_id:id,p_token:getTok()});if(error){notify('مشكلة: '+error.message);return}notify('اتأكد بسعر '+data.fee+' ج');go('orders')}
+async function confirmFee(id){const {data,error}=await sb.rpc('lock_delivery_fee',{p_id:id,p_token:getTok()});if(error){notify('مقدرناش نأكد سعر التوصيل دلوقتي — جرّب تاني بعد شوية.');return}notify('اتأكد بسعر '+data.fee+' ج');go('orders')}

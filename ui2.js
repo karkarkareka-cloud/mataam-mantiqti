@@ -90,7 +90,7 @@ window.home=function(){
     document.getElementById('app').innerHTML=`
       <div class="t2hero">
         <form role="search" class="srch t2srch" action="javascript:void(0)" onsubmit="return searchGo(event)">
-          <input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن مطعم أو ماركت أو صنف" value="${esc(q)}" oninput="q=this.value;window.list()"><button type="button" id="micb" class="t2mic" onclick="voiceSearch()" aria-label="بحث بالصوت" title="ابحث بصوتك">🎤</button>
+          <input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن مطعم أو ماركت أو صنف" value="${esc(q)}" oninput="window.__q=this.value;clearTimeout(window.__qt);window.__qt=setTimeout(function(){q=window.__q;window.list()},180)"><button type="button" id="micb" class="t2mic" onclick="voiceSearch()" aria-label="بحث بالصوت" title="ابحث بصوتك">🎤</button>
         </form>
         <div class="t2seg">
           <button class="${mkS==='food'?'on':''}" onclick="setSec('food')">🍽️ مطاعم</button>
