@@ -59,7 +59,7 @@
           ${isClosed(r)?'<span class="t2badge">مقفول</span>':''}
         </div>
         <div class="t2cardb">
-          <div class="t2cardlogo">${pic(r.logo_url,'🍴')}</div>
+          <div class="t2cardlogo">${pic(r.logo_url,letterBadge(r))}</div>
           <div class="t2cardi">
             <div class="t2name">${esc(r.name)}</div>
             <div class="t2meta">${[rateOf(r),kinds(r)[0]?esc(kinds(r)[0]):'',r.area?esc(AREAS[r.area]||''):''].filter(Boolean).join(' · ')}</div>

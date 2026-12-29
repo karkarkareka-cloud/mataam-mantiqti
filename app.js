@@ -5,7 +5,7 @@ function restoreTok(){const v=(($('#rk')||{}).value||'').toUpperCase().replace(/
 const dtx=t=>/^\s*\d+\s*$/.test(t)?String(t).trim()+' دقيقة':esc(t);
 const sb=supabase.createClient(CFG.url,CFG.key);const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const EM={'كشري':'🍚','مشويات':'🍖','بيتزا':'🍕','سندوتشات':'🥙','حلويات':'🍰','فرايد تشيكن':'🍗','أسماك':'🐟','فول وطعمية':'🧆','شاورما':'🌯','أكل بيتي':'🍲','كريب':'🥞','كبدة ومخ':'🥘','مأكولات شامية':'🌯','مأكولات بحرية':'🦐','حلويات ومخبوزات':'🥐','بقالة':'🛒','خضار وفاكهة':'🥦','ألبان':'🥛','مشروبات':'🥤','منظفات':'🧴'};
+const EM={'كشري':'🍚','مشويات':'🍖','مشاوي وكبابجي':'🍖','بيتزا وكريب':'🍕','فطائر':'🥟','كبدة وسقج':'🥘','كبده وسجق':'🥘','بيتزا':'🍕','سندوتشات':'🥙','حلويات':'🍰','فرايد تشيكن':'🍗','أسماك':'🐟','فول وطعمية':'🧆','شاورما':'🌯','أكل بيتي':'🍲','كريب':'🥞','كبدة ومخ':'🥘','مأكولات شامية':'🌯','مأكولات بحرية':'🦐','حلويات ومخبوزات':'🥐','بقالة':'🛒','خضار وفاكهة':'🥦','ألبان':'🥛','مشروبات':'🥤','منظفات':'🧴'};
 const ST={new:'جديد',accepted:'المطعم قبل الطلب',preparing:'بيتحضر',ready:'جاهز، مستني مندوب',assigned:'مندوب في الطريق للمطعم',on_way:'في الطريق ليك',delivered:'اتسلم',rejected:'المطعم اعتذر',cancelled:'اتلغى',confirmed:'اتأكد'};
 const stLabel=o=>o&&o.self_delivery?(o.status==='ready'?'جاهز، المطعم بيوصّلك بنفسه':o.status==='assigned'||o.status==='on_way'?'المطعم في الطريق ليك':(ST[o.status]||o.status)):(ST[o.status]||o.status);
 let CUTS={c:0,r:0,d:0,rd:'exact'};const mkr=p=>{const n=Number(p)||0;return CUTS.rd==='pound_up'?Math.ceil(n*(100+CUTS.c)/100):Math.round(n*(100+CUTS.c))/100};const pd=p=>{const v=mkr(p);return (Math.abs(v-Math.round(v))<0.005)?String(Math.round(v)):v.toFixed(2)};window.pd=pd;window.mkr=mkr;window.CUTS=CUTS;
@@ -19,6 +19,7 @@ const sub=()=>Object.values(cart.lines).reduce((a,l)=>a+l.price*l.qty,0);
 const subBase=()=>Object.values(cart.lines).reduce((a,l)=>a+(l.base!=null?l.base:l.price)*l.qty,0);window.subBase=subBase;
 const count=()=>Object.values(cart.lines).reduce((a,l)=>a+l.qty,0);
 const num=v=>v==null||v===''?null:Number(v);
+const letterBadge=r=>'<span style="font-weight:800;color:#c2410c;font-size:15px">'+esc(String((r.name||'').replace(/^مطعم\s*/,'').trim().charAt(0)))+'</span>';
 const pic=(u,e)=>u?(String(u).indexOf('emoji:')===0?`<span class="e">${esc(String(u).slice(6))}</span>`:`<img src="${esc(u)}" loading="lazy" alt="">`):e;
 let RR={};const rate=r=>RR[r.id]?'⭐ '+RR[r.id].avg_stars+' ('+RR[r.id].n+')':'';
 async function loadAll(){try{return await Promise.all([sb.from('restaurants').select('*').order('name'),sb.from('offers').select('*').eq('active',true).order('created_at',{ascending:false}),sb.rpc('rest_ratings'),sb.from('menu_items').select('restaurant_id,name')])}catch(e){console.error('loadAll failed',e);return [{error:e},{data:[]},{data:[]},{data:[]}]}}
@@ -62,7 +63,7 @@ $('#app').innerHTML=`${lo?`<div class="card pad row"><span>🔁 آخر طلب: <
 <div class="cats">${cs.map(k=>`<div class="cat ${cat===k?'on':''}" onclick="setCat('${k}')"><i>${EM[k]||'🍽️'}</i>${esc(k)}</div>`).join('')}</div><div id="l"></div>
 <div class="warn">الدفع كاش عند الاستلام أو محفظة/إنستاباي (لو متاحة). بيانات المطاعم من الإنترنت وممكن تتغير.</div>`;list();startAd();renderTop()}
 function searchGo(e){if(e&&e.preventDefault)e.preventDefault();const el=document.getElementById('sq');q=((el&&el.value)||'').trim();list();if(el&&el.blur)el.blur();return false}
-function list(){const l=filt();$('#l').innerHTML=l.length?l.map(r=>`<div class="card rc" onclick="openR('${r.id}')"><div class="cv">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}<button class="fav" onclick="event.stopPropagation();togFav('${r.id}')">${isFav(r.id)?'❤️':'🤍'}</button></div><div class="in"><div class="logo">${pic(r.logo_url,'🍴')}</div><div><h3>${esc(r.name)}</h3><div class="muted">${esc(r.kind||'')} · ${AREAS[r.area]||''}${distOf(r)<1e8?' · 📍 '+distOf(r).toFixed(1)+' كم':''}${rate(r)?' · '+rate(r):''}</div>${isClosed(r)?'<div><b style="color:#b91c1c">🔴 مقفول دلوقتي</b></div>':''}
+function list(){const l=filt();$('#l').innerHTML=l.length?l.map(r=>`<div class="card rc" onclick="openR('${r.id}')"><div class="cv">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}<button class="fav" onclick="event.stopPropagation();togFav('${r.id}')">${isFav(r.id)?'❤️':'🤍'}</button></div><div class="in"><div class="logo">${pic(r.logo_url,letterBadge(r))}</div><div><h3>${esc(r.name)}</h3><div class="muted">${esc(r.kind||'')}${r.kind?' · ':''}${AREAS[r.area]||''}${distOf(r)<1e8?' · 📍 '+distOf(r).toFixed(1)+' كم':''}${rate(r)?' · '+rate(r):''}</div>${isClosed(r)?'<div><b style="color:#b91c1c">🔴 مقفول دلوقتي</b></div>':''}
 <div class="meta">${infoC(r)}</div></div></div></div>`).join(''):'<div class="card pad muted">مفيش مطاعم مطابقة. جرّب منطقة أو قسم تاني.</div>'}
 function setArea(a){area=a;cat='';localStorage.area=a;home()}
 function setCat(k){cat=cat===k?'':k;home()}
@@ -87,7 +88,7 @@ function menu(){const r=cur;const groups={};items.forEach(i=>{(groups[i.section|
 const qtyOf=(id,vi)=>cart.rid===r.id?(cart.lines[id+'|'+vi]?.qty||0):0;
 const closed=isClosed(r);const ctl=(i,vi)=>closed?'':`<div class="qty"><button class="sec" onclick="add('${i.id}',${vi},-1)">−</button><b>${qtyOf(i.id,vi)}</b><button onclick="add('${i.id}',${vi},1)">+</button></div>`;
 $('#app').innerHTML=`<div class="hero">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}<button class="back sec" onclick="go('home')">رجوع →</button></div>
-<div class="row" style="margin-top:10px"><div class="logo">${pic(r.logo_url,'🍴')}</div><div style="flex:1"><h2 style="margin:0">${esc(r.name)}</h2><div class="muted">${esc(r.kind||'')} · ${AREAS[r.area]||''}</div></div></div>
+<div class="row" style="margin-top:10px"><div class="logo">${pic(r.logo_url,letterBadge(r))}</div><div style="flex:1"><h2 style="margin:0">${esc(r.name)}</h2><div class="muted">${esc(r.kind||'')}${r.kind?' · ':''}${AREAS[r.area]||''}</div></div></div>
 <div class="meta" style="font-size:13px">${info(r)}</div>
 ${curOffer&&curOffer.restaurant_id===r.id?`<div class="offer" style="margin:8px 0;cursor:pointer;min-height:0" onclick="offerTap('${curOffer.id}')"><b>🎁 ${esc(curOffer.title)}</b>${esc(curOffer.subtitle||'')}</div>`:''}
 ${closed?`<div class="warn" style="background:#fee2e2;color:#991b1b">🔴 المطعم مقفول دلوقتي ومش بيستقبل طلبات.${r.is_open!==false&&r.open_time?' بيفتح الساعة '+t12(r.open_time)+'.':' جرّب بعدين.'}</div>`:''}${infoSet(r)?'':'<div class="warn">بيانات التوصيل لسه ما اتحددتش لمطعم ده. اتأكد من المطعم بالتليفون قبل الطلب.</div>'}<div style="margin:8px 0">${(r.phones||[]).map(p=>`<a class="btn sec" href="tel:${p}">📞 ${p}</a>`).join(' ')}</div>
