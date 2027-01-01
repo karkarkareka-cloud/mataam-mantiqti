@@ -196,6 +196,16 @@ const stars=id=>`<select id="${id}">${[5,4,3,2,1].map(n=>`<option value="${n}">$
 const rateBox=(id,self)=>`<div class="card pad" style="background:#fffbeb"><b>قيّم طلبك</b><div class="row"><span>الأكل والمطعم</span>${stars('rs'+id)}</div>${self?'':'<div class="row"><span>المندوب</span>'+stars('ds'+id)+'</div>'}<input id="rc${id}" maxlength="300" placeholder="تعليق (اختياري)"><button onclick="rateIt(${id})">ابعت التقييم</button></div>`;
 // مسار المندوب للعميل: خط مستقيم دلوقتي. لو احتجنا توجيه على الشوارع بعدين، بنغيّر الدالة دي لوحدها (بترجع مصفوفة [lat,lng]).
 function routePts(from,to){return [from,to]}
+function pvSteps(st){
+  var box=document.getElementById('tsteps'); if(!box) return;
+  var order=['new','ready','assigned','on_way','delivered'];
+  var labels={'new':'اتأكد','ready':'المطعم بيجهز','assigned':'مع المندوب','on_way':'في الطريق','delivered':'وصل'};
+  var i=order.indexOf(st); if(i<0) i=0;
+  box.innerHTML=order.slice(0,4).map(function(k,n){
+    var cls = n<i ? 'done' : (n===i ? 'on' : '');
+    return '<div class="pvs '+cls+'"><i></i><span>'+labels[k]+'</span></div>';
+  }).join('');
+}
 async function track(id){window.__view='track';if(window.__tk){clearInterval(window.__tk);window.__tk=null}
 window.__fitted=0;window.__tk2='';
 var oldv=document.getElementById('tv');if(oldv)oldv.remove();
@@ -205,6 +215,7 @@ tv.innerHTML='<div id="tmap" style="position:absolute;inset:0;z-index:1"></div>'
 '<button id="tback" style="position:absolute;bottom:215px;inset-inline-start:12px;z-index:500;border:0;background:#fff;border-radius:12px;padding:9px 14px;box-shadow:0 2px 10px rgba(0,0,0,.2);font:inherit;font-weight:700;cursor:pointer;color:#1c1917">‹ رجوع</button>'+
 '<div id="tsheet" style="position:absolute;left:0;right:0;bottom:0;z-index:400;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.16);padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:grid;gap:7px">'+
 '<div class="row" style="justify-content:space-between;align-items:center"><b id="trest" style="font-size:15px"></b><span id="tstat" class="tag"></span></div>'+
+'<div id="tsteps" class="pvsteps"></div>'+
 '<div class="row" style="justify-content:space-between;align-items:baseline"><span style="font-size:15px">🛵 هيوصلك في</span><b id="tarrive" style="font-size:22px">—</b></div>'+
 '<div id="tdist" class="muted" style="font-size:13px"></div>'+
 '<div id="tdrv" style="font-size:14px"></div>'+
@@ -220,6 +231,7 @@ document.getElementById('tback').onclick=function(){if(window.__tk){clearInterva
   if(!data||!data.ok){document.getElementById('tarrive').textContent='—';document.getElementById('tdist').textContent='مش قادرين نجيب حالة الطلب دلوقتي. جرّب تاني.';return}
   document.getElementById('trest').textContent=data.rest||'';
   document.getElementById('tstat').textContent=(ST[data.status]||data.status);
+  try{pvSteps(data.status);}catch(e){}
   var arrive='—',dist='';
   if(data.dlat!=null&&data.lat!=null){const km=hav(+data.dlat,+data.dlng,+data.lat,+data.lng);const mn=Math.max(1,Math.round(km/18*60));arrive='~'+mn+' دقيقة';dist='المندوب بعيد عنك '+km.toFixed(1)+' كم'}
   else if(data.status==='delivered'){arrive='اتسلّم'}

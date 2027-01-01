@@ -118,3 +118,17 @@ nav#nav button.on{ color:var(--o600) !important; }
 @keyframes pvshim{ 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 .pvsk{ background:linear-gradient(90deg,#f1ece4 25%,#f8f4ee 37%,#f1ece4 63%);
   background-size:200% 100%; animation:pvshim 1.4s linear infinite; border-radius:var(--r3); }
+
+/* ===== خطوات حالة الطلب ===== */
+.pvsteps{ display:flex; align-items:flex-start; gap:0; margin:2px 0 6px; direction:rtl; }
+.pvs{ flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; position:relative; }
+.pvs i{ width:14px; height:14px; border-radius:var(--pill); background:#e7e1d8; border:2px solid #e7e1d8; z-index:2;
+  transition:background .2s ease, border-color .2s ease, transform .2s ease; }
+.pvs span{ font-size:10.5px; line-height:14px; font-weight:600; color:var(--n500); text-align:center; }
+.pvs::before{ content:""; position:absolute; top:6px; right:50%; left:-50%; height:3px; background:#eee8df; z-index:1; }
+.pvs:first-child::before{ display:none; }
+.pvs.done i{ background:var(--o600); border-color:var(--o600); }
+.pvs.done span{ color:var(--o700); }
+.pvs.done::before{ background:var(--o600); }
+.pvs.on i{ background:#fff; border-color:var(--o600); transform:scale(1.18); box-shadow:0 0 0 3px rgba(194,65,12,.16); }
+.pvs.on span{ color:var(--o600); font-weight:800; }
