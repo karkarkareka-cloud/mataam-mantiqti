@@ -176,3 +176,9 @@ input[placeholder*="ابحث"], #q, .search input{
 /* ===== شيت المطعم ===== */
 .t3tabs{ border-radius:var(--r4) !important; border:1px solid var(--line); box-shadow:var(--sh1); }
 .t3sec{ scroll-margin-top:calc(var(--hh,46px) + 58px) !important; }
+
+/* ===== هيدر صفحة المطعم فوق الغلاف ===== */
+.t3cov{ position:relative; z-index:1; }
+.t3head{ z-index:5 !important; margin-top:-20px !important; }
+.t3head h1,.t3head h2,.t3head b{ color:var(--n900) !important; }
+.t3head .logo,.t3head img{ box-shadow:var(--sh2); }
