@@ -179,10 +179,9 @@ function pricingBox(o){if(!o||!['new','ready','assigned'].includes(o.status)||o.
 async function fillPricing(list){for(const o of list){if(!['new','ready','assigned'].includes(o.status)||o.self_delivery)continue;const el=document.getElementById('pb_'+o.id);if(!el)continue;
  const {data}=await sb.rpc('order_pricing_state',{p_id:o.id,p_token:getTok()});
  if(!data||!data.ok){el.innerHTML='<div class="muted">مش قادرين نجيب سعر التوصيل دلوقتي.</div>';continue}
- const st={order_id:o.id,fee:data.locked||data.quoted?Number(data.fee):0,locked:data.locked,min:data.min,max:data.max,until:data.locked?null:data.pricing_until};
- el.innerHTML=feeBoxHtml(st);if(st.until)cdStart(o.id,st.until);
+ el.innerHTML=feeBoxHtml();
  const tr=document.getElementById('tot_'+o.id);
- if(tr){if(data.locked||data.quoted){tr.innerHTML=Number(data.total).toFixed(2).replace(/\.00$/,'')+' ج'}else{tr.innerHTML=Number(data.food).toFixed(2).replace(/\.00$/,'')+' ج <span class="muted" style="font-weight:400;font-size:13px">أكل — التوصيل بيتحدد</span>'}}}}
+ if(tr){tr.innerHTML=Number(data.food||0).toFixed(2).replace(/\.00$/,'')+' ج <span class="muted" style="font-weight:400;font-size:13px">أكل — التوصيل بيتحدد</span>'}}}
 async function orders(){var _tv=document.getElementById('tv');if(_tv){_tv.remove();document.body.style.overflow=''}$('#app').innerHTML=`<h2>طلباتي</h2><div id="ptstrip"></div>${notifyCard()}<div id="ol">${skelList(3)}</div><div class="card pad" id="keybox"></div>`;keyBox();loadOrders();ptsStrip()}
 function keyBox(){const el=$('#keybox');if(!el)return;el.innerHTML=`<b>🔑 كود حسابك</b><div class="muted" style="margin:4px 0">طلباتك مربوطة بالجهاز ده بكود سري، ومحدش يقدر يشوفها بمعرفة رقمك. لو غيّرت الموبايل أو مسحت بيانات المتصفح هتحتاج الكود ده. احفظه ومتبعتوش لحد.</div><div id="kshow"><button class="sec" onclick="showKey()">إظهار الكود</button></div><div class="muted" style="margin:10px 0 4px">عندك كود من جهاز تاني؟</div><input id="rk" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" dir="ltr" style="text-align:center"><button onclick="restoreTok()">استرجاع طلباتي</button>`}
 function showKey(){const t=getTok();$('#kshow').innerHTML=`<div dir="ltr" style="font:700 17px monospace;letter-spacing:1px;text-align:center;padding:10px;background:#f5f5f4;border-radius:10px;user-select:all">${fmtTok(t)}</div><button class="sec" onclick="navigator.clipboard&&navigator.clipboard.writeText('${t}').then(()=>alert('اتنسخ'))">نسخ الكود</button>`}
@@ -387,9 +386,5 @@ function cdStart(id,iso){if(!iso)return;CD[id]=new Date(iso).getTime();if(!cdT)c
 function cdTick(){const now=Date.now();let any=false;for(const k in CD){const el=document.getElementById('cd_'+k);if(!el){delete CD[k];continue}any=true;const d=CD[k]-now;
  if(d<=0){el.textContent='خلص الوقت';el.style.color='#b45309'}else{const m=Math.floor(d/60000),s2=Math.floor(d%60000/1000);el.textContent=m+':'+String(s2).padStart(2,'0')}}
  if(!any&&cdT){clearInterval(cdT);cdT=null}}
-function feeBoxHtml(st){const mn=Number(st.min||10),mx=Number(st.max||25);
-const why=st.reason?`<div class="muted" style="margin-top:4px">ليه السعر ده: ${st.reason}${st.km!=null?' · المسافة '+st.km+' كم':''}</div>`:'';
-if(st.locked)return `<div class="card pad"><div class="row"><span>التوصيل</span><b>${st.fee} ج</b></div>${why}<div class="muted">السعر اتأكد ومقفول، المندوب مش هيقدر يغيره.</div></div>`;
-if(st.fee)return `<div class="card pad"><div class="row"><span>التوصيل</span><b>${st.fee} ج</b></div>${why}<div class="muted">ده السعر النهائي اللي هتدفعه. لو وافقت، الطلب بيتأكد بالسعر ده وبيتقفل.</div><button onclick="confirmFee(${st.order_id})">أكد الطلب بـ ${st.fee} ج</button></div>`;
-return `<div class="card pad"><div class="row"><span>التوصيل</span><b class="muted">بيتحدد</b></div><div class="muted">بندور على مندوب يرجعلك بسعر بين ${mn} و${mx} ج. مش هتأكد الطلب غير لما تشوف السعر النهائي.</div>${st.until?`<div class="muted" style="margin-top:4px">⏳ فاضل <b id="cd_${st.order_id}">…</b> لحد ما مندوب يبعت سعره — مش هتتأكد على سعر من غير ما تشوفه.</div>`:''}</div>`}
+function feeBoxHtml(st){return `<div class="card pad"><div class="row"><span>التوصيل</span><b class="muted">من المطعم</b></div><div class="muted">سعر التوصيل بيتحدد من المطعم أو المندوب وبيتحصّل كاش مع الطلب — مش داخل إجمالي الأكل اللي فوق.</div></div>`}
 async function confirmFee(id){const {data,error}=await sb.rpc('lock_delivery_fee',{p_id:id,p_token:getTok()});if(error){notify('مقدرناش نأكد سعر التوصيل دلوقتي — جرّب تاني بعد شوية.');return}notify('اتأكد بسعر '+data.fee+' ج');go('orders')}
