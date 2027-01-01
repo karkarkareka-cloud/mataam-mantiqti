@@ -182,3 +182,9 @@ input[placeholder*="ابحث"], #q, .search input{
 .t3head{ z-index:5 !important; margin-top:0 !important; padding:10px 4px 2px !important; background:var(--page); border-radius:var(--r5) var(--r5) 0 0; }
 .t3head h1,.t3head h2,.t3head b{ color:var(--n900) !important; }
 .t3head .logo,.t3head img{ box-shadow:var(--sh2); }
+
+/* ===== شريط تأكيد الطلب + مساحة تحت ===== */
+.t5bar{ bottom:calc(64px + env(safe-area-inset-bottom)) !important; padding:10px 0 4px !important;
+  background:linear-gradient(to top, var(--page) 72%, rgba(246,241,234,0)) !important; }
+.t5bar button{ box-shadow:0 10px 22px rgba(124,45,18,.24) !important; }
+#app{ padding-bottom:96px; }
