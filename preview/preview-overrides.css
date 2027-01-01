@@ -80,3 +80,41 @@ nav#nav svg,nav#nav img{ width:var(--ic); height:var(--ic); }
   background:var(--n900); color:#fff; font:600 11px/16px "Noto Sans Arabic",sans-serif;
   padding:6px 10px; border-radius:var(--pill); opacity:.92; direction:rtl;
 }
+
+/* ===== بار «ثبّت التطبيق» ميغطيش الهيدر ===== */
+body:has(> div[style*="z-index:100000"]){ padding-top:54px !important; }
+body > div[style*="z-index:100000"]{
+  border-bottom-left-radius:var(--r3); border-bottom-right-radius:var(--r3);
+  border-bottom-width:1px !important; box-shadow:var(--sh1) !important;
+  font-family:"Noto Sans Arabic",system-ui,sans-serif !important;
+}
+
+/* ===== الشريط السفلي: يتنفس ===== */
+nav#nav{ height:auto !important; min-height:calc(var(--navh) + var(--safe-b)) !important;
+  padding:6px 4px calc(var(--safe-b) + 6px) !important; gap:2px; }
+nav#nav button{ padding:4px 0 !important; gap:3px; border-radius:var(--r3) !important; min-height:52px !important; }
+nav#nav button i{ font-size:20px !important; line-height:20px !important; margin:0 !important; }
+nav#nav button.on{ color:var(--o600) !important; }
+#app{ padding-bottom:calc(var(--navh) + var(--safe-b) + 14px) !important; }
+
+/* ===== الحالات الفاضية ===== */
+.t2empty,.t4empty,.card.pad.muted{
+  background:var(--card) !important; border:1px solid var(--line) !important;
+  border-radius:var(--r5) !important; box-shadow:var(--sh1) !important;
+  padding:28px 18px !important; text-align:center; color:var(--n700) !important;
+  font-size:14px; line-height:22px;
+}
+.t4empty{ display:flex; flex-direction:column; align-items:center; gap:var(--s2); }
+.t4emptyi{
+  width:64px; height:64px; border-radius:var(--pill); display:flex; align-items:center; justify-content:center;
+  background:var(--o50); font-size:28px; margin-bottom:var(--s1);
+}
+.t4empty b{ font-size:17px; font-weight:800; color:var(--n900); }
+.t4emptys{ font-size:12.5px; color:var(--n500); }
+.t4go{ margin-top:var(--s3); background:var(--o600); color:#fff; border:0; border-radius:var(--r3);
+  min-height:var(--ctl); padding:0 22px; font-weight:700; }
+
+/* ===== سكيليتون ناعم للكروت ===== */
+@keyframes pvshim{ 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.pvsk{ background:linear-gradient(90deg,#f1ece4 25%,#f8f4ee 37%,#f1ece4 63%);
+  background-size:200% 100%; animation:pvshim 1.4s linear infinite; border-radius:var(--r3); }
