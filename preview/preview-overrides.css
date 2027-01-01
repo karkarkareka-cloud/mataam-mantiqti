@@ -184,7 +184,8 @@ input[placeholder*="ابحث"], #q, .search input{
 .t3head .logo,.t3head img{ box-shadow:var(--sh2); }
 
 /* ===== شريط تأكيد الطلب + مساحة تحت ===== */
-.t5bar{ bottom:calc(64px + env(safe-area-inset-bottom)) !important; padding:10px 0 4px !important;
-  background:linear-gradient(to top, var(--page) 72%, rgba(246,241,234,0)) !important; }
+.t5bar{ bottom:calc(64px + env(safe-area-inset-bottom)) !important; padding:10px 0 8px !important;
+  background:var(--page) !important; border-top:1px solid var(--line);
+  box-shadow:0 -12px 24px rgba(17,24,39,.07); }
 .t5bar button{ box-shadow:0 10px 22px rgba(124,45,18,.24) !important; }
 #app{ padding-bottom:96px; }
