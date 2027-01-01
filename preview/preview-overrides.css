@@ -1,0 +1,82 @@
+/* ===== بريفيو: التوكنز + الخط + الظلال + الحركة ===== */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700;800&display=swap');
+
+html{ -webkit-text-size-adjust:100%; }
+body{
+  font-family:"Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif !important;
+  background:var(--page) !important;
+  color:var(--n900);
+  font-size:14px; line-height:22px; font-weight:500;
+}
+h1,h2,h3,h4,b,strong{ font-weight:800; }
+h1{ font-size:20px; line-height:28px; }
+h2{ font-size:20px; line-height:28px; }
+h3{ font-size:17px; line-height:24px; font-weight:700; }
+.muted,.t5muted{ color:var(--n500) !important; }
+
+/* كروت */
+.card{
+  border-radius:var(--r4) !important;
+  border:1px solid var(--line) !important;
+  box-shadow:var(--sh1) !important;
+  background:var(--card) !important;
+  transition:box-shadow .18s ease, transform .18s ease;
+}
+.card:active{ transform:scale(.994); }
+
+/* أزرار */
+button,.t5go,.t5sec,.sec{
+  border-radius:var(--r3) !important;
+  min-height:var(--ctl) !important;
+  font-family:inherit !important;
+  font-weight:700 !important;
+  transition:transform .14s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease;
+}
+button:active{ transform:scale(.98); }
+button:disabled{ opacity:.55; }
+input,select,textarea{
+  min-height:var(--ctl); border-radius:var(--r3) !important;
+  border:1px solid var(--line) !important; background:var(--card);
+  font-family:inherit !important; font-size:14px; font-weight:600;
+  transition:border-color .16s ease, box-shadow .16s ease;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none; border-color:var(--o600) !important;
+  box-shadow:0 0 0 3px rgba(194,65,12,.14);
+}
+
+/* شيبس / تبويبات */
+.chip,.tab,.pill,.t3tabs button{ border-radius:var(--pill) !important; transition:background .16s ease,color .16s ease; }
+
+/* الشريط السفلي */
+nav#nav{
+  height:calc(var(--navh) + var(--safe-b)) !important;
+  padding-bottom:var(--safe-b) !important;
+  background:var(--card) !important;
+  border-top:1px solid var(--line) !important;
+  box-shadow:0 -1px 2px rgba(16,24,40,.05);
+  display:flex; align-items:center; justify-content:space-around;
+}
+nav#nav > *{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  font-size:11px; line-height:16px; font-weight:600; color:var(--n500);
+  min-height:48px; transition:color .16s ease, transform .16s ease;
+}
+nav#nav > .on,nav#nav > [aria-current]{ color:var(--o600); }
+nav#nav svg,nav#nav img{ width:var(--ic); height:var(--ic); }
+#app{ padding-bottom:calc(var(--navh) + var(--safe-b) + 8px); }
+
+/* شيت */
+.sheet,.t5card{ border-radius:var(--sheet) var(--sheet) 0 0 !important; box-shadow:var(--sh3) !important; }
+
+/* سكيليتون بدل «بنجهز» */
+#boot .sp{ border-color:var(--o100) !important; border-top-color:var(--o600) !important; }
+#boot .t{ font-weight:800; font-size:17px; color:var(--o900); }
+#boot .s{ color:var(--n500); font-size:12.5px; }
+
+/* بادج البريفيو */
+#pvbadge{
+  position:fixed; z-index:99999; top:8px; left:8px;
+  background:var(--n900); color:#fff; font:600 11px/16px "Noto Sans Arabic",sans-serif;
+  padding:6px 10px; border-radius:var(--pill); opacity:.92; direction:rtl;
+}

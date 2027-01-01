@@ -1,0 +1,21 @@
+:root{
+  /* برتقالي */
+  --o900:#7c2d12; --o700:#9a3412; --o600:#c2410c; --o500:#ea580c; --o100:#ffedd5; --o50:#fff7ed;
+  /* حيادي */
+  --n900:#111827; --n700:#374151; --n500:#6b7280; --n300:#d1d5db;
+  --line:#e8e3db; --card:#ffffff; --page:#f6f1ea;
+  /* دلالي */
+  --ok:#15803d; --okbg:#dcfce7; --warn:#b45309; --warnbg:#fef3c7;
+  --bad:#b91c1c; --badbg:#fee2e2; --info:#1d4ed8; --infobg:#dbeafe;
+  /* مسافات */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
+  /* زوايا */
+  --r3:12px; --r4:16px; --r5:20px; --sheet:28px; --pill:999px;
+  /* ظلال */
+  --sh1:0 1px 2px rgba(16,24,40,.06);
+  --sh2:0 4px 14px rgba(16,24,40,.10);
+  --sh3:0 12px 32px rgba(16,24,40,.16);
+  /* قياسات */
+  --ctl:50px; --navh:64px; --ic:22px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
