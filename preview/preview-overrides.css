@@ -201,3 +201,13 @@ body > h3{ font-family:var(--font) !important; color:var(--n900) !important; fon
   line-height:26px !important; font-weight:800 !important; margin-top:var(--s6) !important; }
 body > p, body > ul{ font-family:var(--font) !important; color:var(--n700) !important; font-size:14px !important; line-height:24px !important; }
 body > ul{ padding-inline-start:18px !important; }
+
+/* ===== شاشة التحميل (سكيلتون) ===== */
+.skwrap{ display:grid; gap:var(--s3); padding:var(--s3) 0; }
+.skcard{ background:#fff; border:1px solid var(--line); border-radius:var(--r5); overflow:hidden; box-shadow:var(--sh1); }
+.skimg{ height:112px; background:linear-gradient(90deg,#efe9e0 25%,#f8f4ee 37%,#efe9e0 63%); background-size:400% 100%; animation:skshine 1.4s ease-in-out infinite; }
+.skbody{ padding:var(--s3) var(--s4) var(--s4); display:grid; gap:8px; }
+.skl{ height:12px; border-radius:999px; background:linear-gradient(90deg,#efe9e0 25%,#f8f4ee 37%,#efe9e0 63%); background-size:400% 100%; animation:skshine 1.4s ease-in-out infinite; }
+.skl.w70{ width:70%; } .skl.w45{ width:45%; }
+@keyframes skshine{ 0%{ background-position:100% 0 } 100%{ background-position:0 0 } }
+@media (prefers-reduced-motion: reduce){ .skimg,.skl{ animation:none } }
