@@ -3,7 +3,7 @@
   function money(v){ return (v==null||v==='')?'':Number(v)+' ج'; }
   function rateOf(r){ const x=RR[r.id]; return x?('⭐ '+Number(x.avg_stars).toFixed(1)+' ('+x.n+')'):''; }
   function areaFeeOf(r){ return (typeof ownFee==='function')?ownFee(r,area):null; }
-  function feeTxt(r){ const v=areaFeeOf(r); if(v==null) return 'التوصيل حسب المنطقة'; return v>0?('توصيل '+v+' ج'):'توصيل مجاني'; }
+  function feeTxt(r){ return ''; }
   function liveOffers(){ return (offers||[]).filter(function(o){ return o.restaurant_id && (rests||[]).some(function(r){ return r.id===o.restaurant_id; }); }); }
   function openTxt(r){ return isClosed(r)?'<span class="t2closed">مقفول دلوقتي</span>':'<span class="t2open">مفتوح</span>'; }
 
@@ -104,7 +104,7 @@ window.home=function(){
         ${as.map(([k,v])=>`<button class="t2chip ${area===k?'on':''}" onclick="setArea('${k}')">${v}</button>`).join('')}
       </div>
       <div class="t2chips t2chips2">
-        ${[['open','🟢 مفتوح'],...(rests.some(r=>feeFor(r,area)===0)?[['free','🚚 توصيل مجاني']]:[]),['near','📍 الأقرب'],['top','⭐ الأعلى تقييم'],['fav','❤️ المفضلة']].map(([k,t])=>`<button class="t2chip2 ${FL[k]?'on':''}" onclick="setFl('${k}')">${t}</button>`).join('')}
+        ${[['open','🟢 مفتوح'],['near','📍 الأقرب'],['top','⭐ الأعلى تقييم'],['fav','❤️ المفضلة']].map(([k,t])=>`<button class="t2chip2 ${FL[k]?'on':''}" onclick="setFl('${k}')">${t}</button>`).join('')}
       </div>
       ${cs.length?`<div class="t2cats">${cs.map(k=>`<div class="t2cat ${cat===k?'on':''}" onclick="setCat('${k}')"><i>${EM[k]||'🍽️'}</i><span>${esc(k)}</span></div>`).join('')}</div>`:''}
       ${near.length?`<div class="t2sechead">📍 قريب منك</div><div class="t2row">${near.map(r=>`<div class="t2mini" onclick="openR('${r.id}')"><div class="t2minicv">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}</div><b>${esc(r.name)}</b><span>${distOf(r).toFixed(1)} كم · ${feeTxt(r)}</span></div>`).join('')}</div>`:''}
