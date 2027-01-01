@@ -27,7 +27,7 @@
       </div>
       ${false&&PROMO_ON?`<div class="t5card t5promo">
         <div class="t5prow"><input id="pc" placeholder="كود خصم (اختياري)" value="${esc(cart.promo||'')}" ${cart.promo?'disabled':''}>${cart.promo?'<button class="t5sec" onclick="cart.promo=null;save();checkout()">شيل الكود</button>':'<button class="t5sec" onclick="applyPromo()">تطبيق</button>'}</div>
-        <div id="pm" class="t5muted">${cart.promo?'✅ كود الخصم متفعّل: توصيل مجاني':''}</div>
+        <div id="pm" class="t5muted">${cart.promo?'✅ كود الخصم متفعّل':''}</div>
       </div>`:''}<div class="t5card"><h3>طلب خاص</h3><textarea id="sp" rows="2" placeholder="اكتب أي حاجة عايزها ومش في المنيو (اختياري)"></textarea></div>`}
       <div id="ckmsg" class="t5msg" style="display:none"></div>
       <div class="t5card">
@@ -47,7 +47,6 @@
         <select id="sch" onchange="schChg(this.value)"><option value="0">دلوقتي (أسرع وقت)</option><option value="30">بعد نص ساعة</option><option value="60">بعد ساعة</option><option value="120">بعد ساعتين</option><option value="custom">وقت محدد…</option></select>
         <div id="schx"></div>
       </div>
-      <div class="t5card" id="pts"><div class="t5muted">جاري حساب نقاطك…</div></div>
       <div class="t5card">
         <h3>📍 الموقع على الخريطة</h3>
         <div id="map"></div>
