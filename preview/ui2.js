@@ -67,7 +67,7 @@
           </div>
         </div>
       </div>`).join('')
-      : ((q||'').trim() ? '<div class="t2empty">مفيش نتائج للبحث ده. جرّب كلمة تانية أو غيّر المنطقة.</div>' : (area ? '<div class="t2empty">مفيش مطاعم في «'+esc(AREAS[area]||'')+'» لسه. جرّب منطقة تانية.</div>' : '<div class="t2empty">مفيش مطاعم متاحة دلوقتي. جرّب تشيل الفلاتر.</div>'));
+      : ((q||'').trim() ? '<div class="t2empty">مفيش نتائج للبحث ده. جرّب كلمة تانية أو غيّر المنطقة.</div>' : (area && AREAS[area] ? '<div class="t2empty">مفيش مطاعم في «'+esc(AREAS[area])+'» لسه. جرّب منطقة تانية.</div>' : '<div class="t2empty">مفيش مطاعم متاحة دلوقتي. اختار منطقتك من فوق أو جرّب تشيل الفلاتر.</div>'));
   };
 
   let topT=null;
