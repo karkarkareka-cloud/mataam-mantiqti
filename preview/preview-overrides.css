@@ -189,3 +189,7 @@ input[placeholder*="ابحث"], #q, .search input{
   box-shadow:0 -12px 24px rgba(17,24,39,.07); }
 .t5bar button{ box-shadow:0 10px 22px rgba(124,45,18,.24) !important; }
 #app{ padding-bottom:96px; }
+
+/* ===== لينكات بلون الهوية ===== */
+a{ color:var(--p700); text-decoration-color:rgba(154,52,18,.35); }
+header a, nav a, .t3head a, .btn, button{ text-decoration-color:currentColor; }
