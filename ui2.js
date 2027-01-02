@@ -3,8 +3,16 @@
   function money(v){ return (v==null||v==='')?'':Number(v)+' ج'; }
   function rateOf(r){ const x=RR[r.id]; return x?('⭐ '+Number(x.avg_stars).toFixed(1)+' ('+x.n+')'):''; }
   function areaFeeOf(r){ return (typeof ownFee==='function')?ownFee(r,area):null; }
-  function feeTxt(r){ const v=areaFeeOf(r); if(v==null) return 'التوصيل حسب المنطقة'; return v>0?('توصيل '+v+' ج'):'توصيل مجاني'; }
+  function feeTxt(r){ return ''; }
   function liveOffers(){ return (offers||[]).filter(function(o){ return o.restaurant_id && (rests||[]).some(function(r){ return r.id===o.restaurant_id; }); }); }
+  /* عرض تجريبي: مفيش عروض مسجّلة في الداتابيز، فبنعرض صنف حقيقي بسعره الحقيقي من مطعم موجود.
+     دوسة عليه بتفتح صفحة المطعم. مفيش أي خصم أو سعر مخترع. */
+  function demoOffer(pool){
+    var rs=(pool&&pool.length?pool:[]); if(!rs.length) return null;
+    var r=rs.filter(function(x){return /المتميز/.test(x.name||'')})[0]||rs[0];
+    var pick=(r.id==='310cd551-718e-4827-9e34-4175a2695ab4')?{n:'ارز بالشعرية بالخلطة',p:40}:{n:'منيو المطعم',p:null};
+    return {demo:true, restaurant_id:r.id, image_url:r.cover_url||r.logo_url||null, title:r.name, subtitle:pick.n+(pick.p?' · '+pick.p+' ج':'')+' — اطلب من المطعم ←'};
+  }
   function openTxt(r){ return isClosed(r)?'<span class="t2closed">مقفول دلوقتي</span>':'<span class="t2open">مفتوح</span>'; }
 
   window.voiceSearch=function(){
@@ -63,11 +71,11 @@
           <div class="t2cardi">
             <div class="t2name">${esc(r.name)}</div>
             <div class="t2meta">${[rateOf(r),kinds(r)[0]?esc(kinds(r)[0]):'',r.area?esc(AREAS[r.area]||''):''].filter(Boolean).join(' · ')}</div>
-            <div class="t2meta2">${feeTxt(r)} · ${openTxt(r)}${distOf(r)<1e8?' · 📍 '+distOf(r).toFixed(1)+' كم':''}</div>
+            <div class="t2meta2">${[feeTxt(r),openTxt(r),distOf(r)<1e8?'📍 '+distOf(r).toFixed(1)+' كم':''].filter(Boolean).join(' · ')}</div>
           </div>
         </div>
       </div>`).join('')
-      : ((q||'').trim() ? '<div class="t2empty">مفيش نتائج للبحث ده. جرّب كلمة تانية أو غيّر المنطقة.</div>' : (area ? '<div class="t2empty">مفيش مطاعم في «'+esc(AREAS[area]||'')+'» لسه. جرّب منطقة تانية.</div>' : '<div class="t2empty">مفيش مطاعم متاحة دلوقتي. جرّب تشيل الفلاتر.</div>'));
+      : ((q||'').trim() ? '<div class="t2empty">مفيش نتائج للبحث ده. جرّب كلمة تانية أو غيّر المنطقة.</div>' : (area && AREAS[area] ? '<div class="t2empty">مفيش مطاعم في «'+esc(AREAS[area])+'» لسه. جرّب منطقة تانية.</div>' : '<div class="t2empty">مفيش مطاعم متاحة دلوقتي. اختار منطقتك من فوق أو جرّب تشيل الفلاتر.</div>'));
   };
 
   let topT=null;
@@ -98,13 +106,13 @@ window.home=function(){
         </div>
       </div>
       ${lo?`<div class="t2last"><span>🔁 آخر طلب: <b>${esc(lo.rname)}</b></span><button onclick='reorder(${JSON.stringify(lo.rid)},${JSON.stringify(JSON.stringify(lo.items))})'>اطلب تاني</button></div>`:''}
-      ${liveOffers().length?`<div class="t2offers" id="t2of">${liveOffers().map(o=>`<div class="t2offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.15)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.restaurant_id?`offerTap('${o.id}')`:''}"><b>${esc(o.title)}</b><span>${esc(o.subtitle||'')}</span></div>`).join('')}</div>`:''}
+      ${(()=>{const lv=liveOffers();const list=lv.length?lv:(demoOffer(inArea)?[demoOffer(inArea)]:[]);return list.length?`<div class="t2offers" id="t2of">${list.map(o=>`<div class="t2offer" style="${o.image_url?`background-image:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,.15)),url('${esc(o.image_url)}');background-size:cover;background-position:center`:''}" onclick="${o.demo?`openR('${o.restaurant_id}')`:(o.restaurant_id?`offerTap('${o.id}')`:'')}"><b>${esc(o.title)}</b><span>${esc(o.subtitle||'')}</span></div>`).join('')}</div>`:''})()}
       <div class="t2chips">
         <button class="t2chip ${!area?'on':''}" onclick="setArea('')">كل المناطق</button>
         ${as.map(([k,v])=>`<button class="t2chip ${area===k?'on':''}" onclick="setArea('${k}')">${v}</button>`).join('')}
       </div>
       <div class="t2chips t2chips2">
-        ${[['open','🟢 مفتوح'],...(rests.some(r=>feeFor(r,area)===0)?[['free','🚚 توصيل مجاني']]:[]),['near','📍 الأقرب'],['top','⭐ الأعلى تقييم'],['fav','❤️ المفضلة']].map(([k,t])=>`<button class="t2chip2 ${FL[k]?'on':''}" onclick="setFl('${k}')">${t}</button>`).join('')}
+        ${[['open','🟢 مفتوح'],['near','📍 الأقرب'],['top','⭐ الأعلى تقييم'],['fav','❤️ المفضلة']].map(([k,t])=>`<button class="t2chip2 ${FL[k]?'on':''}" onclick="setFl('${k}')">${t}</button>`).join('')}
       </div>
       ${cs.length?`<div class="t2cats">${cs.map(k=>`<div class="t2cat ${cat===k?'on':''}" onclick="setCat('${k}')"><i>${EM[k]||'🍽️'}</i><span>${esc(k)}</span></div>`).join('')}</div>`:''}
       ${near.length?`<div class="t2sechead">📍 قريب منك</div><div class="t2row">${near.map(r=>`<div class="t2mini" onclick="openR('${r.id}')"><div class="t2minicv">${pic(r.cover_url,EM[kinds(r)[0]]||'🍽️')}</div><b>${esc(r.name)}</b><span>${distOf(r).toFixed(1)} كم · ${feeTxt(r)}</span></div>`).join('')}</div>`:''}

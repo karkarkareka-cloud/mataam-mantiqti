@@ -81,7 +81,7 @@
     const fee=(typeof ownFee==='function')?ownFee(r,area):((area&&afv!==undefined&&afv!==null&&afv!=='')?Number(afv):null);
     const pills=[];
     if(r.delivery_time) pills.push('⏱ '+dtx(r.delivery_time));
-    pills.push(fee==null?'🛵 التوصيل حسب المنطقة':(fee>0?'🛵 توصيل '+fee+' ج':'🚚 توصيل مجاني'));
+    pills.push('🛵 التوصيل بيتحدد من المطعم');
     if(num(r.min_order)) pills.push('🧾 أقل طلب '+r.min_order+' ج');
     if(r.hours) pills.push('🕒 '+esc(r.hours));
     const rt=RR[r.id]?'⭐ '+Number(RR[r.id].avg_stars).toFixed(1)+' ('+RR[r.id].n+')':'';
@@ -103,7 +103,7 @@
       ${pills.length?`<div class="t3pills">${pills.map(pill).join('')}</div>`:''}
       ${(()=>{const of=(curOffer&&curOffer.restaurant_id===r.id)?curOffer:(offers||[]).filter(function(o){return o.restaurant_id===r.id})[0];return of?`<div class="t3offer" style="cursor:pointer" onclick="offerTap('${of.id}')"><b>🎁 ${esc(of.title)}</b><span>${esc(of.subtitle||'')}</span></div>`:''})()}
       ${closed?`<div class="t3warn">🔴 المطعم مقفول دلوقتي ومش بيستقبل طلبات.${r.is_open!==false&&r.open_time?' بيفتح الساعة '+t12(r.open_time)+'.':' جرّب بعدين.'}</div>`:''}
-      ${infoSet(r)?'':'<div class="t3warn">بيانات التوصيل لسه ما اتحددتش لمطعم ده. اتأكد من المطعم بالتليفون قبل الطلب.</div>'}
+
       ${(r.phones||[]).length?`<div class="t3phones">${(r.phones||[]).map(p=>`<a class="t3phone" href="tel:${p}">📞 ${p}</a>`).join('')}</div>`:''}
       ${items.length?`
         <div class="t3tabs">${names.map((n,k)=>`<button onclick="document.getElementById('s${k}').scrollIntoView({behavior:'smooth',block:'start'})">${esc(n)}</button>`).join('')}</div>
