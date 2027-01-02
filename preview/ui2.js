@@ -11,7 +11,7 @@
     var rs=(rests||[]); if(!rs.length) return null;
     var r=rs.filter(function(x){return /المتميز/.test(x.name||'')})[0]||rs[0];
     var pick=(r.id==='310cd551-718e-4827-9e34-4175a2695ab4')?{n:'ارز بالشعرية بالخلطة',p:40}:{n:'منيو المطعم',p:null};
-    return {demo:true, restaurant_id:r.id, title:r.name, subtitle:pick.n+(pick.p?' · '+pick.p+' ج':'')};
+    return {demo:true, restaurant_id:r.id, image_url:r.cover_url||r.logo_url||null, title:r.name, subtitle:pick.n+(pick.p?' · '+pick.p+' ج':'')+' — اطلب من المطعم ←'};
   }
   function openTxt(r){ return isClosed(r)?'<span class="t2closed">مقفول دلوقتي</span>':'<span class="t2open">مفتوح</span>'; }
 
